@@ -13,5 +13,8 @@ export function templatesPath(...parts: string[]): string {
 }
 
 export function applicationsPath(...parts: string[]): string {
-  return path.join(projectRoot(), "applications", ...parts);
+  const base =
+    process.env.APPLICATIONS_DIR?.trim() ||
+    path.join(projectRoot(), "applications");
+  return path.join(base, ...parts);
 }

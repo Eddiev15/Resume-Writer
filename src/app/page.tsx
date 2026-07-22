@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./page.module.css";
 import type {
   ApplicationDraft,
@@ -15,6 +15,83 @@ type BlockPath =
   | { section: "skills" }
   | { section: "cover"; part: "opener" | "closer" }
   | { section: "cover"; part: "proof"; index: number };
+
+const COMPOSE_STORAGE_KEY = "resume-tailor:compose";
+const FETCH_CLIENT_TIMEOUT_MS = 60000;
+
+type ComposePersist = {
+  url: string;
+  postingText: string;
+  company: string;
+  roleTitle: string;
+  notes: string;
+  sourceUrl?: string;
+  intakeMethod: "paste" | "fetch" | "browser";
+};
+
+function normalizeJobUrlClient(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) throw new Error("Enter a job URL first");
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^\/\//.test(trimmed)) return `https:${trimmed}`;
+  return `https://${trimmed}`;
+}
+
+function loadComposePersist(): ComposePersist {
+  if (typeof window === "undefined") {
+    return {
+      url: "",
+      postingText: "",
+      company: "",
+      roleTitle: "",
+      notes: "",
+      intakeMethod: "paste",
+    };
+  }
+  try {
+    const raw = sessionStorage.getItem(COMPOSE_STORAGE_KEY);
+    if (!raw) {
+      return {
+        url: "",
+        postingText: "",
+        company: "",
+        roleTitle: "",
+        notes: "",
+        intakeMethod: "paste",
+      };
+    }
+    const saved = JSON.parse(raw) as Partial<ComposePersist>;
+    return {
+      url: saved.url ?? "",
+      postingText: saved.postingText ?? "",
+      company: saved.company ?? "",
+      roleTitle: saved.roleTitle ?? "",
+      notes: saved.notes ?? "",
+      sourceUrl: saved.sourceUrl,
+      intakeMethod: saved.intakeMethod ?? "paste",
+    };
+  } catch {
+    return {
+      url: "",
+      postingText: "",
+      company: "",
+      roleTitle: "",
+      notes: "",
+      intakeMethod: "paste",
+    };
+  }
+}
+
+function cleanFetchedTitle(raw: string): string {
+  let t = raw.trim();
+  t = t.replace(
+    /\s*[\|–—\-]\s*(Greenhouse|Lever|Ashby|Workday|LinkedIn|Jobs?|Careers).*$/i,
+    "",
+  );
+  t = t.replace(/\s+at\s+.+$/i, "");
+  t = t.replace(/\s+/g, " ").trim();
+  return t.slice(0, 120);
+}
 
 async function readJson<T>(res: Response): Promise<T> {
   const data = await res.json();
@@ -205,24 +282,33 @@ function BulletCard({
 
 export default function HomePage() {
   const [step, setStep] = useState<Step>("compose");
-  const [url, setUrl] = useState("");
-  const [postingText, setPostingText] = useState("");
-  const [company, setCompany] = useState("");
-  const [roleTitle, setRoleTitle] = useState("");
-  const [notes, setNotes] = useState("");
+  const [url, setUrl] = useState(() => loadComposePersist().url);
+  const [postingText, setPostingText] = useState(
+    () => loadComposePersist().postingText,
+  );
+  const [company, setCompany] = useState(() => loadComposePersist().company);
+  const [roleTitle, setRoleTitle] = useState(
+    () => loadComposePersist().roleTitle,
+  );
+  const [notes, setNotes] = useState(() => loadComposePersist().notes);
   const [intakeMethod, setIntakeMethod] = useState<
     "paste" | "fetch" | "browser"
-  >("paste");
-  const [sourceUrl, setSourceUrl] = useState<string | undefined>();
+  >(() => loadComposePersist().intakeMethod);
+  const [sourceUrl, setSourceUrl] = useState<string | undefined>(
+    () => loadComposePersist().sourceUrl,
+  );
   const [draft, setDraft] = useState<ApplicationDraft | null>(null);
   const [mode, setMode] = useState<"llm" | "heuristic" | null>(null);
   const [busy, setBusy] = useState(false);
+  const [fetching, setFetching] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [exportLinks, setExportLinks] = useState<{
     resumePdf?: string;
     coverPdf?: string;
   } | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
+  const fetchAbortRef = useRef<AbortController | null>(null);
 
   const steps = useMemo(
     () =>
@@ -234,10 +320,51 @@ export default function HomePage() {
     [],
   );
 
+  useEffect(() => {
+    const payload: ComposePersist = {
+      url,
+      postingText,
+      company,
+      roleTitle,
+      notes,
+      sourceUrl,
+      intakeMethod,
+    };
+    try {
+      sessionStorage.setItem(COMPOSE_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // storage full / private mode
+    }
+  }, [url, postingText, company, roleTitle, notes, sourceUrl, intakeMethod]);
+
+  function cancelFetch() {
+    fetchAbortRef.current?.abort();
+    fetchAbortRef.current = null;
+    setFetching(false);
+    setStatus(null);
+    setError("Fetch cancelled. Your URL was kept — try again or paste the posting.");
+  }
+
   async function fetchPosting() {
-    setBusy(true);
+    let normalized: string;
+    try {
+      normalized = normalizeJobUrlClient(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      return;
+    }
+
+    setUrl(normalized);
+    setFetching(true);
     setError(null);
     setWarning(null);
+    setStatus("Fetching job posting… (first wake after sleep can take up to a minute)");
+
+    fetchAbortRef.current?.abort();
+    const controller = new AbortController();
+    fetchAbortRef.current = controller;
+    const timer = setTimeout(() => controller.abort(), FETCH_CLIENT_TIMEOUT_MS);
+
     try {
       const data = await readJson<{
         text: string;
@@ -246,23 +373,46 @@ export default function HomePage() {
         method: "fetch" | "browser";
         sourceUrl: string;
         warning?: string;
+        ok?: boolean;
       }>(
         await fetch("/api/fetch-posting", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url }),
+          body: JSON.stringify({ url: normalized }),
+          signal: controller.signal,
         }),
       );
-      setPostingText(data.text);
+      // Never wipe the URL — keep normalized value
+      setUrl(data.sourceUrl || normalized);
+      if (data.text) setPostingText(data.text);
       setIntakeMethod(data.method);
-      setSourceUrl(data.sourceUrl);
-      if (data.title && !roleTitle) setRoleTitle(data.title);
-      if (data.company && !company) setCompany(data.company);
-      if (data.warning) setWarning(data.warning);
+      setSourceUrl(data.sourceUrl || normalized);
+      // Always apply fetched title/company when present (overwrite stale guesses)
+      if (data.title?.trim()) setRoleTitle(cleanFetchedTitle(data.title));
+      if (data.company?.trim()) setCompany(data.company.trim());
+      if (data.warning) {
+        setWarning(data.warning);
+      } else {
+        setWarning(null);
+      }
+      setStatus(
+        data.text && data.text.length >= 40
+          ? `Fetched via ${data.method}. Review the text, then generate.`
+          : `Fetch returned little text via ${data.method}. Edit or paste if needed.`,
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setError(
+          "Fetch timed out or was cancelled. URL kept — retry, use a public ATS link (Greenhouse/Lever/Ashby), or paste the posting.",
+        );
+      } else {
+        setError(err instanceof Error ? err.message : String(err));
+      }
+      setStatus(null);
     } finally {
-      setBusy(false);
+      clearTimeout(timer);
+      if (fetchAbortRef.current === controller) fetchAbortRef.current = null;
+      setFetching(false);
     }
   }
 
@@ -270,6 +420,7 @@ export default function HomePage() {
     setBusy(true);
     setError(null);
     setExportLinks(null);
+    setStatus("Generating draft…");
     try {
       const data = await readJson<{
         draft: ApplicationDraft;
@@ -291,8 +442,10 @@ export default function HomePage() {
       setDraft(data.draft);
       setMode(data.mode);
       setStep("review");
+      setStatus(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
+      setStatus(null);
     } finally {
       setBusy(false);
     }
@@ -301,6 +454,7 @@ export default function HomePage() {
   async function mutateDraft(body: Record<string, unknown>) {
     setBusy(true);
     setError(null);
+    setStatus("Updating draft…");
     try {
       const data = await readJson<{ draft: ApplicationDraft }>(
         await fetch("/api/draft", {
@@ -310,8 +464,10 @@ export default function HomePage() {
         }),
       );
       setDraft(data.draft);
+      setStatus(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
+      setStatus(null);
     } finally {
       setBusy(false);
     }
@@ -321,6 +477,7 @@ export default function HomePage() {
     if (!draft) return;
     setBusy(true);
     setError(null);
+    setStatus("Rendering PDFs…");
     try {
       const data = await readJson<{
         resumePdf: string;
@@ -334,8 +491,10 @@ export default function HomePage() {
       );
       setExportLinks(data);
       setStep("export");
+      setStatus(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
+      setStatus(null);
     } finally {
       setBusy(false);
     }
@@ -370,30 +529,47 @@ export default function HomePage() {
 
       {error ? <p className={styles.error}>{error}</p> : null}
       {warning ? <p className={styles.warning}>{warning}</p> : null}
-      {busy ? <p className={styles.status}>Working…</p> : null}
+      {status || busy || fetching ? (
+        <p className={styles.status}>{status || "Working…"}</p>
+      ) : null}
 
       {step === "compose" ? (
         <section className={styles.panel}>
           <h2>Job intake</h2>
           <label className={styles.label}>
-            Job URL (optional)
+            Job URL
             <div className={styles.row}>
               <input
                 className={styles.input}
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://…"
+                placeholder="https://boards.greenhouse.io/…"
+                disabled={fetching}
               />
-              <button
-                type="button"
-                className={styles.btn}
-                onClick={fetchPosting}
-                disabled={busy || !url}
-              >
-                Fetch posting
-              </button>
+              {fetching ? (
+                <button
+                  type="button"
+                  className={`${styles.btn} ${styles.btnGhost}`}
+                  onClick={cancelFetch}
+                >
+                  Cancel
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.btn}
+                  onClick={fetchPosting}
+                  disabled={!url.trim()}
+                >
+                  Fetch posting
+                </button>
+              )}
             </div>
           </label>
+          <p className={styles.hint}>
+            Works best with public Greenhouse, Lever, Ashby, and company career
+            pages. Login-walled LinkedIn links usually need a paste.
+          </p>
 
           <label className={styles.label}>
             Posting text
@@ -444,7 +620,7 @@ export default function HomePage() {
               type="button"
               className={styles.btn}
               onClick={generate}
-              disabled={busy || postingText.trim().length < 40}
+              disabled={busy || fetching || postingText.trim().length < 40}
             >
               Generate draft
             </button>

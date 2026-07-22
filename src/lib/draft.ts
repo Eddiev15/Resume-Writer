@@ -206,7 +206,7 @@ export async function swapBlock(
   };
 
   let text = fromAlt?.text;
-  let fitScore = fromAlt?.fitScore ?? current.fitScore;
+  const fitScore = fromAlt?.fitScore ?? current.fitScore;
 
   if (!text) {
     if (path.section === "summary") {

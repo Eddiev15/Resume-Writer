@@ -261,6 +261,13 @@
   color: var(--muted);
 }
 
+.hint {
+  margin: -4px 0 14px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
 @media (max-width: 720px) {
   .grid2 {
     grid-template-columns: 1fr;

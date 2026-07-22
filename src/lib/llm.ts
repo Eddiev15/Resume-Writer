@@ -746,11 +746,11 @@ export type GenerateDraftResult = {
 export async function generateDraft(
   input: GenerateDraftInput,
 ): Promise<GenerateDraftResult> {
-  const [library, writingSpec, _profile] = await Promise.all([
+  const [library, writingSpec] = await Promise.all([
     loadAssetLibrary(),
     loadWritingSpec(),
-    loadProfile(),
-  ]);
+    loadProfile(), // validate profile exists for PDF render later
+  ]).then(([lib, spec]) => [lib, spec] as const);
 
   const meta = {
     postingText: input.postingText,

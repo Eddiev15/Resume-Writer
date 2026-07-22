@@ -1,39 +1,70 @@
 # Resume Tailor
 
-Local Next.js app that selects modular resume/cover-letter assets against a job posting, shows fit rationales, and exports PDFs with Playwright.
+Next.js app that fetches a job posting URL, selects modular resume/cover-letter assets with fit rationales, and exports PDFs (Playwright).
 
-## Setup
+## Local setup
 
 ```bash
 npm install
 npx playwright install chromium
 cp .env.example .env.local
-```
-
-Optional: set `OPENAI_API_KEY` (and optionally `OPENAI_MODEL=gpt-4o`) in `.env.local` for LLM-assisted selection. Without a key, the app uses heuristic scoring.
-
-## Run
-
-```bash
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
+Optional in `.env.local`:
+
+- `OPENAI_API_KEY` / `OPENAI_MODEL` — LLM selection (heuristic works without a key)
+- `APP_USER` / `APP_PASSWORD` — enable basic auth locally if desired
+- `APPLICATIONS_DIR` — override output folder (default `./applications`)
+
 ## Workflow
 
-1. **Compose** — paste a job posting or fetch from a URL, then generate a draft.
-2. **Review** — inspect selected bullets/blocks and rationales; swap alternates or edit text.
-3. **Export** — write HTML + PDF files under `applications/<draft-id>/`.
+1. **Compose** — paste a **Job URL** and click **Fetch posting** (or paste description text), then Generate.
+2. **Review** — inspect rationales; swap/edit bullets.
+3. **Export** — download resume + cover letter PDFs.
+
+Fetch works best on **public** Greenhouse, Lever, Ashby, and company career pages. Login-walled LinkedIn links usually need a paste.
+
+## Deploy on Render (Free)
+
+Sleeps after ~15 minutes idle; first open after sleep can take **30–60 seconds** to wake. That is expected.
+
+### One-time setup
+
+1. Push this repo to GitHub.
+2. In [Render](https://render.com): **New → Blueprint** (or Web Service) and connect the repo.
+3. Use the included [`render.yaml`](render.yaml) / Docker runtime (`Dockerfile`).
+4. Set env vars in the Render dashboard:
+   - `APP_USER` — your login username
+   - `APP_PASSWORD` — a strong password
+   - `OPENAI_API_KEY` — optional
+   - `OPENAI_MODEL=gpt-4o` — optional
+   - `APPLICATIONS_DIR=/tmp/applications` — already in `render.yaml`
+5. Deploy. Open the Render URL, enter basic-auth credentials, wait through wake if cold.
+
+Thereafter: open the URL whenever you need it — **no local terminals**.
+
+### If fetch/PDF crashes on Free
+
+Free instances have **512 MB RAM**. Chromium can OOM. Upgrade the same service to **Starter (~$7/mo)** — same Dockerfile, more memory.
+
+### Notes
+
+- Disk is ephemeral: drafts/PDFs under `/tmp` are lost on restart/deploy. Re-export as needed.
+- `/api/health` is unauthenticated for Render health checks.
+- Without `APP_USER` + `APP_PASSWORD`, the app is open (fine for local; set both on Render).
 
 ## Data you edit
 
 - `data/profile.json` — contact, education, certifications
 - `data/writing-spec.md` — voice and honesty rules
-- `data/assets/*.json` — experience roles, bullets, summaries, skills, cover-letter blocks
+- `data/assets/*.json` — experience, bullets, summaries, skills, cover-letter blocks
+- `templates/` — PDF HTML/CSS layout
 
 ## Scripts
 
-- `npm run dev` — development server
-- `npm run build` — production build
-- `npm start` — run production server
+- `npm run dev` — development
+- `npm run build` / `npm start` — production locally
+- `npm run lint` — ESLint
