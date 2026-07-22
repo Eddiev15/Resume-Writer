@@ -21,9 +21,12 @@ Optional in `.env.local`:
 
 ## Workflow
 
-1. **Compose** — paste a **Job URL** and click **Fetch posting** (or paste description text), then Generate.
-2. **Review** — inspect rationales; swap/edit bullets.
-3. **Export** — download resume + cover letter PDFs.
+1. **Library** — upload resume PDFs and writing-guidelines markdown (or edit guidelines in the UI).
+2. **Compose** — paste a **Job URL** and click **Fetch posting** (or paste description text), then Generate.
+3. **Review** — inspect rationales; swap/edit bullets.
+4. **Export** — download resume + cover letter PDFs.
+
+Resume PDF upload requires `ANTHROPIC_API_KEY` so Claude can structure roles/bullets into the asset library. Original files are stored under `data/uploads/`.
 
 Fetch works best on **public** Greenhouse, Lever, Ashby, and company career pages. Login-walled LinkedIn links usually need a paste.
 

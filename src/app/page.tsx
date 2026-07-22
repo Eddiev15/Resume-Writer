@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { LibraryPanel } from "@/components/LibraryPanel";
 import styles from "./page.module.css";
 import type {
   ApplicationDraft,
@@ -8,7 +9,7 @@ import type {
   SelectedBullet,
 } from "@/lib/types";
 
-type Step = "compose" | "review" | "export";
+type Step = "library" | "compose" | "review" | "export";
 
 type BlockPath =
   | { section: "summary" }
@@ -281,7 +282,7 @@ function BulletCard({
 }
 
 export default function HomePage() {
-  const [step, setStep] = useState<Step>("compose");
+  const [step, setStep] = useState<Step>("library");
   const [url, setUrl] = useState(() => loadComposePersist().url);
   const [postingText, setPostingText] = useState(
     () => loadComposePersist().postingText,
@@ -313,9 +314,10 @@ export default function HomePage() {
   const steps = useMemo(
     () =>
       [
-        { id: "compose" as const, label: "1. Compose" },
-        { id: "review" as const, label: "2. Review" },
-        { id: "export" as const, label: "3. Export" },
+        { id: "library" as const, label: "1. Library" },
+        { id: "compose" as const, label: "2. Compose" },
+        { id: "review" as const, label: "3. Review" },
+        { id: "export" as const, label: "4. Export" },
       ] as const,
     [],
   );
@@ -514,10 +516,10 @@ export default function HomePage() {
     <div className={styles.shell}>
       <header className={styles.hero}>
         <p className={styles.kicker}>Resume Tailor</p>
-        <h1>Compose · Review · Export</h1>
+        <h1>Library · Compose · Review · Export</h1>
         <p className={styles.lede}>
-          Select modular resume and cover-letter assets against a job posting,
-          with fit rationales and PDF export.
+          Upload resumes and writing guidelines, then tailor modular assets
+          against a job posting and export PDFs.
         </p>
       </header>
 
@@ -530,7 +532,9 @@ export default function HomePage() {
               step === s.id ? styles.stepActive : ""
             }`}
             onClick={() => setStep(s.id)}
-            disabled={s.id !== "compose" && !draft}
+            disabled={
+              (s.id === "review" || s.id === "export") && !draft
+            }
           >
             {s.label}
           </button>
@@ -541,6 +545,16 @@ export default function HomePage() {
       {warning ? <p className={styles.warning}>{warning}</p> : null}
       {status || busy || fetching ? (
         <p className={styles.status}>{status || "Working…"}</p>
+      ) : null}
+
+      {step === "library" ? (
+        <LibraryPanel
+          busy={busy}
+          setBusy={setBusy}
+          onStatus={setStatus}
+          onError={setError}
+          onWarning={setWarning}
+        />
       ) : null}
 
       {step === "compose" ? (
