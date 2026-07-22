@@ -424,6 +424,22 @@ export default function HomePage() {
     coverPdf?: string;
   } | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
+  const [applySession, setApplySession] = useState<{
+    id: string;
+    status: string;
+    provider?: string;
+    applyUrl?: string;
+    filled?: string[];
+    uploaded?: string[];
+    warnings?: string[];
+    error?: string;
+  } | null>(null);
+  const [applyCaps, setApplyCaps] = useState<{
+    canRunHeaded: boolean;
+    reason: string | null;
+    supportedAts: boolean;
+    provider: string | null;
+  } | null>(null);
   const fetchAbortRef = useRef<AbortController | null>(null);
 
   const steps = useMemo(
@@ -453,6 +469,48 @@ export default function HomePage() {
       // storage full / private mode
     }
   }, [url, postingText, company, roleTitle, notes, sourceUrl, intakeMethod]);
+
+  useEffect(() => {
+    const sourceUrl = draft?.sourceUrl;
+    const timer = window.setTimeout(() => {
+      if (!sourceUrl) {
+        setApplyCaps(null);
+        return;
+      }
+      fetch(`/api/apply/capabilities?url=${encodeURIComponent(sourceUrl)}`)
+        .then((r) => r.json())
+        .then((data) => {
+          setApplyCaps({
+            canRunHeaded: Boolean(data.canRunHeaded),
+            reason: data.reason ?? null,
+            supportedAts: Boolean(data.supportedAts),
+            provider: data.provider ?? null,
+          });
+        })
+        .catch(() => setApplyCaps(null));
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [draft?.sourceUrl, draft?.approved]);
+
+  useEffect(() => {
+    if (!applySession?.id) return;
+    if (
+      applySession.status === "ready_for_review" ||
+      applySession.status === "error" ||
+      applySession.status === "closed"
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      fetch(`/api/apply/status?sessionId=${encodeURIComponent(applySession.id)}`)
+        .then((r) => r.json())
+        .then((data) => {
+          if (data.session) setApplySession(data.session);
+        })
+        .catch(() => undefined);
+    }, 1500);
+    return () => window.clearInterval(timer);
+  }, [applySession?.id, applySession?.status]);
 
   function cancelFetch() {
     fetchAbortRef.current?.abort();
@@ -630,14 +688,85 @@ export default function HomePage() {
     }
   }
 
+  async function fillApplication() {
+    if (!draft) return;
+    setBusy(true);
+    setError(null);
+    setWarning(null);
+    setStatus("Opening Chromium and filling the application (no submit)…");
+    try {
+      // Ensure PDFs exist first
+      if (!exportLinks?.resumePdf) {
+        const data = await readJson<{
+          resumePdf: string;
+          coverPdf: string;
+        }>(
+          await fetch("/api/export", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: draft.id, file: "both" }),
+          }),
+        );
+        setExportLinks(data);
+      }
+      const data = await readJson<{
+        session: {
+          id: string;
+          status: string;
+          provider?: string;
+          applyUrl?: string;
+          filled?: string[];
+          uploaded?: string[];
+          warnings?: string[];
+          error?: string;
+        };
+      }>(
+        await fetch("/api/apply/fill", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ draftId: draft.id }),
+        }),
+      );
+      setApplySession(data.session);
+      setStatus(
+        "Chromium opened — filling form. Submit is disarmed; you review and submit.",
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      setStatus(null);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function closeApplySession() {
+    if (!applySession?.id) return;
+    setBusy(true);
+    try {
+      await readJson(
+        await fetch("/api/apply/close", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionId: applySession.id }),
+        }),
+      );
+      setApplySession(null);
+      setStatus("Browser session closed.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className={styles.shell}>
       <header className={styles.hero}>
         <p className={styles.kicker}>Resume Tailor</p>
         <h1>Library · Compose · Review · Export</h1>
         <p className={styles.lede}>
-          Upload many resumes → recyclable components + experience context +
-          format guide → agent builds a role-fit draft (≥80%) for your review.
+          Upload many resumes → agent draft (≥80%) → approve → export →
+          optionally fill Greenhouse/Lever/Ashby (you submit).
         </p>
       </header>
 
@@ -790,9 +919,34 @@ export default function HomePage() {
                 type="button"
                 className={styles.btn}
                 disabled={busy || Boolean(draft.approved)}
-                onClick={() =>
-                  mutateDraft({ action: "approveDraft", id: draft.id })
-                }
+                onClick={() => {
+                  void (async () => {
+                    setBusy(true);
+                    setError(null);
+                    try {
+                      const data = await readJson<{ draft: ApplicationDraft }>(
+                        await fetch("/api/draft", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            action: "approveDraft",
+                            id: draft.id,
+                          }),
+                        }),
+                      );
+                      setDraft(data.draft);
+                      setStatus(
+                        "Draft approved. Export PDFs, then you can Fill application (Greenhouse / Lever / Ashby).",
+                      );
+                    } catch (err) {
+                      setError(
+                        err instanceof Error ? err.message : String(err),
+                      );
+                    } finally {
+                      setBusy(false);
+                    }
+                  })();
+                }}
               >
                 Approve all
               </button>
@@ -1092,12 +1246,13 @@ export default function HomePage() {
           <h2>Export</h2>
           <p className={styles.meta}>
             Application folder: <code>applications/{draft.id}</code>
+            {draft.approved ? " · approved" : " · not approved yet"}
           </p>
           <div className={styles.row}>
             <button
               type="button"
               className={styles.btn}
-              onClick={runExport}
+              onClick={() => void runExport()}
               disabled={busy}
             >
               Regenerate PDFs
@@ -1113,6 +1268,82 @@ export default function HomePage() {
               </a>
             ) : null}
           </div>
+
+          <h3 className={styles.sectionTitle}>Fill application (no submit)</h3>
+          <p className={styles.hint}>
+            After approval, open a visible Chromium window on the job apply form
+            (Greenhouse / Lever / Ashby), upload your PDFs, fill profile fields,
+            and stop before Submit so you can review first. Local desktop only.
+          </p>
+          {!draft.approved ? (
+            <p className={styles.warning}>
+              Approve the draft in Review first.
+            </p>
+          ) : null}
+          {draft.approved && !applyCaps?.supportedAts ? (
+            <p className={styles.warning}>
+              Job URL is not a supported public Greenhouse, Lever, or Ashby link.
+            </p>
+          ) : null}
+          {applyCaps && !applyCaps.canRunHeaded ? (
+            <p className={styles.warning}>{applyCaps.reason}</p>
+          ) : null}
+          <div className={styles.row}>
+            <button
+              type="button"
+              className={styles.btn}
+              disabled={
+                busy ||
+                !draft.approved ||
+                !applyCaps?.supportedAts ||
+                !applyCaps?.canRunHeaded
+              }
+              onClick={() => void fillApplication()}
+            >
+              Fill application (review before submit)
+            </button>
+            {applySession ? (
+              <button
+                type="button"
+                className={`${styles.btn} ${styles.btnGhost}`}
+                disabled={busy}
+                onClick={() => void closeApplySession()}
+              >
+                Close browser session
+              </button>
+            ) : null}
+          </div>
+          {applySession ? (
+            <div className={styles.applyStatus}>
+              <p className={styles.meta}>
+                Session {applySession.id} · {applySession.status}
+                {applySession.provider ? ` · ${applySession.provider}` : ""}
+              </p>
+              {applySession.applyUrl ? (
+                <p className={styles.meta}>
+                  Apply URL: {applySession.applyUrl}
+                </p>
+              ) : null}
+              {applySession.filled?.length ? (
+                <p className={styles.meta}>
+                  Filled: {applySession.filled.join(", ")}
+                </p>
+              ) : null}
+              {applySession.uploaded?.length ? (
+                <p className={styles.meta}>
+                  Uploaded: {applySession.uploaded.join(", ")}
+                </p>
+              ) : null}
+              {applySession.warnings?.map((w) => (
+                <p key={w} className={styles.hint}>
+                  {w}
+                </p>
+              ))}
+              {applySession.error ? (
+                <p className={styles.error}>{applySession.error}</p>
+              ) : null}
+            </div>
+          ) : null}
         </section>
       ) : null}
     </div>

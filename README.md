@@ -24,7 +24,7 @@ Optional in `.env.local`:
 1. **Library** — upload **many** resume PDFs (and writing-guidelines markdown). Claude turns each PDF into **recyclable components**, appends an **experience corpus**, and captures **visual format** from the latest PDF.
 2. **Compose** — fetch/paste a job posting, then **Run agent**. The agent builds a job profile, scours the library (≥80% fit), authors grounded gap-fillers into the library when needed, drafts with your format guide, and self-reviews.
 3. **Review** — inspect rationales and fit%; approve, swap (≥80% alts), or rewrite (optional hint).
-4. **Export** — download resume + cover letter PDFs (layout overrides applied).
+4. **Export** — download resume + cover letter PDFs (layout overrides applied). After **Approve**, optionally **Fill application** for public Greenhouse / Lever / Ashby URLs: a visible Chromium window opens, fills profile fields, uploads PDFs, and **never clicks Submit** so you can review first. Local desktop only (not on Render).
 
 Resume PDF upload requires `ANTHROPIC_API_KEY`. Originals: `data/uploads/`; corpus: `data/context/`; format: `data/layout/`.
 
