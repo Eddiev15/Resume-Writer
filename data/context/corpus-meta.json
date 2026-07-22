@@ -1,5 +1,24 @@
 {
-  "sources": [],
-  "totalChars": 0,
-  "updatedAt": null
+  "sources": [
+    {
+      "id": "resume_1784755885046_6jibx9",
+      "filename": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
+      "savedAt": "2026-07-22T21:31:25.049Z",
+      "chars": 6549
+    },
+    {
+      "id": "resume_1784755824332_qjfbm2",
+      "filename": "Eduardo_Vilchez_Resume_Iru_SeniorPM_Connect.pdf",
+      "savedAt": "2026-07-22T21:30:24.334Z",
+      "chars": 6543
+    },
+    {
+      "id": "resume_1784755764068_tg0nbn",
+      "filename": "Eduardo_Vilchez_Resume_LinkedIn (2).pdf",
+      "savedAt": "2026-07-22T21:29:24.069Z",
+      "chars": 6549
+    }
+  ],
+  "totalChars": 19641,
+  "updatedAt": "2026-07-22T21:31:25.049Z"
 }

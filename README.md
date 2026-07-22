@@ -17,9 +17,18 @@ Optional in `.env.local`:
 
 - `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` — Claude selection (heuristic works without a key; default model `claude-sonnet-4-5`)
 - `APP_USER` / `APP_PASSWORD` — enable basic auth locally if desired
-- `APPLICATIONS_DIR` — override output folder (default `./applications`)
+- `DATA_DIR` — durable library root (default `./data`)
+- `APPLICATIONS_DIR` — drafts/PDFs folder (default `./applications`)
 
-## Workflow
+## Durable memory
+
+Locally, progress is saved on disk under `data/` and `applications/` (survives restarts).
+
+In **Library → Durable memory**:
+- **Download backup** — zip of profile, guidelines, assets, corpus, layout, uploads, and application drafts
+- **Restore from backup** — reload that zip after a wipe, new machine, or Render restart
+
+**Render Free** disk is ephemeral. Download a backup before sleep/redeploy; restore after wake if needed. A paid Render disk is optional later if you want zero-manual cloud persistence.
 
 1. **Library** — upload **many** resume PDFs (and writing-guidelines markdown). Claude turns each PDF into **recyclable components**, appends an **experience corpus**, and captures **visual format** from the latest PDF.
 2. **Compose** — fetch/paste a job posting, then **Run agent**. The agent builds a job profile, scours the library (≥80% fit), authors grounded gap-fillers into the library when needed, drafts with your format guide, and self-reviews.
@@ -55,18 +64,19 @@ Free instances have **512 MB RAM**. Chromium can OOM. Upgrade the same service t
 
 ### Notes
 
-- Disk is ephemeral: drafts/PDFs under `/tmp` are lost on restart/deploy. Re-export as needed.
+- Disk is ephemeral on Free: drafts/PDFs under `/tmp` and in-container `data/` can be lost on restart/deploy. Use **Library → Download backup** / **Restore**.
 - `/api/health` is unauthenticated for Render health checks.
 - Without `APP_USER` + `APP_PASSWORD`, the app is open (fine for local; set both on Render).
 
 ## Data you edit
 
 - `data/profile.json` — contact, education, certifications
-- `data/writing-spec.md` — voice and honesty rules
+- `data/writing-spec.md` — resume + cover-letter voice and honesty rules
 - `data/assets/*.json` — recyclable experience, bullets, summaries, skills, cover-letter blocks
 - `data/context/experience-corpus.md` — accumulated resume text used as career context on generate
 - `data/layout/` — active visual format guide captured from uploaded resumes
 - `data/uploads/` — original uploaded PDFs / guideline copies
+- `applications/` — per-draft JSON + exported PDFs (local durable default)
 - `templates/` — PDF HTML/CSS layout (merged with layout overrides)
 
 ## Scripts

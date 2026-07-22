@@ -2,22 +2,149 @@
   {
     "id": "sum_backend",
     "text": "Senior software engineer with 7+ years building reliable backend services, data pipelines, and developer platforms. Known for measurable performance gains, clean service boundaries, and mentoring teammates through production ownership.",
-    "themes": ["backend", "platform", "leadership"],
-    "keywords": ["backend", "pipelines", "TypeScript", "reliability", "mentorship"],
+    "themes": [
+      "backend",
+      "platform",
+      "leadership"
+    ],
+    "keywords": [
+      "backend",
+      "pipelines",
+      "TypeScript",
+      "reliability",
+      "mentorship"
+    ],
     "frozen": true
   },
   {
     "id": "sum_fullstack",
     "text": "Full-stack engineer focused on product-facing web apps and well-tested APIs. Comfortable owning features end-to-end—from React UX to Node services, integrations, and production observability.",
-    "themes": ["fullstack", "frontend", "product"],
-    "keywords": ["React", "Node", "full-stack", "APIs", "product"],
+    "themes": [
+      "fullstack",
+      "frontend",
+      "product"
+    ],
+    "keywords": [
+      "React",
+      "Node",
+      "full-stack",
+      "APIs",
+      "product"
+    ],
     "frozen": true
   },
   {
     "id": "sum_healthcare",
     "text": "Software engineer with healthcare domain experience delivering clinician tools, EHR integrations, and compliance-minded systems. Blend product empathy with backend rigor around privacy, reliability, and measurable workflow impact.",
-    "themes": ["healthcare", "compliance", "product"],
-    "keywords": ["healthcare", "HIPAA", "EHR", "clinicians", "integrations"],
+    "themes": [
+      "healthcare",
+      "compliance",
+      "product"
+    ],
+    "keywords": [
+      "healthcare",
+      "HIPAA",
+      "EHR",
+      "clinicians",
+      "integrations"
+    ],
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_sum_main",
+    "text": "Senior Product Manager and CPA building honest financial infrastructure that scales, driving product strategy to deliver efficient, compliant, and scalable financial systems.",
+    "themes": [
+      "product strategy",
+      "fintech",
+      "compliance"
+    ],
+    "keywords": [
+      "product management",
+      "CPA",
+      "financial infrastructure",
+      "scalable systems"
+    ],
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_sum_technical",
+    "text": "Product leader bridging finance and engineering, with a track record owning payment products, ledger accuracy initiatives, and API-driven validation systems across global markets.",
+    "themes": [
+      "technical product",
+      "payments"
+    ],
+    "keywords": [
+      "payments",
+      "API",
+      "ledger accuracy",
+      "global markets"
+    ],
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_sum_platform_pm",
+    "text": "Senior Product Manager and CPA specializing in platform, integrations, and workflow automation — scaling internal admin systems into reliable, customer-facing platforms with an API-first, AI-native approach.",
+    "themes": [
+      "platform",
+      "integrations",
+      "workflow automation"
+    ],
+    "keywords": [
+      "Senior Product Manager",
+      "CPA",
+      "API-first",
+      "AI-native",
+      "platform"
+    ],
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_sum_ai_native",
+    "text": "Product leader who pairs a finance and compliance foundation with hands-on AI-assisted prototyping to compress discovery-to-shipped cycles and de-risk scope and pricing decisions.",
+    "themes": [
+      "AI product",
+      "prototyping",
+      "product strategy"
+    ],
+    "keywords": [
+      "AI-assisted prototyping",
+      "discovery",
+      "compliance",
+      "product strategy"
+    ],
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_summary_main",
+    "text": "Senior Product Manager and CPA building honest financial infrastructure that scales, driving product strategy to deliver efficient, compliant, and scalable financial systems across payments, accounting, and compliance domains.",
+    "themes": [
+      "product strategy",
+      "fintech",
+      "compliance"
+    ],
+    "keywords": [
+      "Product Manager",
+      "CPA",
+      "financial infrastructure",
+      "scalable systems"
+    ],
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_summary_ai_fintech",
+    "text": "Product leader blending deep accounting expertise with AI and LLM fluency to ship financial products from 0-to-1, spanning customer discovery, analytics buildout, and agentic workflow automation.",
+    "themes": [
+      "AI",
+      "fintech",
+      "0-to-1"
+    ],
+    "keywords": [
+      "AI",
+      "LLM",
+      "analytics",
+      "automation",
+      "product discovery"
+    ],
     "frozen": true
   }
 ]

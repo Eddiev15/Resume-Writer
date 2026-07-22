@@ -25,5 +25,113 @@
     "start": "2018-07",
     "end": "2019-05",
     "summary": "Contributed to early-stage SaaS product across full stack."
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_role_bfm",
+    "company": "Build Financial Momentum",
+    "title": "Product Lead",
+    "location": "Miami, FL",
+    "start": "March 2025",
+    "end": "April 2026",
+    "summary": "Owned the 0-to-1 build with full P&L accountability across product strategy, GTM, and operations for an AI-enabled financial planning practice, bridging customer discovery to shipped service offerings end-to-end."
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_role_mckinsey",
+    "company": "McKinsey & Company",
+    "title": "Product Manager",
+    "location": "Miramar, FL",
+    "start": "April 2019",
+    "end": "March 2025",
+    "summary": "Owned the end-to-end payment and onboarding product for a global contingent labor platform spanning 4 markets, 300 suppliers, 500k transactions per year, and 5 finance orgs."
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_role_pwc",
+    "company": "PricewaterhouseCoopers",
+    "title": "Experienced Associate",
+    "location": "Miami, FL",
+    "start": "September 2016",
+    "end": "September 2018",
+    "summary": "Responsible for SOX testing, control gap remediation, and ERP migration data validation across multiple Fortune 100 and 500 engagements supporting audit opinion delivery and close-cycle readiness."
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_role_riesco",
+    "company": "Riesco & Company",
+    "title": "Staff Accountant",
+    "location": "Miami, FL",
+    "start": "September 2014",
+    "end": "September 2016",
+    "summary": "Responsible for end-to-end bookkeeping, GL reconciliation, month-end close, and statutory reporting for corporate and campaign clients across multiple industries and regulatory regimes."
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_role_build",
+    "company": "Build Financial Momentum",
+    "title": "Product Lead",
+    "location": "Miami, FL",
+    "start": "March 2025",
+    "end": "April 2026",
+    "summary": "AI-native financial guidance practice serving individuals and families with education, structured guidance, and systems to build financial literacy and durable progress. Owned the 0-to-1 build and GTM strategy with full P&L accountability across product strategy, operations, and the automation and integration stack."
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_role_mckinsey",
+    "company": "McKinsey & Company",
+    "title": "Product Manager",
+    "location": "Miramar, FL",
+    "start": "April 2019",
+    "end": "March 2025",
+    "summary": "Owned the end-to-end internal admin platform — payments, onboarding, and supplier integration — for a global contingent-labor operation spanning 4 markets, 300 suppliers, 500k transactions per year, and 5 internal finance and ops orgs."
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_role_pwc",
+    "company": "PricewaterhouseCoopers",
+    "title": "Experienced Associate",
+    "location": "Miami, FL",
+    "start": "September 2016",
+    "end": "September 2018",
+    "summary": "Big Four audit and assurance practice. Responsible for SOX testing, IT general controls and access testing, control gap remediation, and ERP migration data validation across multiple Fortune 100 and 500 engagements."
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_role_riesco",
+    "company": "Riesco & Company",
+    "title": "Staff Accountant",
+    "location": "Miami, FL",
+    "start": "September 2014",
+    "end": "September 2016",
+    "summary": "Boutique accounting and advisory firm. Responsible for end-to-end bookkeeping, GL reconciliation, month-end close, and statutory reporting for corporate and campaign clients across multiple industries and regulatory regimes."
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_role_bfm",
+    "company": "Build Financial Momentum",
+    "title": "Product Lead",
+    "location": "Miami, FL",
+    "start": "March 2025",
+    "end": "April 2026",
+    "summary": "AI-enabled financial planning practice serving individuals and families. Owned the 0-to-1 build with full P&L accountability across product strategy, GTM, and operations, bridging customer discovery to shipped service offerings end-to-end."
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_role_mckinsey",
+    "company": "McKinsey & Company",
+    "title": "Product Manager",
+    "location": "Miramar, FL",
+    "start": "April 2019",
+    "end": "March 2025",
+    "summary": "Owned the end-to-end payment and onboarding product for a global contingent labor platform spanning 4 markets, 300 suppliers, 500k transactions per year, and 5 finance orgs."
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_role_pwc",
+    "company": "PricewaterhouseCoopers",
+    "title": "Experienced Associate",
+    "location": "Miami, FL",
+    "start": "September 2016",
+    "end": "September 2018",
+    "summary": "Big Four audit and assurance practice. Responsible for SOX testing, control gap remediation, and ERP migration data validation across multiple Fortune 100 and 500 engagements supporting audit opinion delivery and close-cycle readiness."
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_role_riesco",
+    "company": "Riesco & Company",
+    "title": "Staff Accountant",
+    "location": "Miami, FL",
+    "start": "September 2014",
+    "end": "September 2016",
+    "summary": "Boutique accounting and advisory firm. Responsible for end-to-end bookkeeping, GL reconciliation, month-end close, and statutory reporting for corporate and campaign clients across multiple industries and regulatory regimes."
   }
 ]

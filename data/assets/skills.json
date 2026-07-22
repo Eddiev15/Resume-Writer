@@ -2,29 +2,396 @@
   {
     "id": "sk_languages",
     "label": "Languages",
-    "items": ["TypeScript", "JavaScript", "Python", "SQL", "Go"],
-    "themes": ["backend", "fullstack"],
-    "keywords": ["TypeScript", "Python", "SQL", "Go"]
+    "items": [
+      "TypeScript",
+      "JavaScript",
+      "Python",
+      "SQL",
+      "Go"
+    ],
+    "themes": [
+      "backend",
+      "fullstack"
+    ],
+    "keywords": [
+      "TypeScript",
+      "Python",
+      "SQL",
+      "Go"
+    ]
   },
   {
     "id": "sk_backend",
     "label": "Backend & Data",
-    "items": ["Node.js", "PostgreSQL", "Redis", "Kafka", "REST", "GraphQL"],
-    "themes": ["backend", "data", "distributed-systems"],
-    "keywords": ["Node", "PostgreSQL", "Kafka", "Redis", "API"]
+    "items": [
+      "Node.js",
+      "PostgreSQL",
+      "Redis",
+      "Kafka",
+      "REST",
+      "GraphQL"
+    ],
+    "themes": [
+      "backend",
+      "data",
+      "distributed-systems"
+    ],
+    "keywords": [
+      "Node",
+      "PostgreSQL",
+      "Kafka",
+      "Redis",
+      "API"
+    ]
   },
   {
     "id": "sk_frontend",
     "label": "Frontend",
-    "items": ["React", "Next.js", "CSS", "Playwright", "Jest"],
-    "themes": ["frontend", "fullstack", "quality"],
-    "keywords": ["React", "Next.js", "Playwright", "testing"]
+    "items": [
+      "React",
+      "Next.js",
+      "CSS",
+      "Playwright",
+      "Jest"
+    ],
+    "themes": [
+      "frontend",
+      "fullstack",
+      "quality"
+    ],
+    "keywords": [
+      "React",
+      "Next.js",
+      "Playwright",
+      "testing"
+    ]
   },
   {
     "id": "sk_cloud",
     "label": "Cloud & Ops",
-    "items": ["AWS", "Docker", "CI/CD", "Terraform", "Observability"],
-    "themes": ["cloud", "ops", "platform"],
-    "keywords": ["AWS", "Docker", "Terraform", "CI/CD"]
+    "items": [
+      "AWS",
+      "Docker",
+      "CI/CD",
+      "Terraform",
+      "Observability"
+    ],
+    "themes": [
+      "cloud",
+      "ops",
+      "platform"
+    ],
+    "keywords": [
+      "AWS",
+      "Docker",
+      "Terraform",
+      "CI/CD"
+    ]
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_skill_product",
+    "label": "Product Management",
+    "items": [
+      "Product Strategy & Roadmapping",
+      "Agile Product Ownership",
+      "Backlog Prioritization & Grooming",
+      "Stakeholder Management & Alignment",
+      "OKRs, KPI Definition & Monitoring"
+    ],
+    "themes": [
+      "product strategy"
+    ],
+    "keywords": [
+      "roadmap",
+      "agile",
+      "backlog",
+      "OKRs",
+      "KPIs"
+    ]
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_skill_finance",
+    "label": "Finance & Compliance",
+    "items": [
+      "Financial Reporting & Compliance",
+      "ERP Systems & GL Architecture",
+      "Audit, Reconciliation & Controls"
+    ],
+    "themes": [
+      "finance",
+      "compliance"
+    ],
+    "keywords": [
+      "financial reporting",
+      "ERP",
+      "GL",
+      "audit",
+      "reconciliation"
+    ]
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_skill_leadership",
+    "label": "Leadership",
+    "items": [
+      "Cross-Functional Team Leadership",
+      "Stakeholder Management & Alignment"
+    ],
+    "themes": [
+      "leadership"
+    ],
+    "keywords": [
+      "cross-functional",
+      "stakeholder management"
+    ]
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_skill_ai_tech",
+    "label": "AI & Technical",
+    "items": [
+      "AI & LLM Fluency",
+      "SQL",
+      "dbt",
+      "Looker",
+      "APIs",
+      "RAG pipelines",
+      "Cursor",
+      "Claude",
+      "Lovable"
+    ],
+    "themes": [
+      "AI",
+      "data"
+    ],
+    "keywords": [
+      "LLM",
+      "SQL",
+      "dbt",
+      "Looker",
+      "RAG",
+      "APIs"
+    ]
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_skill_languages",
+    "label": "Languages",
+    "items": [
+      "English (Native Fluency)",
+      "Spanish (Native Fluency)"
+    ],
+    "themes": [
+      "languages"
+    ],
+    "keywords": [
+      "English",
+      "Spanish",
+      "bilingual"
+    ]
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_skill_product",
+    "label": "Product Strategy & Ownership",
+    "items": [
+      "Product Strategy & Roadmapping",
+      "Agile Product Ownership",
+      "Backlog Prioritization & Grooming",
+      "OKRs, KPI Definition & Monitoring"
+    ],
+    "themes": [
+      "product strategy",
+      "roadmap"
+    ],
+    "keywords": [
+      "roadmapping",
+      "agile",
+      "backlog",
+      "OKRs",
+      "KPIs"
+    ]
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_skill_platform",
+    "label": "Platform, API & Integrations",
+    "items": [
+      "Platform & API Product Management",
+      "Third-Party Integrations & Workflow Automation"
+    ],
+    "themes": [
+      "platform",
+      "integrations"
+    ],
+    "keywords": [
+      "API product management",
+      "integrations",
+      "workflow automation"
+    ]
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_skill_ai",
+    "label": "AI Product & Prototyping",
+    "items": [
+      "AI Product Development & Governance",
+      "AI-Assisted Prototyping (Cursor, Claude, Lovable, etc)"
+    ],
+    "themes": [
+      "AI product",
+      "prototyping"
+    ],
+    "keywords": [
+      "AI governance",
+      "Cursor",
+      "Claude",
+      "Lovable",
+      "RAG"
+    ]
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_skill_leadership",
+    "label": "Leadership & Stakeholder Management",
+    "items": [
+      "Stakeholder Management & Alignment",
+      "Cross-Functional Team Leadership"
+    ],
+    "themes": [
+      "leadership",
+      "stakeholder management"
+    ],
+    "keywords": [
+      "stakeholder management",
+      "cross-functional",
+      "alignment"
+    ]
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_skill_data",
+    "label": "Data & Analytics",
+    "items": [
+      "SQL",
+      "dbt",
+      "Looker"
+    ],
+    "themes": [
+      "analytics",
+      "data"
+    ],
+    "keywords": [
+      "SQL",
+      "dbt",
+      "Looker"
+    ]
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_skill_languages",
+    "label": "Languages",
+    "items": [
+      "English (Native Fluency)",
+      "Spanish (Native Fluency)"
+    ],
+    "themes": [
+      "languages"
+    ],
+    "keywords": [
+      "English",
+      "Spanish"
+    ]
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_skill_product",
+    "label": "Product Management",
+    "items": [
+      "Product Strategy & Roadmapping",
+      "Agile Product Ownership",
+      "Backlog Prioritization & Grooming",
+      "Stakeholder Management & Alignment",
+      "OKRs, KPI Definition & Monitoring"
+    ],
+    "themes": [
+      "product strategy",
+      "agile"
+    ],
+    "keywords": [
+      "roadmapping",
+      "backlog",
+      "OKRs",
+      "KPIs",
+      "stakeholder management"
+    ]
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_skill_finance",
+    "label": "Finance & Accounting",
+    "items": [
+      "Financial Reporting & Compliance",
+      "ERP Systems & GL Architecture",
+      "Audit, Reconciliation & Controls"
+    ],
+    "themes": [
+      "compliance",
+      "accounting"
+    ],
+    "keywords": [
+      "financial reporting",
+      "ERP",
+      "GL architecture",
+      "audit",
+      "reconciliation",
+      "controls"
+    ]
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_skill_leadership",
+    "label": "Leadership",
+    "items": [
+      "Cross-Functional Team Leadership"
+    ],
+    "themes": [
+      "leadership"
+    ],
+    "keywords": [
+      "cross-functional",
+      "team leadership"
+    ]
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_skill_ai_data",
+    "label": "AI & Data",
+    "items": [
+      "AI & LLM Fluency",
+      "SQL",
+      "dbt",
+      "Looker",
+      "RAG pipelines",
+      "Cursor",
+      "Claude",
+      "Lovable"
+    ],
+    "themes": [
+      "AI",
+      "analytics"
+    ],
+    "keywords": [
+      "LLM",
+      "SQL",
+      "dbt",
+      "Looker",
+      "RAG",
+      "agentic AI",
+      "data pipelines"
+    ]
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_skill_languages",
+    "label": "Languages",
+    "items": [
+      "English (Native Fluency)",
+      "Spanish (Native Fluency)"
+    ],
+    "themes": [
+      "languages"
+    ],
+    "keywords": [
+      "English",
+      "Spanish",
+      "bilingual"
+    ]
   }
 ]

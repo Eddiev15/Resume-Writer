@@ -1,35 +1,36 @@
 {
-  "sourceFilename": "",
+  "sourceFilename": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
   "sourceUploadId": "",
-  "capturedAt": "",
+  "capturedAt": "2026-07-22T21:32:40.277Z",
   "fonts": {
-    "heading": "Georgia, serif",
-    "body": "Helvetica, Arial, sans-serif"
+    "heading": "Georgia, 'Times New Roman', serif",
+    "body": "Calibri, 'Segoe UI', Arial, sans-serif"
   },
   "colors": {
-    "ink": "#111111",
-    "accent": "#222222",
+    "ink": "#1a1a1a",
+    "accent": "#2c3e50",
     "muted": "#555555"
   },
   "marginsIn": {
-    "top": 0.5,
-    "right": 0.6,
-    "bottom": 0.5,
-    "left": 0.6
+    "top": 0.6,
+    "right": 0.7,
+    "bottom": 0.6,
+    "left": 0.7
   },
   "columns": 1,
   "sectionOrder": [
     "summary",
     "skills",
     "experience",
-    "education",
-    "certifications"
+    "certifications",
+    "languages",
+    "education"
   ],
-  "headerStyle": "left",
-  "nameSizePt": 22,
-  "bodySizePt": 10.5,
+  "headerStyle": "centered",
+  "nameSizePt": 20,
+  "bodySizePt": 10,
   "bulletMarker": "disc",
   "divider": "line",
-  "overrideCss": "",
-  "notes": "Placeholder — upload a resume PDF to capture format."
+  "overrideCss": "/* Auto-generated from Eduardo_Vilchez_Resume_Stelvio (1).pdf */\n:root {\n  --ink: #1a1a1a;\n  --muted: #555555;\n  --accent: #2c3e50;\n  --serif: Georgia, 'Times New Roman', serif;\n  --sans: Calibri, 'Segoe UI', Arial, sans-serif;\n}\nhtml, body {\n  font-family: var(--sans);\n  font-size: 10pt;\n  color: var(--ink);\n}\n@page {\n  margin: 0.6in 0.7in 0.6in 0.7in;\n}\n.header {\n  text-align: center;\n  border-bottom: 1.5px solid #2c3e50;\n}\n.header h1 {\n  font-family: var(--serif);\n  font-size: 20pt;\n}\n.bullets li {\n  list-style-type: disc;\n}\n\n.skills ul{column-count:2;column-gap:1.5rem} h2{text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid #2c3e50;padding-bottom:2px} .job-header{display:flex;justify-content:space-between} .job-meta{color:#555555}\n",
+  "notes": "Traditional consulting/finance resume look: centered name header with contact line and tagline, uppercase serif section titles underlined with a thin rule, two-column skills grid, single-column body with right-aligned dates aligned to job titles, and disc bullets for accomplishments."
 }

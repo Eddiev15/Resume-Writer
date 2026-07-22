@@ -1,31 +1,63 @@
 {
-  "fullName": "Alex Rivera",
-  "email": "alex.rivera@example.com",
-  "phone": "(555) 010-2244",
-  "location": "Austin, TX",
+  "fullName": "Eduardo J. Vilchez",
+  "email": "eddie.vilchez15@gmail.com",
+  "phone": "(786) 556-0633",
+  "location": "Miami, FL",
   "links": [
-    { "label": "LinkedIn", "url": "https://linkedin.com/in/alexrivera" },
-    { "label": "GitHub", "url": "https://github.com/alexrivera" },
-    { "label": "Portfolio", "url": "https://alexrivera.dev" }
+    {
+      "label": "LinkedIn",
+      "url": "linkedin.com/in/eduardojvilchez"
+    }
   ],
-  "targetRoles": ["Software Engineer", "Full Stack Engineer", "Backend Engineer"],
+  "targetRoles": [
+    "Senior Product Manager",
+    "Product Lead",
+    "Fintech Product Manager"
+  ],
   "education": [
     {
-      "id": "edu_ut",
-      "school": "University of Texas at Austin",
-      "degree": "B.S.",
-      "field": "Computer Science",
-      "start": "2014",
-      "end": "2018",
-      "details": ["GPA 3.7", "ACM officer"]
+      "id": "eduardo_vilchez_resume_stelvio-1-_edu_macc",
+      "school": "Florida International University, Honors College",
+      "degree": "Master of Accounting (M.Acc)",
+      "field": "Accounting",
+      "start": "",
+      "end": "",
+      "details": []
+    },
+    {
+      "id": "eduardo_vilchez_resume_stelvio-1-_edu_ba",
+      "school": "Florida International University, Honors College",
+      "degree": "Bachelor of Arts (B.A.)",
+      "field": "Accounting",
+      "start": "",
+      "end": "",
+      "details": []
     }
   ],
   "certifications": [
     {
-      "id": "cert_aws",
-      "name": "AWS Certified Developer – Associate",
-      "issuer": "Amazon Web Services",
-      "year": "2023"
+      "id": "eduardo_vilchez_resume_stelvio-1-_cert_cpa",
+      "name": "Certified Public Accountant (CPA)",
+      "issuer": "Florida Board of Accountancy",
+      "year": ""
+    },
+    {
+      "id": "eduardo_vilchez_resume_stelvio-1-_cert_mit_ai",
+      "name": "Artificial Intelligence: Implications for Business Strategy",
+      "issuer": "MIT",
+      "year": "2018"
+    },
+    {
+      "id": "eduardo_vilchez_resume_stelvio-1-_cert_um_bootcamp",
+      "name": "Full Stack Software Engineering Bootcamp",
+      "issuer": "University of Miami",
+      "year": "2019"
+    },
+    {
+      "id": "eduardo_vilchez_resume_stelvio-1-_cert_hku_fintech",
+      "name": "Introduction to Fintech",
+      "issuer": "University of Hong Kong",
+      "year": "2018"
     }
   ]
 }

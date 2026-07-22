@@ -19,6 +19,13 @@ type CorpusInfo = {
   hasContent?: boolean;
 };
 
+type DurableInfo = {
+  dataDir: string;
+  applicationsDir: string;
+  uploadCount: number;
+  applicationCount: number;
+};
+
 type LibrarySnapshot = {
   writingSpec: string;
   uploads: UploadRecord[];
@@ -31,6 +38,7 @@ type LibrarySnapshot = {
     skills: number;
   };
   corpus?: CorpusInfo;
+  durable?: DurableInfo;
 };
 
 export function LibraryPanel({
@@ -53,6 +61,7 @@ export function LibraryPanel({
   const [counts, setCounts] = useState<LibrarySnapshot["counts"]>();
   const [corpus, setCorpus] = useState<CorpusInfo | null>(null);
   const [formatSource, setFormatSource] = useState<string | null>(null);
+  const [durable, setDurable] = useState<DurableInfo | null>(null);
   const [replaceLibrary, setReplaceLibrary] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
@@ -72,6 +81,7 @@ export function LibraryPanel({
     });
     setCorpus(data.corpus ?? null);
     setFormatSource(data.layout?.sourceFilename ?? null);
+    setDurable(data.durable ?? null);
     setLoaded(true);
   }, []);
 
@@ -205,6 +215,67 @@ export function LibraryPanel({
     }
   }
 
+  async function downloadBackup() {
+    setBusy(true);
+    onError(null);
+    onWarning(null);
+    onStatus("Building backup zip…");
+    try {
+      const res = await fetch("/api/library/backup");
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(
+          typeof data.error === "string" ? data.error : "Backup failed",
+        );
+      }
+      const blob = await res.blob();
+      const disposition = res.headers.get("Content-Disposition") || "";
+      const match = /filename="([^"]+)"/.exec(disposition);
+      const filename = match?.[1] || "resume-tailor-backup.zip";
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      onStatus(`Backup downloaded: ${filename}`);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : String(err));
+      onStatus(null);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function restoreBackup(file: File) {
+    setBusy(true);
+    onError(null);
+    onWarning(null);
+    onStatus(`Restoring from ${file.name}…`);
+    try {
+      const form = new FormData();
+      form.set("file", file);
+      const res = await fetch("/api/library/restore", {
+        method: "POST",
+        body: form,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Restore failed");
+      await refresh();
+      onStatus(data.message || "Backup restored.");
+      onWarning(
+        "Restore replaces library data and application drafts on this machine.",
+      );
+    } catch (err) {
+      onError(err instanceof Error ? err.message : String(err));
+      onStatus(null);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <section className={styles.panel}>
       <h2>Library</h2>
@@ -231,9 +302,49 @@ export function LibraryPanel({
         </p>
       )}
 
+      <h3>Durable memory</h3>
+      <p className={styles.hint}>
+        Progress is saved on disk (profile, guidelines, assets, corpus, uploads,
+        drafts). Download a backup before switching machines or using Render Free
+        (ephemeral disk). Restore anytime to bring everything back.
+      </p>
+      {durable ? (
+        <p className={styles.meta}>
+          Data: <code>{durable.dataDir}</code> · Apps:{" "}
+          <code>{durable.applicationsDir}</code> · {durable.uploadCount} upload
+          file(s) · {durable.applicationCount} application folder(s)
+        </p>
+      ) : null}
+      <div className={styles.row}>
+        <button
+          type="button"
+          className={styles.btn}
+          disabled={busy}
+          onClick={() => void downloadBackup()}
+        >
+          Download backup
+        </button>
+        <label className={styles.label} style={{ margin: 0 }}>
+          Restore from backup
+          <input
+            className={styles.input}
+            type="file"
+            accept=".zip,application/zip"
+            disabled={busy}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void restoreBackup(file);
+              e.target.value = "";
+            }}
+          />
+        </label>
+      </div>
+
       <h3>Writing guidelines (.md)</h3>
       <p className={styles.hint}>
-        Voice and honesty rules injected into every Claude generate call.
+        Resume and cover-letter voice/honesty rules injected into every Claude
+        generate call. Add a Cover letter section here if you want dedicated
+        letter guidance.
       </p>
       <label className={styles.label}>
         Upload markdown file

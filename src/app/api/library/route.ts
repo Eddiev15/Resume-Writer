@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { loadActiveLayout } from "@/lib/agent/layout";
 import { loadAssetLibrary } from "@/lib/assets";
+import { durableMemorySummary } from "@/lib/backup";
 import {
   loadCorpusMeta,
   loadExperienceCorpus,
 } from "@/lib/experience-corpus";
 import { loadProfile } from "@/lib/profile";
+import { ensureDataDirs } from "@/lib/paths";
 import { loadWritingSpec } from "@/lib/writing-spec";
 import { loadUploadManifest } from "@/lib/library-import";
 
@@ -14,16 +16,26 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const [library, profile, writingSpec, uploads, corpusMeta, corpus, layout] =
-      await Promise.all([
-        loadAssetLibrary(),
-        loadProfile(),
-        loadWritingSpec(),
-        loadUploadManifest(),
-        loadCorpusMeta(),
-        loadExperienceCorpus(),
-        loadActiveLayout(),
-      ]);
+    await ensureDataDirs();
+    const [
+      library,
+      profile,
+      writingSpec,
+      uploads,
+      corpusMeta,
+      corpus,
+      layout,
+      durable,
+    ] = await Promise.all([
+      loadAssetLibrary(),
+      loadProfile(),
+      loadWritingSpec(),
+      loadUploadManifest(),
+      loadCorpusMeta(),
+      loadExperienceCorpus(),
+      loadActiveLayout(),
+      durableMemorySummary(),
+    ]);
     return NextResponse.json({
       library,
       profile,
@@ -42,6 +54,7 @@ export async function GET() {
             notes: layout.notes,
           }
         : null,
+      durable,
       anthropicConfigured: Boolean(process.env.ANTHROPIC_API_KEY?.trim()),
     });
   } catch (err) {

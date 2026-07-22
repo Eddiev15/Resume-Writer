@@ -3,7 +3,9 @@
     "id": "cl_open_general",
     "kind": "opener",
     "text": "I am excited to apply for the {{roleTitle}} role at {{company}}. My background building production services and product features maps closely to the problems described in your posting, and I would welcome the chance to contribute from day one.",
-    "themes": ["general"],
+    "themes": [
+      "general"
+    ],
     "keywords": [],
     "frozen": true
   },
@@ -11,40 +13,257 @@
     "id": "cl_open_backend",
     "kind": "opener",
     "text": "I am writing to apply for the {{roleTitle}} position at {{company}}. I specialize in backend systems where latency, reliability, and clear service boundaries matter—and your posting’s emphasis on scalable services is a strong fit for the work I have led.",
-    "themes": ["backend", "performance"],
-    "keywords": ["backend", "latency", "reliability", "services"],
+    "themes": [
+      "backend",
+      "performance"
+    ],
+    "keywords": [
+      "backend",
+      "latency",
+      "reliability",
+      "services"
+    ],
     "frozen": true
   },
   {
     "id": "cl_proof_perf",
     "kind": "proof",
     "text": "At Northstar Analytics I reduced p99 API latency by 42% and operated an ingestion pipeline handling 12M events/day. That mix of performance work and distributed-systems ownership is the kind of impact I look for in roles like yours.",
-    "themes": ["performance", "backend", "distributed-systems"],
-    "keywords": ["latency", "pipeline", "events"],
+    "themes": [
+      "performance",
+      "backend",
+      "distributed-systems"
+    ],
+    "keywords": [
+      "latency",
+      "pipeline",
+      "events"
+    ],
     "frozen": true
   },
   {
     "id": "cl_proof_product",
     "kind": "proof",
     "text": "At Brightline Health I shipped a React/Node dashboard used by 200+ clinicians and improved EHR sync reliability to 99.4%. I care about measurable workflow outcomes, not just shipping features.",
-    "themes": ["product", "frontend", "healthcare"],
-    "keywords": ["React", "dashboard", "integrations"],
+    "themes": [
+      "product",
+      "frontend",
+      "healthcare"
+    ],
+    "keywords": [
+      "React",
+      "dashboard",
+      "integrations"
+    ],
     "frozen": true
   },
   {
     "id": "cl_proof_platform",
     "kind": "proof",
     "text": "I have led platform migrations to TypeScript microservices and mentored engineers on production ownership, improving deploy cadence and reducing recovery time. I am comfortable both writing code and raising the team’s operational bar.",
-    "themes": ["platform", "leadership", "architecture"],
-    "keywords": ["microservices", "mentorship", "platform"],
+    "themes": [
+      "platform",
+      "leadership",
+      "architecture"
+    ],
+    "keywords": [
+      "microservices",
+      "mentorship",
+      "platform"
+    ],
     "frozen": true
   },
   {
     "id": "cl_close_general",
     "kind": "closer",
     "text": "I would value the opportunity to discuss how my experience can support {{company}}’s goals for the {{roleTitle}} role. Thank you for your time and consideration.",
-    "themes": ["general"],
+    "themes": [
+      "general"
+    ],
     "keywords": [],
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_cover_opener",
+    "kind": "opener",
+    "text": "As a Senior Product Manager and CPA, I build honest financial infrastructure that scales, translating complex compliance requirements into efficient, shippable product systems.",
+    "themes": [
+      "product strategy",
+      "fintech"
+    ],
+    "keywords": [
+      "product management",
+      "CPA",
+      "financial infrastructure"
+    ],
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_cover_proof",
+    "kind": "proof",
+    "text": "At McKinsey, I owned the payment product for a global contingent labor platform across 4 markets and 500k annual transactions, cutting time-to-pay from 30 days to 3, reducing adjusting entries from 28% to 3%, and unlocking $10M in annual VAT recoverability. Earlier at PwC, I led SOX-compliant ERP migration validation and restored on-time close for Fortune 100 and 500 clients.",
+    "themes": [
+      "payments",
+      "compliance",
+      "impact"
+    ],
+    "keywords": [
+      "time-to-pay",
+      "VAT",
+      "SOX",
+      "ERP migration"
+    ],
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_cover_closer",
+    "kind": "closer",
+    "text": "I would welcome the chance to bring my blend of product leadership, financial rigor, and AI fluency to your team and help ship compliant systems that scale. Thank you for your consideration.",
+    "themes": [
+      "closing"
+    ],
+    "keywords": [
+      "product leadership",
+      "AI fluency",
+      "scalable systems"
+    ],
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_cover_opener",
+    "kind": "opener",
+    "text": "I'm a Senior Product Manager and CPA who turns internal admin systems into reliable, customer-facing platforms — building API-first, AI-native products that automate workflows and scale delivery.",
+    "themes": [
+      "platform",
+      "integrations",
+      "AI-native"
+    ],
+    "keywords": [
+      "Senior Product Manager",
+      "CPA",
+      "API-first",
+      "AI-native"
+    ],
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_cover_proof_mckinsey",
+    "kind": "proof",
+    "text": "At McKinsey I owned the payment-platform roadmap across 4 markets and 500k annual transactions, defining API contracts and a unified validation layer that cut time-to-pay from 30 days to 3, reduced manual overhead by 90%, and unlocked $10M in annual VAT recoverability.",
+    "themes": [
+      "platform",
+      "API product management",
+      "workflow automation"
+    ],
+    "keywords": [
+      "payment platform",
+      "API contracts",
+      "validation layer",
+      "VAT"
+    ],
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_cover_proof_build",
+    "kind": "proof",
+    "text": "Most recently I owned a 0-to-1 build with full P&L accountability, using tools like Cursor, Claude, RAG pipelines, and Lovable to prototype and validate workflow solutions while standing up an analytics stack in SQL, dbt, and Looker to drive data-informed roadmap decisions.",
+    "themes": [
+      "AI prototyping",
+      "0-to-1",
+      "analytics"
+    ],
+    "keywords": [
+      "Cursor",
+      "Claude",
+      "RAG",
+      "Lovable",
+      "SQL",
+      "dbt",
+      "Looker"
+    ],
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_cover_closer",
+    "kind": "closer",
+    "text": "I'd welcome the chance to bring this blend of platform, integrations, and AI-native product experience to your team, and to discuss how I can help scale your systems into dependable, customer-facing products.",
+    "themes": [
+      "closing",
+      "platform"
+    ],
+    "keywords": [
+      "platform",
+      "integrations",
+      "AI-native"
+    ],
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_cover_opener",
+    "kind": "opener",
+    "text": "As a Senior Product Manager and CPA, I build honest financial infrastructure that scales—translating complex accounting, tax, and compliance requirements into products that ship and endure.",
+    "themes": [
+      "product strategy",
+      "fintech",
+      "compliance"
+    ],
+    "keywords": [
+      "Product Manager",
+      "CPA",
+      "financial infrastructure"
+    ],
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_cover_proof",
+    "kind": "proof",
+    "text": "At McKinsey, I owned the end-to-end payment product for a global contingent labor platform across 4 markets and 500k annual transactions—cutting time-to-pay from 30 days to 3, reducing adjusting entries from 28% to 3%, and unlocking $10M in annual VAT recoverability through VAT-aware payment flows.",
+    "themes": [
+      "payments",
+      "compliance",
+      "financial impact"
+    ],
+    "keywords": [
+      "payment product",
+      "time-to-pay",
+      "VAT",
+      "ledger accuracy"
+    ],
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_cover_proof_ai",
+    "kind": "proof",
+    "text": "Most recently I led a 0-to-1 build with full P&L accountability, standing up an analytics stack with SQL, dbt, and Looker and leveraging agentic AI orchestration with tools like Cursor, Claude, and RAG pipelines to compress the discovery-to-shipped cycle.",
+    "themes": [
+      "AI",
+      "0-to-1",
+      "analytics"
+    ],
+    "keywords": [
+      "P&L",
+      "SQL",
+      "dbt",
+      "Looker",
+      "agentic AI",
+      "RAG"
+    ],
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_cover_closer",
+    "kind": "closer",
+    "text": "I would welcome the opportunity to bring this blend of accounting rigor, product ownership, and AI fluency to your team and help ship financial systems that are efficient, compliant, and built to scale.",
+    "themes": [
+      "product strategy",
+      "fintech"
+    ],
+    "keywords": [
+      "accounting",
+      "product ownership",
+      "AI",
+      "scalable"
+    ],
     "frozen": true
   }
 ]

@@ -1,1 +1,29 @@
-/* No layout overrides yet — upload a resume PDF to capture format. */
+/* Auto-generated from Eduardo_Vilchez_Resume_Stelvio (1).pdf */
+:root {
+  --ink: #1a1a1a;
+  --muted: #555555;
+  --accent: #2c3e50;
+  --serif: Georgia, 'Times New Roman', serif;
+  --sans: Calibri, 'Segoe UI', Arial, sans-serif;
+}
+html, body {
+  font-family: var(--sans);
+  font-size: 10pt;
+  color: var(--ink);
+}
+@page {
+  margin: 0.6in 0.7in 0.6in 0.7in;
+}
+.header {
+  text-align: center;
+  border-bottom: 1.5px solid #2c3e50;
+}
+.header h1 {
+  font-family: var(--serif);
+  font-size: 20pt;
+}
+.bullets li {
+  list-style-type: disc;
+}
+
+.skills ul{column-count:2;column-gap:1.5rem} h2{text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid #2c3e50;padding-bottom:2px} .job-header{display:flex;justify-content:space-between} .job-meta{color:#555555}

@@ -3,9 +3,21 @@
     "id": "b_ns_latency",
     "roleId": "role_northstar",
     "text": "Cut p99 API latency 42% by profiling hot paths, adding query indexes, and introducing response caching for high-traffic endpoints.",
-    "themes": ["performance", "backend", "metrics"],
-    "keywords": ["latency", "profiling", "PostgreSQL", "caching", "API"],
-    "metrics": ["42%"],
+    "themes": [
+      "performance",
+      "backend",
+      "metrics"
+    ],
+    "keywords": [
+      "latency",
+      "profiling",
+      "PostgreSQL",
+      "caching",
+      "API"
+    ],
+    "metrics": [
+      "42%"
+    ],
     "source": "sample",
     "frozen": true
   },
@@ -13,9 +25,21 @@
     "id": "b_ns_pipeline",
     "roleId": "role_northstar",
     "text": "Designed and shipped an event-driven ingestion pipeline processing 12M events/day with idempotent consumers and dead-letter recovery.",
-    "themes": ["data", "distributed-systems", "backend"],
-    "keywords": ["pipeline", "events", "Kafka", "reliability", "ingestion"],
-    "metrics": ["12M events/day"],
+    "themes": [
+      "data",
+      "distributed-systems",
+      "backend"
+    ],
+    "keywords": [
+      "pipeline",
+      "events",
+      "Kafka",
+      "reliability",
+      "ingestion"
+    ],
+    "metrics": [
+      "12M events/day"
+    ],
     "source": "sample",
     "frozen": true
   },
@@ -23,9 +47,20 @@
     "id": "b_ns_platform",
     "roleId": "role_northstar",
     "text": "Led migration of three monolith modules to TypeScript microservices behind an API gateway, improving deploy frequency from weekly to daily.",
-    "themes": ["platform", "architecture", "leadership"],
-    "keywords": ["microservices", "TypeScript", "API gateway", "migration"],
-    "metrics": ["daily deploys"],
+    "themes": [
+      "platform",
+      "architecture",
+      "leadership"
+    ],
+    "keywords": [
+      "microservices",
+      "TypeScript",
+      "API gateway",
+      "migration"
+    ],
+    "metrics": [
+      "daily deploys"
+    ],
     "source": "sample",
     "frozen": true
   },
@@ -33,9 +68,20 @@
     "id": "b_ns_mentorship",
     "roleId": "role_northstar",
     "text": "Mentored 4 engineers on code review quality and on-call practices; reduced mean time to recovery by 30% across the team.",
-    "themes": ["leadership", "reliability"],
-    "keywords": ["mentorship", "on-call", "MTTR", "code review"],
-    "metrics": ["4 engineers", "30%"],
+    "themes": [
+      "leadership",
+      "reliability"
+    ],
+    "keywords": [
+      "mentorship",
+      "on-call",
+      "MTTR",
+      "code review"
+    ],
+    "metrics": [
+      "4 engineers",
+      "30%"
+    ],
     "source": "sample",
     "frozen": true
   },
@@ -43,9 +89,20 @@
     "id": "b_ns_cost",
     "roleId": "role_northstar",
     "text": "Reduced AWS compute spend 28% by rightsizing services, adding autoscaling policies, and consolidating underused Redis clusters.",
-    "themes": ["cloud", "cost", "ops"],
-    "keywords": ["AWS", "autoscaling", "Redis", "cost optimization"],
-    "metrics": ["28%"],
+    "themes": [
+      "cloud",
+      "cost",
+      "ops"
+    ],
+    "keywords": [
+      "AWS",
+      "autoscaling",
+      "Redis",
+      "cost optimization"
+    ],
+    "metrics": [
+      "28%"
+    ],
     "source": "sample",
     "frozen": true
   },
@@ -53,9 +110,22 @@
     "id": "b_bl_react",
     "roleId": "role_brightline",
     "text": "Built React + Node care-coordination dashboard used by 200+ clinicians, cutting average case-prep time from 18 to 9 minutes.",
-    "themes": ["frontend", "product", "healthcare"],
-    "keywords": ["React", "Node", "dashboard", "UX", "clinicians"],
-    "metrics": ["200+ clinicians", "18 to 9 minutes"],
+    "themes": [
+      "frontend",
+      "product",
+      "healthcare"
+    ],
+    "keywords": [
+      "React",
+      "Node",
+      "dashboard",
+      "UX",
+      "clinicians"
+    ],
+    "metrics": [
+      "200+ clinicians",
+      "18 to 9 minutes"
+    ],
     "source": "sample",
     "frozen": true
   },
@@ -63,9 +133,20 @@
     "id": "b_bl_hipaa",
     "roleId": "role_brightline",
     "text": "Implemented audit logging and field-level encryption for PHI workflows, supporting HIPAA review with zero critical findings.",
-    "themes": ["security", "compliance", "healthcare"],
-    "keywords": ["HIPAA", "encryption", "audit logging", "PHI"],
-    "metrics": ["zero critical findings"],
+    "themes": [
+      "security",
+      "compliance",
+      "healthcare"
+    ],
+    "keywords": [
+      "HIPAA",
+      "encryption",
+      "audit logging",
+      "PHI"
+    ],
+    "metrics": [
+      "zero critical findings"
+    ],
     "source": "sample",
     "frozen": true
   },
@@ -73,9 +154,20 @@
     "id": "b_bl_api",
     "roleId": "role_brightline",
     "text": "Delivered REST APIs and webhook integrations with 3 EHR vendors; improved sync success rate from 91% to 99.4%.",
-    "themes": ["integrations", "backend", "healthcare"],
-    "keywords": ["REST", "webhooks", "EHR", "integrations"],
-    "metrics": ["91% to 99.4%"],
+    "themes": [
+      "integrations",
+      "backend",
+      "healthcare"
+    ],
+    "keywords": [
+      "REST",
+      "webhooks",
+      "EHR",
+      "integrations"
+    ],
+    "metrics": [
+      "91% to 99.4%"
+    ],
     "source": "sample",
     "frozen": true
   },
@@ -83,9 +175,19 @@
     "id": "b_bl_tests",
     "roleId": "role_brightline",
     "text": "Grew automated test coverage from 38% to 78% with Playwright and Jest, blocking two production regressions before release.",
-    "themes": ["quality", "testing"],
-    "keywords": ["Playwright", "Jest", "test coverage", "CI"],
-    "metrics": ["38% to 78%"],
+    "themes": [
+      "quality",
+      "testing"
+    ],
+    "keywords": [
+      "Playwright",
+      "Jest",
+      "test coverage",
+      "CI"
+    ],
+    "metrics": [
+      "38% to 78%"
+    ],
     "source": "sample",
     "frozen": true
   },
@@ -93,9 +195,20 @@
     "id": "b_or_fullstack",
     "roleId": "role_orbit",
     "text": "Shipped customer billing portal in React/Express with Stripe webhooks, enabling self-serve plan changes for 1,200 accounts.",
-    "themes": ["fullstack", "product", "payments"],
-    "keywords": ["React", "Express", "Stripe", "billing"],
-    "metrics": ["1,200 accounts"],
+    "themes": [
+      "fullstack",
+      "product",
+      "payments"
+    ],
+    "keywords": [
+      "React",
+      "Express",
+      "Stripe",
+      "billing"
+    ],
+    "metrics": [
+      "1,200 accounts"
+    ],
     "source": "sample",
     "frozen": true
   },
@@ -103,10 +216,953 @@
     "id": "b_or_sql",
     "roleId": "role_orbit",
     "text": "Optimized reporting SQL and added materialized views, reducing weekly ops report runtime from 14 minutes to 45 seconds.",
-    "themes": ["data", "backend", "performance"],
-    "keywords": ["SQL", "PostgreSQL", "reporting", "materialized views"],
-    "metrics": ["14 minutes to 45 seconds"],
+    "themes": [
+      "data",
+      "backend",
+      "performance"
+    ],
+    "keywords": [
+      "SQL",
+      "PostgreSQL",
+      "reporting",
+      "materialized views"
+    ],
+    "metrics": [
+      "14 minutes to 45 seconds"
+    ],
     "source": "sample",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_b_bfm_discovery",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_bfm",
+    "text": "Ran primary research and user interviews to define service tiers and pricing, shipping offerings grounded in direct customer feedback and iterating delivery model on sales signal.",
+    "themes": [
+      "customer discovery",
+      "product strategy"
+    ],
+    "keywords": [
+      "user interviews",
+      "pricing",
+      "positioning",
+      "service tiers"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_LinkedIn (2).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_b_bfm_analytics",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_bfm",
+    "text": "Stood up the analytics layer from scratch using SQL, dbt, and Looker to track funnel and delivery metrics, enabling data-driven roadmap calls and tighter iteration on pricing and scope.",
+    "themes": [
+      "analytics",
+      "data infrastructure"
+    ],
+    "keywords": [
+      "SQL",
+      "dbt",
+      "Looker",
+      "funnel metrics",
+      "roadmap"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_LinkedIn (2).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_b_bfm_ops",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_bfm",
+    "text": "Built data pipelines and leveraged APIs, data models, and agentic AI orchestration for workflow automation, enabling scalable delivery and freeing capacity for product and growth experiments.",
+    "themes": [
+      "automation",
+      "operations"
+    ],
+    "keywords": [
+      "data pipelines",
+      "APIs",
+      "agentic AI",
+      "workflow automation"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_LinkedIn (2).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_b_bfm_prototyping",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_bfm",
+    "text": "Used Cursor, Claude, RAG pipelines, and Lovable to prototype workflows and validate offerings rapidly, compressing discovery-to-shipped cycle and de-risking pricing and scope decisions while streamlining client service delivery.",
+    "themes": [
+      "AI prototyping",
+      "rapid iteration"
+    ],
+    "keywords": [
+      "Cursor",
+      "Claude",
+      "RAG",
+      "Lovable",
+      "prototyping"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_LinkedIn (2).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_b_mck_subledger",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_mckinsey",
+    "text": "Owned payment product roadmap addressing chronic payment delays across 4 markets and 500k annual transactions, sequencing the launch to cut time-to-pay from 30 days to 3.",
+    "themes": [
+      "product roadmap",
+      "payments"
+    ],
+    "keywords": [
+      "roadmap",
+      "payments",
+      "time-to-pay",
+      "subledger"
+    ],
+    "metrics": [
+      "30 days to 3",
+      "500k annual transactions",
+      "4 markets"
+    ],
+    "source": "Eduardo_Vilchez_Resume_LinkedIn (2).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_b_mck_accuracy",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_mckinsey",
+    "text": "Drove ledger-accuracy initiative addressing a 28% adjusting-entry rate on global volume, partnering with controllers to redesign posting logic and reducing adjusting entries to 3%.",
+    "themes": [
+      "financial accuracy",
+      "cross-functional leadership"
+    ],
+    "keywords": [
+      "ledger accuracy",
+      "adjusting entries",
+      "posting logic",
+      "controllers"
+    ],
+    "metrics": [
+      "28% to 3%"
+    ],
+    "source": "Eduardo_Vilchez_Resume_LinkedIn (2).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_b_mck_api",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_mckinsey",
+    "text": "Defined accounting-event schemas and API contracts between the source vendor system and the validation engine, enabling clean ingestion and cutting market roll-out ETA from 3–4 months to 1.",
+    "themes": [
+      "API design",
+      "technical product"
+    ],
+    "keywords": [
+      "API contracts",
+      "schemas",
+      "validation engine",
+      "integration"
+    ],
+    "metrics": [
+      "3-4 months to 1"
+    ],
+    "source": "Eduardo_Vilchez_Resume_LinkedIn (2).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_b_mck_policy",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_mckinsey",
+    "text": "Translated multi-jurisdictional tax and labor rules into journal posting and validation logic with finance and tax leads, raising tax and charge-code accuracy from 75% to 98%.",
+    "themes": [
+      "compliance",
+      "policy to product"
+    ],
+    "keywords": [
+      "tax rules",
+      "journal posting",
+      "validation logic",
+      "charge-code"
+    ],
+    "metrics": [
+      "75% to 98%"
+    ],
+    "source": "Eduardo_Vilchez_Resume_LinkedIn (2).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_b_mck_recon",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_mckinsey",
+    "text": "Resolved a 15–20% invoice exception rate driving 2–3 week delays by shipping a unified validation layer with engineering and ops, cutting manual overhead 90% within 6 months post-launch.",
+    "themes": [
+      "automation",
+      "reconciliation"
+    ],
+    "keywords": [
+      "invoice exceptions",
+      "validation layer",
+      "reconciliation",
+      "manual overhead"
+    ],
+    "metrics": [
+      "15-20% exception rate",
+      "90% overhead reduction",
+      "6 months"
+    ],
+    "source": "Eduardo_Vilchez_Resume_LinkedIn (2).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_b_mck_vat",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_mckinsey",
+    "text": "Designed VAT-aware payment flows addressing unclaimable cross-border tax exposure, partnering with tax governance to validate logic and unlocking $10M in annual VAT recoverability.",
+    "themes": [
+      "compliance",
+      "payments"
+    ],
+    "keywords": [
+      "VAT",
+      "cross-border tax",
+      "payment flows",
+      "tax governance"
+    ],
+    "metrics": [
+      "$10M annual VAT recoverability"
+    ],
+    "source": "Eduardo_Vilchez_Resume_LinkedIn (2).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_b_pwc_lineage",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_pwc",
+    "text": "Co-defined source-to-target testing methodology and sign-off criteria during the Oracle ERP migration of a Fortune 100 foreign subsidiary, ensuring SOX-compliant migration and integration.",
+    "themes": [
+      "data governance",
+      "ERP migration"
+    ],
+    "keywords": [
+      "source-to-target",
+      "Oracle ERP",
+      "SOX",
+      "data lineage"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_LinkedIn (2).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_b_pwc_sox",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_pwc",
+    "text": "Diagnosed repeat control deficiencies across energy clients and designed revised internal audit procedures with client finance leads, cutting deficiency rates on subsequent audit cycles.",
+    "themes": [
+      "controls",
+      "audit"
+    ],
+    "keywords": [
+      "SOX controls",
+      "remediation",
+      "internal audit",
+      "deficiencies"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_LinkedIn (2).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_b_pwc_close",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_pwc",
+    "text": "Investigated reconciliation bottlenecks driving a 45-day close at an energy client, partnered with controllers to rebuild lineage and cutover controls, restoring on-time close and audit readiness.",
+    "themes": [
+      "close cycle",
+      "reconciliation"
+    ],
+    "keywords": [
+      "month-end close",
+      "reconciliation",
+      "cutover controls",
+      "audit readiness"
+    ],
+    "metrics": [
+      "45-day close"
+    ],
+    "source": "Eduardo_Vilchez_Resume_LinkedIn (2).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_b_pwc_stakeholder",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_pwc",
+    "text": "Coordinated fieldwork across audit seniors, client controllers, IT directors, and CFO-level steering committees, driving consensus on scope and findings that supported clean opinion delivery.",
+    "themes": [
+      "stakeholder management",
+      "audit"
+    ],
+    "keywords": [
+      "stakeholder alignment",
+      "steering committee",
+      "audit scope",
+      "consensus"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_LinkedIn (2).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_b_riesco_gl",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_riesco",
+    "text": "Owned month-end close, GL reconciliation, and statement preparation for multiple corporate clients, delivering audit-ready books with zero material restatements.",
+    "themes": [
+      "close cycle",
+      "financial reporting"
+    ],
+    "keywords": [
+      "month-end close",
+      "GL reconciliation",
+      "financial statements",
+      "restatements"
+    ],
+    "metrics": [
+      "zero material restatements"
+    ],
+    "source": "Eduardo_Vilchez_Resume_LinkedIn (2).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_linkedin-2-_b_riesco_subledger",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_riesco",
+    "text": "Reconciled AR, AP, and bank subledgers to the GL on a monthly cadence across corporate clients, surfacing variances early and protecting financial statement accuracy.",
+    "themes": [
+      "reconciliation",
+      "financial accuracy"
+    ],
+    "keywords": [
+      "AR",
+      "AP",
+      "subledger",
+      "GL reconciliation",
+      "variances"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_LinkedIn (2).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_bul_build_ops_systems",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_build",
+    "text": "Built data pipelines and integrations leveraging third-party APIs, data models, and agentic AI orchestration to automate end-to-end business workflows, enabling scalable delivery with minimal manual effort.",
+    "themes": [
+      "integrations",
+      "workflow automation",
+      "operations"
+    ],
+    "keywords": [
+      "third-party APIs",
+      "data pipelines",
+      "agentic AI",
+      "orchestration",
+      "automation"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_Iru_SeniorPM_Connect.pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_bul_build_ai_proto",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_build",
+    "text": "Used Cursor, Claude, RAG pipelines, and Lovable to rapidly prototype and validate workflow solutions, compressing discovery-to-shipped cycles and de-risking scope and pricing decisions.",
+    "themes": [
+      "AI prototyping",
+      "product velocity"
+    ],
+    "keywords": [
+      "Cursor",
+      "Claude",
+      "RAG",
+      "Lovable",
+      "prototyping"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_Iru_SeniorPM_Connect.pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_bul_build_analytics",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_build",
+    "text": "Stood up the analytics layer from scratch using SQL, dbt, and Looker to track funnel and delivery metrics, enabling data-driven roadmap calls and tighter iteration on pricing and scope.",
+    "themes": [
+      "analytics",
+      "data-driven roadmap"
+    ],
+    "keywords": [
+      "SQL",
+      "dbt",
+      "Looker",
+      "funnel metrics",
+      "analytics"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_Iru_SeniorPM_Connect.pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_bul_build_discovery",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_build",
+    "text": "Ran primary research and user interviews to define service tiers and pricing, shipping offerings grounded in direct customer feedback and iterating delivery model on sales signal.",
+    "themes": [
+      "customer discovery",
+      "positioning"
+    ],
+    "keywords": [
+      "user interviews",
+      "pricing",
+      "service tiers",
+      "customer feedback"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_Iru_SeniorPM_Connect.pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_bul_mck_api_contract",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_mckinsey",
+    "text": "Defined event schemas and API contracts between the source vendor system and the validation engine, enabling clean ingestion and cutting market roll-out ETA from 3–4 months to 1.",
+    "themes": [
+      "API product management",
+      "integrations"
+    ],
+    "keywords": [
+      "event schemas",
+      "API contracts",
+      "validation engine",
+      "ingestion"
+    ],
+    "metrics": [
+      "roll-out ETA cut from 3–4 months to 1"
+    ],
+    "source": "Eduardo_Vilchez_Resume_Iru_SeniorPM_Connect.pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_bul_mck_workflow_auto",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_mckinsey",
+    "text": "Shipped a unified validation layer with engineering and ops, automating a manual exception process (15–20% exception rate driving 2–3 week delays) and cutting manual overhead 90% within 6 months post-launch.",
+    "themes": [
+      "workflow automation",
+      "cross-functional delivery"
+    ],
+    "keywords": [
+      "validation layer",
+      "exception process",
+      "automation"
+    ],
+    "metrics": [
+      "15–20% exception rate",
+      "manual overhead cut 90%",
+      "within 6 months"
+    ],
+    "source": "Eduardo_Vilchez_Resume_Iru_SeniorPM_Connect.pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_bul_mck_roadmap",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_mckinsey",
+    "text": "Owned the payment-platform roadmap across 4 markets and 500k annual transactions, sequencing launches to cut time-to-pay from 30 days to 3.",
+    "themes": [
+      "roadmap ownership",
+      "platform"
+    ],
+    "keywords": [
+      "payment platform",
+      "roadmap",
+      "time-to-pay",
+      "launch sequencing"
+    ],
+    "metrics": [
+      "4 markets",
+      "500k annual transactions",
+      "time-to-pay from 30 days to 3"
+    ],
+    "source": "Eduardo_Vilchez_Resume_Iru_SeniorPM_Connect.pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_bul_mck_rules_logic",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_mckinsey",
+    "text": "Translated multi-jurisdictional tax and labor rules into validation logic with finance and tax leads, raising charge-code accuracy from 75% to 98%.",
+    "themes": [
+      "compliance",
+      "business logic"
+    ],
+    "keywords": [
+      "tax rules",
+      "labor rules",
+      "validation logic",
+      "charge-code accuracy"
+    ],
+    "metrics": [
+      "charge-code accuracy 75% to 98%"
+    ],
+    "source": "Eduardo_Vilchez_Resume_Iru_SeniorPM_Connect.pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_bul_mck_compliance",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_mckinsey",
+    "text": "Designed VAT-aware payment flows addressing unclaimable cross-border tax exposure, partnering with tax governance to validate logic and unlocking $10M in annual VAT recoverability.",
+    "themes": [
+      "compliance product design",
+      "payments"
+    ],
+    "keywords": [
+      "VAT",
+      "cross-border tax",
+      "payment flows",
+      "tax governance"
+    ],
+    "metrics": [
+      "$10M annual VAT recoverability"
+    ],
+    "source": "Eduardo_Vilchez_Resume_Iru_SeniorPM_Connect.pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_bul_pwc_lineage",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_pwc",
+    "text": "Co-defined source-to-target testing methodology and sign-off criteria during the Oracle ERP migration of a Fortune 100 foreign subsidiary, ensuring SOX-compliant migration and integration.",
+    "themes": [
+      "data governance",
+      "ERP migration"
+    ],
+    "keywords": [
+      "source-to-target",
+      "Oracle ERP",
+      "SOX",
+      "data lineage"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_Iru_SeniorPM_Connect.pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_bul_pwc_sox",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_pwc",
+    "text": "Diagnosed repeat control deficiencies across energy clients and designed revised internal audit procedures with client finance leads, cutting deficiency rates on subsequent audit cycles.",
+    "themes": [
+      "compliance",
+      "process improvement"
+    ],
+    "keywords": [
+      "SOX",
+      "control deficiencies",
+      "internal audit",
+      "remediation"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_Iru_SeniorPM_Connect.pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_bul_pwc_close",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_pwc",
+    "text": "Investigated reconciliation bottlenecks driving a 45-day close at an energy client, partnered with controllers to rebuild lineage and cutover controls, restoring on-time close and audit readiness.",
+    "themes": [
+      "process improvement",
+      "finance operations"
+    ],
+    "keywords": [
+      "reconciliation",
+      "close cycle",
+      "cutover controls",
+      "audit readiness"
+    ],
+    "metrics": [
+      "45-day close"
+    ],
+    "source": "Eduardo_Vilchez_Resume_Iru_SeniorPM_Connect.pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_bul_pwc_stakeholder",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_pwc",
+    "text": "Coordinated fieldwork across audit seniors, client controllers, IT directors, and CFO-level steering committees, driving consensus on scope and findings that supported clean opinion delivery.",
+    "themes": [
+      "stakeholder management",
+      "alignment"
+    ],
+    "keywords": [
+      "stakeholder management",
+      "steering committee",
+      "consensus",
+      "audit"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_Iru_SeniorPM_Connect.pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_bul_riesco_gl",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_riesco",
+    "text": "Owned month-end close, GL reconciliation, and statement preparation for multiple corporate clients, delivering audit-ready books with zero material restatements.",
+    "themes": [
+      "finance operations",
+      "accounting"
+    ],
+    "keywords": [
+      "month-end close",
+      "GL reconciliation",
+      "statement preparation"
+    ],
+    "metrics": [
+      "zero material restatements"
+    ],
+    "source": "Eduardo_Vilchez_Resume_Iru_SeniorPM_Connect.pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_iru_seniorpm_connect_bul_riesco_subledger",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_riesco",
+    "text": "Reconciled AR, AP, and bank subledgers to the GL on a monthly cadence across corporate clients, surfacing variances early and protecting financial statement accuracy.",
+    "themes": [
+      "finance operations",
+      "accounting"
+    ],
+    "keywords": [
+      "AR",
+      "AP",
+      "subledger reconciliation",
+      "GL"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_Iru_SeniorPM_Connect.pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_bullet_bfm_discovery",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_bfm",
+    "text": "Ran primary research and user interviews to define service tiers and pricing, shipping offerings grounded in direct customer feedback and iterating the delivery model on sales signal.",
+    "themes": [
+      "customer discovery",
+      "product strategy",
+      "pricing"
+    ],
+    "keywords": [
+      "user interviews",
+      "positioning",
+      "service tiers",
+      "pricing",
+      "customer feedback"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_bullet_bfm_analytics",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_bfm",
+    "text": "Stood up the analytics layer from scratch using SQL, dbt, and Looker to track funnel and delivery metrics, enabling data-driven roadmap calls and tighter iteration on pricing and scope.",
+    "themes": [
+      "analytics",
+      "data infrastructure",
+      "roadmapping"
+    ],
+    "keywords": [
+      "SQL",
+      "dbt",
+      "Looker",
+      "funnel metrics",
+      "data-driven"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_bullet_bfm_ops",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_bfm",
+    "text": "Built data pipelines and leveraged APIs, data models, and agentic AI orchestration for workflow automation, enabling scalable delivery and freeing capacity for product and growth experiments.",
+    "themes": [
+      "operations",
+      "automation",
+      "AI"
+    ],
+    "keywords": [
+      "data pipelines",
+      "APIs",
+      "data models",
+      "agentic AI",
+      "workflow automation"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_bullet_bfm_prototyping",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_bfm",
+    "text": "Used Cursor, Claude, RAG pipelines, and Lovable to prototype workflows and validate offerings rapidly, compressing discovery-to-shipped cycle and de-risking pricing and scope decisions while streamlining client service delivery.",
+    "themes": [
+      "AI",
+      "prototyping",
+      "velocity"
+    ],
+    "keywords": [
+      "Cursor",
+      "Claude",
+      "RAG",
+      "Lovable",
+      "prototyping",
+      "LLM"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_bullet_mck_subledger",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_mckinsey",
+    "text": "Owned payment product roadmap addressing chronic payment delays across 4 markets and 500k annual transactions, sequencing the launch to cut time-to-pay from 30 days to 3.",
+    "themes": [
+      "roadmapping",
+      "payments",
+      "product ownership"
+    ],
+    "keywords": [
+      "payment roadmap",
+      "subledger",
+      "time-to-pay",
+      "prioritization"
+    ],
+    "metrics": [
+      "4 markets",
+      "500k annual transactions",
+      "time-to-pay 30 days to 3"
+    ],
+    "source": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_bullet_mck_accuracy",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_mckinsey",
+    "text": "Drove ledger-accuracy initiative addressing a 28% adjusting-entry rate on global volume, partnering with controllers to redesign posting logic and reducing adjusting entries to 3%.",
+    "themes": [
+      "financial accuracy",
+      "controls",
+      "cross-functional"
+    ],
+    "keywords": [
+      "ledger accuracy",
+      "adjusting entries",
+      "posting logic",
+      "controllers"
+    ],
+    "metrics": [
+      "adjusting-entry rate 28% to 3%"
+    ],
+    "source": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_bullet_mck_api",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_mckinsey",
+    "text": "Defined accounting-event schemas and API contracts between the source vendor system and the validation engine, enabling clean ingestion and cutting market roll-out ETA from 3–4 months to 1.",
+    "themes": [
+      "API design",
+      "integration",
+      "product velocity"
+    ],
+    "keywords": [
+      "API contracts",
+      "accounting-event schemas",
+      "validation engine",
+      "ingestion"
+    ],
+    "metrics": [
+      "roll-out ETA 3–4 months to 1"
+    ],
+    "source": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_bullet_mck_policy",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_mckinsey",
+    "text": "Translated multi-jurisdictional tax and labor rules into journal posting and validation logic with finance and tax leads, raising tax and charge-code accuracy from 75% to 98%.",
+    "themes": [
+      "compliance",
+      "policy translation",
+      "cross-functional"
+    ],
+    "keywords": [
+      "tax rules",
+      "labor rules",
+      "journal posting",
+      "validation logic",
+      "multi-jurisdictional"
+    ],
+    "metrics": [
+      "tax/charge-code accuracy 75% to 98%"
+    ],
+    "source": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_bullet_mck_recon",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_mckinsey",
+    "text": "Resolved a 15–20% invoice exception rate driving 2–3 week delays by shipping a unified validation layer with engineering and ops, cutting manual overhead 90% within 6 months post-launch.",
+    "themes": [
+      "reconciliation",
+      "automation",
+      "operations"
+    ],
+    "keywords": [
+      "invoice exceptions",
+      "validation layer",
+      "manual overhead",
+      "engineering"
+    ],
+    "metrics": [
+      "exception rate 15–20%",
+      "manual overhead cut 90%",
+      "6 months"
+    ],
+    "source": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_bullet_mck_vat",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_mckinsey",
+    "text": "Designed VAT-aware payment flows addressing unclaimable cross-border tax exposure, partnering with tax governance to validate logic and unlocking $10M in annual VAT recoverability.",
+    "themes": [
+      "compliance",
+      "payments",
+      "financial impact"
+    ],
+    "keywords": [
+      "VAT",
+      "cross-border tax",
+      "payment flows",
+      "tax governance"
+    ],
+    "metrics": [
+      "$10M annual VAT recoverability"
+    ],
+    "source": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_bullet_pwc_lineage",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_pwc",
+    "text": "Co-defined source-to-target testing methodology and sign-off criteria during the Oracle ERP migration of a Fortune 100 foreign subsidiary, ensuring SOX-compliant migration and integration.",
+    "themes": [
+      "data governance",
+      "ERP migration",
+      "compliance"
+    ],
+    "keywords": [
+      "source-to-target",
+      "Oracle ERP",
+      "SOX",
+      "data lineage",
+      "Fortune 100"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_bullet_pwc_sox",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_pwc",
+    "text": "Diagnosed repeat control deficiencies across energy clients and designed revised internal audit procedures with client finance leads, cutting deficiency rates on subsequent audit cycles.",
+    "themes": [
+      "controls",
+      "audit",
+      "remediation"
+    ],
+    "keywords": [
+      "SOX controls",
+      "control deficiencies",
+      "internal audit",
+      "energy clients"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_bullet_pwc_close",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_pwc",
+    "text": "Investigated reconciliation bottlenecks driving a 45-day close at an energy client, partnered with controllers to rebuild lineage and cutover controls, restoring on-time close and audit readiness.",
+    "themes": [
+      "close cycle",
+      "reconciliation",
+      "controls"
+    ],
+    "keywords": [
+      "month-end close",
+      "reconciliation",
+      "cutover controls",
+      "audit readiness"
+    ],
+    "metrics": [
+      "45-day close restored to on-time"
+    ],
+    "source": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_bullet_pwc_stakeholder",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_pwc",
+    "text": "Coordinated fieldwork across audit seniors, client controllers, IT directors, and CFO-level steering committees, driving consensus on scope and findings that supported clean opinion delivery.",
+    "themes": [
+      "stakeholder management",
+      "audit",
+      "leadership"
+    ],
+    "keywords": [
+      "stakeholder alignment",
+      "CFO",
+      "audit scope",
+      "steering committees"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_bullet_riesco_gl",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_riesco",
+    "text": "Owned month-end close, GL reconciliation, and statement preparation for multiple corporate clients, delivering audit-ready books with zero material restatements.",
+    "themes": [
+      "close cycle",
+      "reconciliation",
+      "financial reporting"
+    ],
+    "keywords": [
+      "month-end close",
+      "GL reconciliation",
+      "statement preparation",
+      "audit-ready"
+    ],
+    "metrics": [
+      "zero material restatements"
+    ],
+    "source": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
+    "frozen": true
+  },
+  {
+    "id": "eduardo_vilchez_resume_stelvio-1-_bullet_riesco_subledger",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_riesco",
+    "text": "Reconciled AR, AP, and bank subledgers to the GL on a monthly cadence across corporate clients, surfacing variances early and protecting financial statement accuracy.",
+    "themes": [
+      "reconciliation",
+      "financial accuracy"
+    ],
+    "keywords": [
+      "AR",
+      "AP",
+      "bank subledger",
+      "GL reconciliation",
+      "variances"
+    ],
+    "metrics": [],
+    "source": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
     "frozen": true
   }
 ]
