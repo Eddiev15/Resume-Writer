@@ -1,0 +1,31 @@
+{
+  "fullName": "Alex Rivera",
+  "email": "alex.rivera@example.com",
+  "phone": "(555) 010-2244",
+  "location": "Austin, TX",
+  "links": [
+    { "label": "LinkedIn", "url": "https://linkedin.com/in/alexrivera" },
+    { "label": "GitHub", "url": "https://github.com/alexrivera" },
+    { "label": "Portfolio", "url": "https://alexrivera.dev" }
+  ],
+  "targetRoles": ["Software Engineer", "Full Stack Engineer", "Backend Engineer"],
+  "education": [
+    {
+      "id": "edu_ut",
+      "school": "University of Texas at Austin",
+      "degree": "B.S.",
+      "field": "Computer Science",
+      "start": "2014",
+      "end": "2018",
+      "details": ["GPA 3.7", "ACM officer"]
+    }
+  ],
+  "certifications": [
+    {
+      "id": "cert_aws",
+      "name": "AWS Certified Developer – Associate",
+      "issuer": "Amazon Web Services",
+      "year": "2023"
+    }
+  ]
+}

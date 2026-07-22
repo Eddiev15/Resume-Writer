@@ -1,0 +1,112 @@
+[
+  {
+    "id": "b_ns_latency",
+    "roleId": "role_northstar",
+    "text": "Cut p99 API latency 42% by profiling hot paths, adding query indexes, and introducing response caching for high-traffic endpoints.",
+    "themes": ["performance", "backend", "metrics"],
+    "keywords": ["latency", "profiling", "PostgreSQL", "caching", "API"],
+    "metrics": ["42%"],
+    "source": "sample",
+    "frozen": true
+  },
+  {
+    "id": "b_ns_pipeline",
+    "roleId": "role_northstar",
+    "text": "Designed and shipped an event-driven ingestion pipeline processing 12M events/day with idempotent consumers and dead-letter recovery.",
+    "themes": ["data", "distributed-systems", "backend"],
+    "keywords": ["pipeline", "events", "Kafka", "reliability", "ingestion"],
+    "metrics": ["12M events/day"],
+    "source": "sample",
+    "frozen": true
+  },
+  {
+    "id": "b_ns_platform",
+    "roleId": "role_northstar",
+    "text": "Led migration of three monolith modules to TypeScript microservices behind an API gateway, improving deploy frequency from weekly to daily.",
+    "themes": ["platform", "architecture", "leadership"],
+    "keywords": ["microservices", "TypeScript", "API gateway", "migration"],
+    "metrics": ["daily deploys"],
+    "source": "sample",
+    "frozen": true
+  },
+  {
+    "id": "b_ns_mentorship",
+    "roleId": "role_northstar",
+    "text": "Mentored 4 engineers on code review quality and on-call practices; reduced mean time to recovery by 30% across the team.",
+    "themes": ["leadership", "reliability"],
+    "keywords": ["mentorship", "on-call", "MTTR", "code review"],
+    "metrics": ["4 engineers", "30%"],
+    "source": "sample",
+    "frozen": true
+  },
+  {
+    "id": "b_ns_cost",
+    "roleId": "role_northstar",
+    "text": "Reduced AWS compute spend 28% by rightsizing services, adding autoscaling policies, and consolidating underused Redis clusters.",
+    "themes": ["cloud", "cost", "ops"],
+    "keywords": ["AWS", "autoscaling", "Redis", "cost optimization"],
+    "metrics": ["28%"],
+    "source": "sample",
+    "frozen": true
+  },
+  {
+    "id": "b_bl_react",
+    "roleId": "role_brightline",
+    "text": "Built React + Node care-coordination dashboard used by 200+ clinicians, cutting average case-prep time from 18 to 9 minutes.",
+    "themes": ["frontend", "product", "healthcare"],
+    "keywords": ["React", "Node", "dashboard", "UX", "clinicians"],
+    "metrics": ["200+ clinicians", "18 to 9 minutes"],
+    "source": "sample",
+    "frozen": true
+  },
+  {
+    "id": "b_bl_hipaa",
+    "roleId": "role_brightline",
+    "text": "Implemented audit logging and field-level encryption for PHI workflows, supporting HIPAA review with zero critical findings.",
+    "themes": ["security", "compliance", "healthcare"],
+    "keywords": ["HIPAA", "encryption", "audit logging", "PHI"],
+    "metrics": ["zero critical findings"],
+    "source": "sample",
+    "frozen": true
+  },
+  {
+    "id": "b_bl_api",
+    "roleId": "role_brightline",
+    "text": "Delivered REST APIs and webhook integrations with 3 EHR vendors; improved sync success rate from 91% to 99.4%.",
+    "themes": ["integrations", "backend", "healthcare"],
+    "keywords": ["REST", "webhooks", "EHR", "integrations"],
+    "metrics": ["91% to 99.4%"],
+    "source": "sample",
+    "frozen": true
+  },
+  {
+    "id": "b_bl_tests",
+    "roleId": "role_brightline",
+    "text": "Grew automated test coverage from 38% to 78% with Playwright and Jest, blocking two production regressions before release.",
+    "themes": ["quality", "testing"],
+    "keywords": ["Playwright", "Jest", "test coverage", "CI"],
+    "metrics": ["38% to 78%"],
+    "source": "sample",
+    "frozen": true
+  },
+  {
+    "id": "b_or_fullstack",
+    "roleId": "role_orbit",
+    "text": "Shipped customer billing portal in React/Express with Stripe webhooks, enabling self-serve plan changes for 1,200 accounts.",
+    "themes": ["fullstack", "product", "payments"],
+    "keywords": ["React", "Express", "Stripe", "billing"],
+    "metrics": ["1,200 accounts"],
+    "source": "sample",
+    "frozen": true
+  },
+  {
+    "id": "b_or_sql",
+    "roleId": "role_orbit",
+    "text": "Optimized reporting SQL and added materialized views, reducing weekly ops report runtime from 14 minutes to 45 seconds.",
+    "themes": ["data", "backend", "performance"],
+    "keywords": ["SQL", "PostgreSQL", "reporting", "materialized views"],
+    "metrics": ["14 minutes to 45 seconds"],
+    "source": "sample",
+    "frozen": true
+  }
+]

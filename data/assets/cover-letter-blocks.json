@@ -1,0 +1,50 @@
+[
+  {
+    "id": "cl_open_general",
+    "kind": "opener",
+    "text": "I am excited to apply for the {{roleTitle}} role at {{company}}. My background building production services and product features maps closely to the problems described in your posting, and I would welcome the chance to contribute from day one.",
+    "themes": ["general"],
+    "keywords": [],
+    "frozen": true
+  },
+  {
+    "id": "cl_open_backend",
+    "kind": "opener",
+    "text": "I am writing to apply for the {{roleTitle}} position at {{company}}. I specialize in backend systems where latency, reliability, and clear service boundaries matter—and your posting’s emphasis on scalable services is a strong fit for the work I have led.",
+    "themes": ["backend", "performance"],
+    "keywords": ["backend", "latency", "reliability", "services"],
+    "frozen": true
+  },
+  {
+    "id": "cl_proof_perf",
+    "kind": "proof",
+    "text": "At Northstar Analytics I reduced p99 API latency by 42% and operated an ingestion pipeline handling 12M events/day. That mix of performance work and distributed-systems ownership is the kind of impact I look for in roles like yours.",
+    "themes": ["performance", "backend", "distributed-systems"],
+    "keywords": ["latency", "pipeline", "events"],
+    "frozen": true
+  },
+  {
+    "id": "cl_proof_product",
+    "kind": "proof",
+    "text": "At Brightline Health I shipped a React/Node dashboard used by 200+ clinicians and improved EHR sync reliability to 99.4%. I care about measurable workflow outcomes, not just shipping features.",
+    "themes": ["product", "frontend", "healthcare"],
+    "keywords": ["React", "dashboard", "integrations"],
+    "frozen": true
+  },
+  {
+    "id": "cl_proof_platform",
+    "kind": "proof",
+    "text": "I have led platform migrations to TypeScript microservices and mentored engineers on production ownership, improving deploy cadence and reducing recovery time. I am comfortable both writing code and raising the team’s operational bar.",
+    "themes": ["platform", "leadership", "architecture"],
+    "keywords": ["microservices", "mentorship", "platform"],
+    "frozen": true
+  },
+  {
+    "id": "cl_close_general",
+    "kind": "closer",
+    "text": "I would value the opportunity to discuss how my experience can support {{company}}’s goals for the {{roleTitle}} role. Thank you for your time and consideration.",
+    "themes": ["general"],
+    "keywords": [],
+    "frozen": true
+  }
+]

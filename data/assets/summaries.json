@@ -1,0 +1,23 @@
+[
+  {
+    "id": "sum_backend",
+    "text": "Senior software engineer with 7+ years building reliable backend services, data pipelines, and developer platforms. Known for measurable performance gains, clean service boundaries, and mentoring teammates through production ownership.",
+    "themes": ["backend", "platform", "leadership"],
+    "keywords": ["backend", "pipelines", "TypeScript", "reliability", "mentorship"],
+    "frozen": true
+  },
+  {
+    "id": "sum_fullstack",
+    "text": "Full-stack engineer focused on product-facing web apps and well-tested APIs. Comfortable owning features end-to-end—from React UX to Node services, integrations, and production observability.",
+    "themes": ["fullstack", "frontend", "product"],
+    "keywords": ["React", "Node", "full-stack", "APIs", "product"],
+    "frozen": true
+  },
+  {
+    "id": "sum_healthcare",
+    "text": "Software engineer with healthcare domain experience delivering clinician tools, EHR integrations, and compliance-minded systems. Blend product empathy with backend rigor around privacy, reliability, and measurable workflow impact.",
+    "themes": ["healthcare", "compliance", "product"],
+    "keywords": ["healthcare", "HIPAA", "EHR", "clinicians", "integrations"],
+    "frozen": true
+  }
+]

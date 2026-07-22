@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{fullName}} — Resume</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+{{styles}}
+    </style>
+  </head>
+  <body>
+    <article class="doc">
+      <header class="header">
+        <h1>{{fullName}}</h1>
+        <p class="contact">{{contactLine}}</p>
+        <p class="meta-line">Tailored for {{roleTitle}} · {{company}}</p>
+      </header>
+
+      <section class="block">
+        <h2>Summary</h2>
+        <p class="summary">{{summary}}</p>
+      </section>
+
+      <section class="block">
+        <h2>Skills</h2>
+        {{skillsHtml}}
+      </section>
+
+      <section class="block">
+        <h2>Experience</h2>
+        {{experienceHtml}}
+      </section>
+
+      {{educationHtml}}
+      {{certificationsHtml}}
+    </article>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "sk_languages",
+    "label": "Languages",
+    "items": ["TypeScript", "JavaScript", "Python", "SQL", "Go"],
+    "themes": ["backend", "fullstack"],
+    "keywords": ["TypeScript", "Python", "SQL", "Go"]
+  },
+  {
+    "id": "sk_backend",
+    "label": "Backend & Data",
+    "items": ["Node.js", "PostgreSQL", "Redis", "Kafka", "REST", "GraphQL"],
+    "themes": ["backend", "data", "distributed-systems"],
+    "keywords": ["Node", "PostgreSQL", "Kafka", "Redis", "API"]
+  },
+  {
+    "id": "sk_frontend",
+    "label": "Frontend",
+    "items": ["React", "Next.js", "CSS", "Playwright", "Jest"],
+    "themes": ["frontend", "fullstack", "quality"],
+    "keywords": ["React", "Next.js", "Playwright", "testing"]
+  },
+  {
+    "id": "sk_cloud",
+    "label": "Cloud & Ops",
+    "items": ["AWS", "Docker", "CI/CD", "Terraform", "Observability"],
+    "themes": ["cloud", "ops", "platform"],
+    "keywords": ["AWS", "Docker", "Terraform", "CI/CD"]
+  }
+]

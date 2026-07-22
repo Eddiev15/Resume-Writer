@@ -1,0 +1,29 @@
+[
+  {
+    "id": "role_northstar",
+    "company": "Northstar Analytics",
+    "title": "Senior Software Engineer",
+    "location": "Austin, TX (Hybrid)",
+    "start": "2022-03",
+    "end": "Present",
+    "summary": "Own backend services and data pipelines for a B2B analytics product."
+  },
+  {
+    "id": "role_brightline",
+    "company": "Brightline Health",
+    "title": "Software Engineer",
+    "location": "Remote",
+    "start": "2019-06",
+    "end": "2022-02",
+    "summary": "Built patient-facing web apps and internal tooling for care coordination."
+  },
+  {
+    "id": "role_orbit",
+    "company": "Orbit Labs",
+    "title": "Junior Developer",
+    "location": "Austin, TX",
+    "start": "2018-07",
+    "end": "2019-05",
+    "summary": "Contributed to early-stage SaaS product across full stack."
+  }
+]

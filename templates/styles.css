@@ -1,0 +1,159 @@
+:root {
+  --ink: #1c1917;
+  --muted: #57534e;
+  --line: #d6d3d1;
+  --paper: #ffffff;
+  --accent: #0f766e;
+  --accent-soft: #ccfbf1;
+  --serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  --sans: "Source Sans 3", "Source Sans Pro", "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 10.5pt;
+  line-height: 1.45;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+@page {
+  size: Letter;
+  margin: 0.55in 0.6in;
+}
+
+.doc {
+  max-width: 7.5in;
+  margin: 0 auto;
+}
+
+.header {
+  border-bottom: 2.5px solid var(--accent);
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+
+.header h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 26pt;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px;
+  color: var(--ink);
+}
+
+.contact {
+  color: var(--muted);
+  font-size: 9.5pt;
+  margin: 0;
+}
+
+.meta-line {
+  margin: 8px 0 0;
+  font-size: 9.5pt;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.block {
+  margin-bottom: 14px;
+}
+
+.block h2 {
+  font-family: var(--serif);
+  font-size: 12pt;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 6px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--line);
+}
+
+.summary {
+  margin: 0;
+}
+
+.skills-line {
+  margin: 0 0 4px;
+}
+
+.role {
+  margin-bottom: 12px;
+}
+
+.role-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.role h3,
+.edu-item h3 {
+  font-family: var(--sans);
+  font-size: 11pt;
+  font-weight: 700;
+  margin: 0;
+}
+
+.company {
+  margin: 1px 0 0;
+  color: var(--muted);
+  font-size: 10pt;
+}
+
+.dates {
+  margin: 0;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 9.5pt;
+}
+
+.bullets {
+  margin: 6px 0 0;
+  padding-left: 1.1em;
+}
+
+.bullets li {
+  margin-bottom: 3px;
+}
+
+.certs {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.muted {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 9.5pt;
+}
+
+.letter-body {
+  margin-top: 18px;
+}
+
+.letter-body p {
+  margin: 0 0 12px;
+}
+
+.signoff {
+  margin-top: 18px;
+}
+
+.signoff .name {
+  font-family: var(--serif);
+  font-weight: 600;
+  margin-top: 18px;
+}

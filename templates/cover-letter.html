@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{fullName}} — Cover Letter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+{{styles}}
+    </style>
+  </head>
+  <body>
+    <article class="doc">
+      <header class="header">
+        <h1>{{fullName}}</h1>
+        <p class="contact">{{contactLine}}</p>
+      </header>
+
+      <p class="muted">{{date}}</p>
+      <p class="muted">Hiring Manager<br />{{company}}</p>
+      <p>Re: {{roleTitle}}</p>
+
+      <div class="letter-body">
+        {{bodyHtml}}
+      </div>
+
+      <div class="signoff">
+        <p>Sincerely,</p>
+        <p class="name">{{fullName}}</p>
+      </div>
+    </article>
+  </body>
+</html>
