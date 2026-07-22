@@ -52,6 +52,7 @@ export function LibraryPanel({
   const [profileName, setProfileName] = useState("");
   const [counts, setCounts] = useState<LibrarySnapshot["counts"]>();
   const [corpus, setCorpus] = useState<CorpusInfo | null>(null);
+  const [formatSource, setFormatSource] = useState<string | null>(null);
   const [replaceLibrary, setReplaceLibrary] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
@@ -70,6 +71,7 @@ export function LibraryPanel({
       skills: data.library?.skills?.length ?? 0,
     });
     setCorpus(data.corpus ?? null);
+    setFormatSource(data.layout?.sourceFilename ?? null);
     setLoaded(true);
   }, []);
 
@@ -208,10 +210,9 @@ export function LibraryPanel({
       <h2>Library</h2>
       <p className={styles.hint}>
         Upload many prior resumes. Claude decomposes each into{" "}
-        <strong>recyclable components</strong> (roles, bullets, skills, cover
-        blocks) and also saves the full text into an{" "}
-        <strong>experience corpus</strong> used as career context when generating
-        new versions tailored to a job.
+        <strong>recyclable components</strong>, appends text to the{" "}
+        <strong>experience corpus</strong>, and captures the PDF{" "}
+        <strong>visual format</strong> used when drafting new versions.
       </p>
 
       {!loaded ? (
@@ -225,6 +226,7 @@ export function LibraryPanel({
           {corpus
             ? ` · corpus: ${corpus.sources.length} resume(s), ${corpus.totalChars} chars`
             : null}
+          {formatSource ? ` · format: ${formatSource}` : " · format: default"}
           {anthropicConfigured ? " · Claude ready" : " · Claude key missing"}
         </p>
       )}
@@ -268,13 +270,12 @@ export function LibraryPanel({
         </button>
       </div>
 
-      <h3>Resume PDFs → components + context</h3>
+      <h3>Resume PDFs → components + context + format</h3>
       <p className={styles.hint}>
-        Select multiple PDFs at once. By default each upload{" "}
-        <strong>merges</strong> new recyclable assets and{" "}
-        <strong>appends</strong> raw text to the experience corpus. Compose later
-        uses both: pick components for the draft, and use corpus experience to
-        match the role.
+        Select multiple PDFs at once. Each upload merges recyclable assets,
+        appends experience corpus text, and sets the latest PDF as the format
+        guide for export. Compose later runs an agent that only keeps components
+        at ≥80% fit (or authors grounded ones when none qualify).
       </p>
       <label className={styles.checkLabel}>
         <input

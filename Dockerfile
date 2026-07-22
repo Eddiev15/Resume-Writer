@@ -28,7 +28,7 @@ COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/data ./data
 COPY --from=builder /app/templates ./templates
-RUN mkdir -p /app/data/uploads /app/data/context && chown -R pwuser:pwuser /app/data
+RUN mkdir -p /app/data/uploads /app/data/context /app/data/layout && chown -R pwuser:pwuser /app/data
 COPY --from=builder /app/next.config.ts ./next.config.ts
 
 USER pwuser

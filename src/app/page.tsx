@@ -104,25 +104,42 @@ async function readJson<T>(res: Response): Promise<T> {
   return data as T;
 }
 
+function fitLabel(block: { fitPercent?: number; fitScore: number }): string {
+  if (typeof block.fitPercent === "number" && block.fitPercent > 0) {
+    return `${block.fitPercent}%`;
+  }
+  return `score ${block.fitScore}`;
+}
+
 function BlockCard({
   title,
   block,
   onSwap,
   onEdit,
+  onApprove,
+  onRewrite,
 }: {
   title: string;
   block: SelectedBlock;
   onSwap: (nextBlockId: string) => void;
   onEdit: (text: string) => void;
+  onApprove: () => void;
+  onRewrite: (hint?: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(block.text);
+  const [hint, setHint] = useState("");
+  const [showRewrite, setShowRewrite] = useState(false);
 
   return (
     <article className={styles.card}>
       <div className={styles.cardHead}>
         <h3>{title}</h3>
-        <span className={styles.score}>fit {block.fitScore}</span>
+        <span className={styles.score}>
+          {fitLabel(block)}
+          {block.origin === "authored" ? " · authored" : " · library"}
+          {block.approved ? " · approved" : ""}
+        </span>
       </div>
       {editing ? (
         <textarea
@@ -165,18 +182,61 @@ function BlockCard({
             </button>
           </>
         ) : (
-          <button
-            type="button"
-            className={`${styles.btn} ${styles.btnGhost}`}
-            onClick={() => setEditing(true)}
-          >
-            Edit text
-          </button>
+          <>
+            <button
+              type="button"
+              className={styles.btn}
+              onClick={onApprove}
+              disabled={block.approved || block.locked}
+            >
+              Approve
+            </button>
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.btnGhost}`}
+              onClick={() => setEditing(true)}
+              disabled={block.locked}
+            >
+              Edit text
+            </button>
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.btnGhost}`}
+              onClick={() => setShowRewrite((v) => !v)}
+              disabled={block.locked}
+            >
+              Rewrite
+            </button>
+          </>
         )}
       </div>
+      {showRewrite ? (
+        <div className={styles.rewriteBox}>
+          <label className={styles.label}>
+            Optional suggestion
+            <input
+              className={styles.input}
+              value={hint}
+              onChange={(e) => setHint(e.target.value)}
+              placeholder="e.g. emphasize platform leadership"
+            />
+          </label>
+          <button
+            type="button"
+            className={styles.btn}
+            onClick={() => {
+              onRewrite(hint.trim() || undefined);
+              setShowRewrite(false);
+              setHint("");
+            }}
+          >
+            Run rewrite
+          </button>
+        </div>
+      ) : null}
       {block.alternates.length > 0 ? (
         <div className={styles.alts}>
-          <p className={styles.altsLabel}>Alternates</p>
+          <p className={styles.altsLabel}>Alternates (≥80% when available)</p>
           {block.alternates.map((alt) => (
             <div key={alt.blockId} className={styles.altRow}>
               <p>{alt.text}</p>
@@ -184,8 +244,9 @@ function BlockCard({
                 type="button"
                 className={styles.btn}
                 onClick={() => onSwap(alt.blockId)}
+                disabled={block.locked}
               >
-                Use (fit {alt.fitScore})
+                Use ({fitLabel(alt)})
               </button>
             </div>
           ))}
@@ -199,19 +260,29 @@ function BulletCard({
   bullet,
   onSwap,
   onEdit,
+  onApprove,
+  onRewrite,
 }: {
   bullet: SelectedBullet;
   onSwap: (nextBulletId: string) => void;
   onEdit: (text: string) => void;
+  onApprove: () => void;
+  onRewrite: (hint?: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(bullet.text);
+  const [hint, setHint] = useState("");
+  const [showRewrite, setShowRewrite] = useState(false);
 
   return (
     <article className={styles.card}>
       <div className={styles.cardHead}>
         <h4>Bullet</h4>
-        <span className={styles.score}>fit {bullet.fitScore}</span>
+        <span className={styles.score}>
+          {fitLabel(bullet)}
+          {bullet.origin === "authored" ? " · authored" : " · library"}
+          {bullet.approved ? " · approved" : ""}
+        </span>
       </div>
       {editing ? (
         <textarea
@@ -251,15 +322,58 @@ function BulletCard({
             </button>
           </>
         ) : (
-          <button
-            type="button"
-            className={`${styles.btn} ${styles.btnGhost}`}
-            onClick={() => setEditing(true)}
-          >
-            Edit text
-          </button>
+          <>
+            <button
+              type="button"
+              className={styles.btn}
+              onClick={onApprove}
+              disabled={bullet.approved || bullet.locked}
+            >
+              Approve
+            </button>
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.btnGhost}`}
+              onClick={() => setEditing(true)}
+              disabled={bullet.locked}
+            >
+              Edit text
+            </button>
+            <button
+              type="button"
+              className={`${styles.btn} ${styles.btnGhost}`}
+              onClick={() => setShowRewrite((v) => !v)}
+              disabled={bullet.locked}
+            >
+              Rewrite
+            </button>
+          </>
         )}
       </div>
+      {showRewrite ? (
+        <div className={styles.rewriteBox}>
+          <label className={styles.label}>
+            Optional suggestion
+            <input
+              className={styles.input}
+              value={hint}
+              onChange={(e) => setHint(e.target.value)}
+              placeholder="Optional direction for rewrite"
+            />
+          </label>
+          <button
+            type="button"
+            className={styles.btn}
+            onClick={() => {
+              onRewrite(hint.trim() || undefined);
+              setShowRewrite(false);
+              setHint("");
+            }}
+          >
+            Run rewrite
+          </button>
+        </div>
+      ) : null}
       {bullet.alternates.length > 0 ? (
         <div className={styles.alts}>
           <p className={styles.altsLabel}>Alternates</p>
@@ -270,8 +384,9 @@ function BulletCard({
                 type="button"
                 className={styles.btn}
                 onClick={() => onSwap(alt.bulletId)}
+                disabled={bullet.locked}
               >
-                Use (fit {alt.fitScore})
+                Use ({fitLabel(alt)})
               </button>
             </div>
           ))}
@@ -299,7 +414,7 @@ export default function HomePage() {
     () => loadComposePersist().sourceUrl,
   );
   const [draft, setDraft] = useState<ApplicationDraft | null>(null);
-  const [mode, setMode] = useState<"llm" | "heuristic" | null>(null);
+  const [mode, setMode] = useState<"llm" | "heuristic" | "agent" | null>(null);
   const [busy, setBusy] = useState(false);
   const [fetching, setFetching] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -421,12 +536,15 @@ export default function HomePage() {
   async function generate() {
     setBusy(true);
     setError(null);
+    setWarning(null);
     setExportLinks(null);
-    setStatus("Generating draft…");
+    setStatus(
+      "Running agent: profile → scour (≥80%) → fill gaps → draft → self-review…",
+    );
     try {
       const data = await readJson<{
         draft: ApplicationDraft;
-        mode: "llm" | "heuristic";
+        mode: "llm" | "heuristic" | "agent";
         llmError?: string;
       }>(
         await fetch("/api/generate", {
@@ -449,9 +567,9 @@ export default function HomePage() {
         setWarning(
           `Used heuristic selection (Claude not used): ${data.llmError}`,
         );
-      } else if (data.mode === "llm") {
+      } else if (data.mode === "agent") {
         setWarning(null);
-        setStatus("Draft ready via Claude.");
+        setStatus("Agent draft ready — review, approve, swap, or rewrite.");
       } else {
         setStatus(null);
       }
@@ -518,8 +636,8 @@ export default function HomePage() {
         <p className={styles.kicker}>Resume Tailor</p>
         <h1>Library · Compose · Review · Export</h1>
         <p className={styles.lede}>
-          Upload many resumes → recyclable components + lasting experience
-          context → tailor a new version to a job and export PDFs.
+          Upload many resumes → recyclable components + experience context +
+          format guide → agent builds a role-fit draft (≥80%) for your review.
         </p>
       </header>
 
@@ -646,7 +764,7 @@ export default function HomePage() {
               onClick={generate}
               disabled={busy || fetching || postingText.trim().length < 40}
             >
-              Generate draft
+              Run agent
             </button>
           </div>
         </section>
@@ -660,19 +778,75 @@ export default function HomePage() {
                 {draft.roleTitle || "Role"} · {draft.company || "Company"}
               </h2>
               <p className={styles.meta}>
-                Draft {draft.id} · mode {mode ?? "—"} · themes{" "}
-                {draft.signals.themes.join(", ") || "none"}
+                Draft {draft.id} · mode {mode ?? "—"}
+                {draft.approved ? " · approved" : ""}
+                {draft.agentTrace?.layoutSource
+                  ? ` · format: ${draft.agentTrace.layoutSource}`
+                  : ""}
               </p>
             </div>
-            <button
-              type="button"
-              className={styles.btn}
-              onClick={runExport}
-              disabled={busy}
-            >
-              Export PDFs
-            </button>
+            <div className={styles.row}>
+              <button
+                type="button"
+                className={styles.btn}
+                disabled={busy || Boolean(draft.approved)}
+                onClick={() =>
+                  mutateDraft({ action: "approveDraft", id: draft.id })
+                }
+              >
+                Approve all
+              </button>
+              <button
+                type="button"
+                className={styles.btn}
+                onClick={runExport}
+                disabled={busy}
+              >
+                Export PDFs
+              </button>
+            </div>
           </div>
+
+          {draft.agentTrace?.steps?.length ? (
+            <>
+              <h3 className={styles.sectionTitle}>Agent steps</h3>
+              <ol className={styles.agentSteps}>
+                {draft.agentTrace.steps.map((s) => (
+                  <li key={s.id}>
+                    <strong>{s.label}</strong> · {s.status}
+                    {s.detail ? ` — ${s.detail}` : ""}
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : null}
+
+          {draft.agentTrace?.jobProfile ? (
+            <>
+              <h3 className={styles.sectionTitle}>Job profile</h3>
+              <p className={styles.hint}>
+                {draft.agentTrace.jobProfile.targetNarrative ||
+                  draft.agentTrace.jobProfile.summary ||
+                  "—"}
+              </p>
+              {draft.agentTrace.jobProfile.mustHaves?.length ? (
+                <p className={styles.meta}>
+                  Must-haves: {draft.agentTrace.jobProfile.mustHaves.join(", ")}
+                </p>
+              ) : null}
+            </>
+          ) : null}
+
+          {draft.agentTrace?.flags?.length ? (
+            <p className={styles.warning}>
+              Flags: {draft.agentTrace.flags.join(" · ")}
+            </p>
+          ) : null}
+          {draft.agentTrace?.selfReviewNotes?.length ? (
+            <p className={styles.meta}>
+              Self-review: {draft.agentTrace.selfReviewNotes.join(" · ")}
+            </p>
+          ) : null}
 
           <h3 className={styles.sectionTitle}>Summary</h3>
           <BlockCard
@@ -692,6 +866,21 @@ export default function HomePage() {
                 id: draft.id,
                 path: { section: "summary" },
                 text,
+              })
+            }
+            onApprove={() =>
+              mutateDraft({
+                action: "approveBlock",
+                id: draft.id,
+                path: { section: "summary" },
+              })
+            }
+            onRewrite={(hint) =>
+              mutateDraft({
+                action: "rewrite",
+                id: draft.id,
+                target: { type: "summary" },
+                hint,
               })
             }
           />
@@ -714,6 +903,21 @@ export default function HomePage() {
                 id: draft.id,
                 path: { section: "skills" },
                 text,
+              })
+            }
+            onApprove={() =>
+              mutateDraft({
+                action: "approveBlock",
+                id: draft.id,
+                path: { section: "skills" },
+              })
+            }
+            onRewrite={(hint) =>
+              mutateDraft({
+                action: "rewrite",
+                id: draft.id,
+                target: { type: "skills" },
+                hint,
               })
             }
           />
@@ -746,6 +950,26 @@ export default function HomePage() {
                       text,
                     })
                   }
+                  onApprove={() =>
+                    mutateDraft({
+                      action: "approveBullet",
+                      id: draft.id,
+                      roleId: role.roleId,
+                      bulletId: bullet.bulletId,
+                    })
+                  }
+                  onRewrite={(hint) =>
+                    mutateDraft({
+                      action: "rewrite",
+                      id: draft.id,
+                      target: {
+                        type: "bullet",
+                        roleId: role.roleId,
+                        bulletId: bullet.bulletId,
+                      },
+                      hint,
+                    })
+                  }
                 />
               ))}
             </div>
@@ -771,10 +995,25 @@ export default function HomePage() {
                 text,
               })
             }
+            onApprove={() =>
+              mutateDraft({
+                action: "approveBlock",
+                id: draft.id,
+                path: { section: "cover", part: "opener" },
+              })
+            }
+            onRewrite={(hint) =>
+              mutateDraft({
+                action: "rewrite",
+                id: draft.id,
+                target: { type: "cover", part: "opener" },
+                hint,
+              })
+            }
           />
           {draft.coverLetter.proof.map((block, index) => (
             <BlockCard
-              key={block.blockId}
+              key={`${block.blockId}-${index}`}
               title={`Proof ${index + 1}`}
               block={block}
               onSwap={(nextBlockId) =>
@@ -791,6 +1030,21 @@ export default function HomePage() {
                   id: draft.id,
                   path: { section: "cover", part: "proof", index },
                   text,
+                })
+              }
+              onApprove={() =>
+                mutateDraft({
+                  action: "approveBlock",
+                  id: draft.id,
+                  path: { section: "cover", part: "proof", index },
+                })
+              }
+              onRewrite={(hint) =>
+                mutateDraft({
+                  action: "rewrite",
+                  id: draft.id,
+                  target: { type: "cover", part: "proof", index },
+                  hint,
                 })
               }
             />
@@ -812,6 +1066,21 @@ export default function HomePage() {
                 id: draft.id,
                 path: { section: "cover", part: "closer" },
                 text,
+              })
+            }
+            onApprove={() =>
+              mutateDraft({
+                action: "approveBlock",
+                id: draft.id,
+                path: { section: "cover", part: "closer" },
+              })
+            }
+            onRewrite={(hint) =>
+              mutateDraft({
+                action: "rewrite",
+                id: draft.id,
+                target: { type: "cover", part: "closer" },
+                hint,
               })
             }
           />

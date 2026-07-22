@@ -1,0 +1,35 @@
+{
+  "sourceFilename": "",
+  "sourceUploadId": "",
+  "capturedAt": "",
+  "fonts": {
+    "heading": "Georgia, serif",
+    "body": "Helvetica, Arial, sans-serif"
+  },
+  "colors": {
+    "ink": "#111111",
+    "accent": "#222222",
+    "muted": "#555555"
+  },
+  "marginsIn": {
+    "top": 0.5,
+    "right": 0.6,
+    "bottom": 0.5,
+    "left": 0.6
+  },
+  "columns": 1,
+  "sectionOrder": [
+    "summary",
+    "skills",
+    "experience",
+    "education",
+    "certifications"
+  ],
+  "headerStyle": "left",
+  "nameSizePt": 22,
+  "bodySizePt": 10.5,
+  "bulletMarker": "disc",
+  "divider": "line",
+  "overrideCss": "",
+  "notes": "Placeholder — upload a resume PDF to capture format."
+}

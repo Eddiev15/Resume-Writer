@@ -1,4 +1,5 @@
 import { readFile } from "fs/promises";
+import { loadLayoutOverrideCss } from "./agent/layout";
 import { loadProfile } from "./profile";
 import { templatesPath } from "./paths";
 import type { ApplicationDraft, Profile } from "./types";
@@ -43,7 +44,12 @@ async function loadTemplate(name: string): Promise<string> {
 }
 
 async function loadStyles(): Promise<string> {
-  return readFile(templatesPath("styles.css"), "utf8");
+  const [base, overrides] = await Promise.all([
+    readFile(templatesPath("styles.css"), "utf8"),
+    loadLayoutOverrideCss(),
+  ]);
+  if (!overrides.trim()) return base;
+  return `${base}\n\n/* Active layout overrides from uploaded resume */\n${overrides}\n`;
 }
 
 function contactLine(profile: Profile): string {

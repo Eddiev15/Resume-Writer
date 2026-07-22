@@ -53,6 +53,7 @@ function refreshAlternatesForBullet(
               bulletId: bullet.bulletId,
               text: bullet.text,
               fitScore: bullet.fitScore,
+              fitPercent: bullet.fitPercent,
               whyNotChosen: "Previously selected.",
             },
           ]
@@ -97,6 +98,7 @@ export async function swapBullet(
       bulletId: current.bulletId,
       text: current.text,
       fitScore: current.fitScore,
+      fitPercent: current.fitPercent,
       whyNotChosen: "Swapped out by user.",
     },
   ];
@@ -106,7 +108,10 @@ export async function swapBullet(
     bulletId: nextBulletId,
     text,
     fitScore,
-    whyChosen: `User selected this alternate (fit ${fitScore}).`,
+    fitPercent: fromAlt?.fitPercent ?? current.fitPercent,
+    origin: "library",
+    approved: false,
+    whyChosen: `User selected this alternate (${fromAlt?.fitPercent ?? fitScore}% fit).`,
     whyNotOthers: `Replaced prior bullet ${currentBulletId}.`,
     alternates: refreshAlternatesForBullet(current, priorPool, nextBulletId),
     overridden: true,
@@ -228,6 +233,7 @@ export async function swapBlock(
     blockId: current.blockId,
     text: current.text,
     fitScore: current.fitScore,
+    fitPercent: current.fitPercent,
   };
 
   const updated: SelectedBlock = {
@@ -235,7 +241,10 @@ export async function swapBlock(
     blockId: nextBlockId,
     text,
     fitScore,
-    whyChosen: `User selected this alternate (fit ${fitScore}).`,
+    fitPercent: fromAlt?.fitPercent ?? current.fitPercent,
+    origin: "library",
+    approved: false,
+    whyChosen: `User selected this alternate (${fromAlt?.fitPercent ?? fitScore}% fit).`,
     whyNotOthers: `Replaced prior block ${current.blockId}.`,
     alternates: [
       priorAlt,
@@ -270,6 +279,71 @@ export async function editBlockText(
   block.whyChosen = `${block.whyChosen} (text edited by user)`;
   setBlock(next, path, block);
   return persistDraft(next);
+}
+
+export async function approveBlock(
+  draft: ApplicationDraft,
+  path: BlockPath,
+): Promise<ApplicationDraft> {
+  const next = structuredClone(draft);
+  const block = resolveBlock(next, path);
+  block.approved = true;
+  block.locked = true;
+  setBlock(next, path, block);
+  return persistDraft(next);
+}
+
+export async function approveBullet(
+  draft: ApplicationDraft,
+  roleId: string,
+  bulletId: string,
+): Promise<ApplicationDraft> {
+  const next = structuredClone(draft);
+  const role = next.experience.find((r) => r.roleId === roleId);
+  if (!role) throw new Error(`Role not found: ${roleId}`);
+  const bullet = role.bullets.find((b) => b.bulletId === bulletId);
+  if (!bullet) throw new Error(`Bullet not found: ${bulletId}`);
+  bullet.approved = true;
+  bullet.locked = true;
+  return persistDraft(next);
+}
+
+export async function approveDraft(
+  draft: ApplicationDraft,
+): Promise<ApplicationDraft> {
+  const next = structuredClone(draft);
+  next.approved = true;
+  next.summary.approved = true;
+  next.summary.locked = true;
+  next.skills.approved = true;
+  next.skills.locked = true;
+  next.coverLetter.opener.approved = true;
+  next.coverLetter.opener.locked = true;
+  next.coverLetter.closer.approved = true;
+  next.coverLetter.closer.locked = true;
+  for (const proof of next.coverLetter.proof) {
+    proof.approved = true;
+    proof.locked = true;
+  }
+  for (const role of next.experience) {
+    for (const bullet of role.bullets) {
+      bullet.approved = true;
+      bullet.locked = true;
+    }
+  }
+  return persistDraft(next);
+}
+
+export async function rewriteSlot(
+  draft: ApplicationDraft,
+  target: Parameters<
+    typeof import("./agent/pipeline").rewriteDraftSlot
+  >[0]["target"],
+  hint?: string,
+): Promise<ApplicationDraft> {
+  const { rewriteDraftSlot } = await import("./agent/pipeline");
+  const updated = await rewriteDraftSlot({ draft, target, hint });
+  return persistDraft(updated);
 }
 
 export type { BlockPath };

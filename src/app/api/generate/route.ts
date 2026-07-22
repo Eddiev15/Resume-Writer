@@ -5,6 +5,7 @@ import { generateDraft } from "@/lib/llm";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 300;
 
 const BodySchema = z.object({
   postingText: z.string().min(40),
@@ -21,7 +22,12 @@ export async function POST(req: Request) {
     const body = BodySchema.parse(await req.json());
     const { draft, mode, llmError } = await generateDraft(body);
     await saveDraft(draft);
-    return NextResponse.json({ draft, mode, llmError });
+    return NextResponse.json({
+      draft,
+      mode,
+      llmError,
+      agentTrace: draft.agentTrace ?? null,
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return NextResponse.json({ error: message }, { status: 400 });

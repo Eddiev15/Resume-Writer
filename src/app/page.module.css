@@ -293,6 +293,24 @@
   margin-bottom: 0.45rem;
 }
 
+.agentSteps {
+  margin: 0 0 1.2rem;
+  padding-left: 1.2rem;
+  color: var(--ink);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.agentSteps li {
+  margin-bottom: 0.35rem;
+}
+
+.rewriteBox {
+  margin: 0.75rem 0 0.25rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
 @media (max-width: 720px) {
   .grid2 {
     grid-template-columns: 1fr;

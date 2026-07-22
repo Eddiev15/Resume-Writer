@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const FIT_PERCENT_THRESHOLD = 80;
+
 export const ProfileSchema = z.object({
   fullName: z.string(),
   email: z.string(),
@@ -104,6 +106,25 @@ export const JobSignalsSchema = z.object({
 
 export type JobSignals = z.infer<typeof JobSignalsSchema>;
 
+export const JobProfileSchema = JobSignalsSchema.extend({
+  mustHaves: z.array(z.string()).default([]),
+  niceToHaves: z.array(z.string()).default([]),
+  targetNarrative: z.string().default(""),
+});
+
+export type JobProfile = z.infer<typeof JobProfileSchema>;
+
+export const ComponentOriginSchema = z.enum(["library", "authored"]);
+export type ComponentOrigin = z.infer<typeof ComponentOriginSchema>;
+
+export const AlternateBulletSchema = z.object({
+  bulletId: z.string(),
+  text: z.string(),
+  fitScore: z.number(),
+  fitPercent: z.number().min(0).max(100).default(0),
+  whyNotChosen: z.string().optional().default(""),
+});
+
 export const SelectedBulletSchema = z.object({
   bulletId: z.string(),
   roleId: z.string(),
@@ -111,19 +132,22 @@ export const SelectedBulletSchema = z.object({
   whyChosen: z.string(),
   whyNotOthers: z.string().default(""),
   fitScore: z.number(),
-  alternates: z.array(
-    z.object({
-      bulletId: z.string(),
-      text: z.string(),
-      fitScore: z.number(),
-      whyNotChosen: z.string().optional().default(""),
-    }),
-  ),
+  fitPercent: z.number().min(0).max(100).default(0),
+  origin: ComponentOriginSchema.default("library"),
+  approved: z.boolean().default(false),
+  alternates: z.array(AlternateBulletSchema),
   locked: z.boolean().default(false),
   overridden: z.boolean().default(false),
 });
 
 export type SelectedBullet = z.infer<typeof SelectedBulletSchema>;
+
+export const AlternateBlockSchema = z.object({
+  blockId: z.string(),
+  text: z.string(),
+  fitScore: z.number(),
+  fitPercent: z.number().min(0).max(100).default(0),
+});
 
 export const SelectedBlockSchema = z.object({
   blockId: z.string(),
@@ -132,13 +156,10 @@ export const SelectedBlockSchema = z.object({
   whyChosen: z.string(),
   whyNotOthers: z.string().default(""),
   fitScore: z.number(),
-  alternates: z.array(
-    z.object({
-      blockId: z.string(),
-      text: z.string(),
-      fitScore: z.number(),
-    }),
-  ),
+  fitPercent: z.number().min(0).max(100).default(0),
+  origin: ComponentOriginSchema.default("library"),
+  approved: z.boolean().default(false),
+  alternates: z.array(AlternateBlockSchema),
   locked: z.boolean().default(false),
   overridden: z.boolean().default(false),
   skillItems: z.array(z.string()).optional(),
@@ -155,6 +176,28 @@ export const DraftRoleSchema = z.object({
   end: z.string(),
   bullets: z.array(SelectedBulletSchema),
 });
+
+export const AgentStepSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  status: z.enum(["pending", "running", "done", "skipped", "error"]),
+  detail: z.string().optional().default(""),
+  at: z.string().optional(),
+});
+
+export type AgentStep = z.infer<typeof AgentStepSchema>;
+
+export const AgentTraceSchema = z.object({
+  steps: z.array(AgentStepSchema).default([]),
+  jobProfile: JobProfileSchema.optional(),
+  layoutSource: z.string().optional(),
+  layoutApplied: z.boolean().default(false),
+  gapsFilled: z.array(z.string()).default([]),
+  selfReviewNotes: z.array(z.string()).default([]),
+  flags: z.array(z.string()).default([]),
+});
+
+export type AgentTrace = z.infer<typeof AgentTraceSchema>;
 
 export const ApplicationDraftSchema = z.object({
   id: z.string(),
@@ -174,6 +217,8 @@ export const ApplicationDraftSchema = z.object({
     proof: z.array(SelectedBlockSchema),
     closer: SelectedBlockSchema,
   }),
+  agentTrace: AgentTraceSchema.optional(),
+  approved: z.boolean().default(false),
 });
 
 export type ApplicationDraft = z.infer<typeof ApplicationDraftSchema>;

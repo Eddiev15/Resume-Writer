@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { loadActiveLayout } from "@/lib/agent/layout";
 import { loadAssetLibrary } from "@/lib/assets";
 import {
   loadCorpusMeta,
@@ -13,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const [library, profile, writingSpec, uploads, corpusMeta, corpus] =
+    const [library, profile, writingSpec, uploads, corpusMeta, corpus, layout] =
       await Promise.all([
         loadAssetLibrary(),
         loadProfile(),
@@ -21,6 +22,7 @@ export async function GET() {
         loadUploadManifest(),
         loadCorpusMeta(),
         loadExperienceCorpus(),
+        loadActiveLayout(),
       ]);
     return NextResponse.json({
       library,
@@ -32,6 +34,14 @@ export async function GET() {
         preview: corpus.slice(0, 500),
         hasContent: corpus.trim().length > 0,
       },
+      layout: layout
+        ? {
+            sourceFilename: layout.sourceFilename,
+            capturedAt: layout.capturedAt,
+            headerStyle: layout.headerStyle,
+            notes: layout.notes,
+          }
+        : null,
       anthropicConfigured: Boolean(process.env.ANTHROPIC_API_KEY?.trim()),
     });
   } catch (err) {

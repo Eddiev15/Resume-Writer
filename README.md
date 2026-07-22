@@ -21,12 +21,12 @@ Optional in `.env.local`:
 
 ## Workflow
 
-1. **Library** — upload **many** resume PDFs (and writing-guidelines markdown). Claude turns each PDF into **recyclable components** (roles, bullets, skills, cover blocks) and appends the raw text to an **experience corpus** (`data/context/`).
-2. **Compose** — paste a **Job URL** and click **Fetch posting** (or paste description text), then Generate. Claude uses the asset library **and** the experience corpus to assemble a role-specific version from your real history.
-3. **Review** — inspect rationales; swap/edit bullets.
-4. **Export** — download resume + cover letter PDFs.
+1. **Library** — upload **many** resume PDFs (and writing-guidelines markdown). Claude turns each PDF into **recyclable components**, appends an **experience corpus**, and captures **visual format** from the latest PDF.
+2. **Compose** — fetch/paste a job posting, then **Run agent**. The agent builds a job profile, scours the library (≥80% fit), authors grounded gap-fillers into the library when needed, drafts with your format guide, and self-reviews.
+3. **Review** — inspect rationales and fit%; approve, swap (≥80% alts), or rewrite (optional hint).
+4. **Export** — download resume + cover letter PDFs (layout overrides applied).
 
-Resume PDF upload requires `ANTHROPIC_API_KEY`. Original files are stored under `data/uploads/`; corpus under `data/context/`.
+Resume PDF upload requires `ANTHROPIC_API_KEY`. Originals: `data/uploads/`; corpus: `data/context/`; format: `data/layout/`.
 
 Fetch works best on **public** Greenhouse, Lever, Ashby, and company career pages. Login-walled LinkedIn links usually need a paste.
 
@@ -65,8 +65,9 @@ Free instances have **512 MB RAM**. Chromium can OOM. Upgrade the same service t
 - `data/writing-spec.md` — voice and honesty rules
 - `data/assets/*.json` — recyclable experience, bullets, summaries, skills, cover-letter blocks
 - `data/context/experience-corpus.md` — accumulated resume text used as career context on generate
+- `data/layout/` — active visual format guide captured from uploaded resumes
 - `data/uploads/` — original uploaded PDFs / guideline copies
-- `templates/` — PDF HTML/CSS layout
+- `templates/` — PDF HTML/CSS layout (merged with layout overrides)
 
 ## Scripts
 

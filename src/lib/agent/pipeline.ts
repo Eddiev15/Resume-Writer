@@ -1,0 +1,1440 @@
+import { z } from "zod";
+import {
+  applyTemplateVars,
+  loadAssetLibrary,
+  scoreAgainstSignals,
+  type AssetLibrary,
+} from "../assets";
+import { anthropicConfigured, claudeJson } from "../anthropic-client";
+import { loadExperienceCorpus } from "../experience-corpus";
+import { upsertAssets } from "../library-persist";
+import { loadWritingSpec } from "../writing-spec";
+import {
+  AgentTraceSchema,
+  BulletAssetSchema,
+  CoverLetterBlockSchema,
+  FIT_PERCENT_THRESHOLD,
+  JobProfileSchema,
+  SkillGroupSchema,
+  SummaryAssetSchema,
+  type AgentStep,
+  type AgentTrace,
+  type ApplicationDraft,
+  type JobProfile,
+  type JobSignals,
+  type SelectedBlock,
+  type SelectedBullet,
+  type SkillGroup,
+} from "../types";
+import {
+  clampPercent,
+  heuristicFitPercent,
+  meetsFitThreshold,
+} from "./fit";
+import { loadActiveLayout } from "./layout";
+
+export type AgentGenerateInput = {
+  postingText: string;
+  sourceUrl?: string;
+  intakeMethod?: ApplicationDraft["intakeMethod"];
+  company?: string;
+  roleTitle?: string;
+  notes?: string;
+};
+
+const ScoredItemSchema = z.object({
+  id: z.string(),
+  fitPercent: z.number(),
+  why: z.string().default(""),
+});
+
+const ScourResultSchema = z.object({
+  summary: z.array(ScoredItemSchema).default([]),
+  skills: z.array(ScoredItemSchema).default([]),
+  bulletsByRole: z.record(z.string(), z.array(ScoredItemSchema)).default({}),
+  coverOpener: z.array(ScoredItemSchema).default([]),
+  coverProof: z.array(ScoredItemSchema).default([]),
+  coverCloser: z.array(ScoredItemSchema).default([]),
+});
+
+type ScourResult = z.infer<typeof ScourResultSchema>;
+
+const AuthoredPayloadSchema = z.object({
+  summaries: z.array(SummaryAssetSchema).default([]),
+  skills: z.array(SkillGroupSchema).default([]),
+  bullets: z.array(BulletAssetSchema).default([]),
+  coverLetterBlocks: z.array(CoverLetterBlockSchema).default([]),
+  notes: z.array(z.string()).default([]),
+});
+
+function newDraftId(): string {
+  return `app_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function step(
+  id: string,
+  label: string,
+  status: AgentStep["status"],
+  detail = "",
+): AgentStep {
+  return {
+    id,
+    label,
+    status,
+    detail,
+    at: new Date().toISOString(),
+  };
+}
+
+function upsertStep(trace: AgentTrace, next: AgentStep): void {
+  const idx = trace.steps.findIndex((s) => s.id === next.id);
+  if (idx >= 0) trace.steps[idx] = next;
+  else trace.steps.push(next);
+}
+
+function signalsFromProfile(profile: JobProfile): JobSignals {
+  return {
+    title: profile.title,
+    company: profile.company,
+    themes: profile.themes,
+    requiredSkills: profile.requiredSkills,
+    keywords: profile.keywords,
+    seniority: profile.seniority,
+    summary: profile.summary,
+  };
+}
+
+async function buildJobProfile(
+  input: AgentGenerateInput,
+): Promise<JobProfile> {
+  return claudeJson({
+    system: `You build a targeting job profile from a posting for resume tailoring.
+Return JSON only. Be specific about must-haves vs nice-to-haves. Do not invent company facts beyond the posting.`,
+    user: JSON.stringify(
+      {
+        hints: {
+          title: input.roleTitle,
+          company: input.company,
+          notes: input.notes,
+        },
+        postingText: input.postingText.slice(0, 14000),
+        shape: {
+          title: "",
+          company: "",
+          themes: [],
+          requiredSkills: [],
+          keywords: [],
+          seniority: "",
+          summary: "",
+          mustHaves: [],
+          niceToHaves: [],
+          targetNarrative: "1-3 sentences on how a strong candidate should position",
+        },
+      },
+      null,
+      2,
+    ),
+    parse: (v) =>
+      JobProfileSchema.parse({
+        ...(typeof v === "object" && v ? v : {}),
+        title:
+          (v as { title?: string })?.title ||
+          input.roleTitle ||
+          "",
+        company:
+          (v as { company?: string })?.company ||
+          input.company ||
+          "",
+      }),
+  });
+}
+
+async function scourInventory(
+  library: AssetLibrary,
+  profile: JobProfile,
+  postingText: string,
+): Promise<ScourResult> {
+  const compact = {
+    summaries: library.summaries.map((s) => ({
+      id: s.id,
+      text: s.text,
+      themes: s.themes,
+      keywords: s.keywords,
+    })),
+    skills: library.skills.map((s) => ({
+      id: s.id,
+      label: s.label,
+      items: s.items,
+      themes: s.themes,
+      keywords: s.keywords,
+    })),
+    roles: library.roles.map((r) => ({
+      id: r.id,
+      company: r.company,
+      title: r.title,
+    })),
+    bullets: library.bullets.map((b) => ({
+      id: b.id,
+      roleId: b.roleId,
+      text: b.text,
+      themes: b.themes,
+      keywords: b.keywords,
+    })),
+    coverLetterBlocks: library.coverLetterBlocks.map((b) => ({
+      id: b.id,
+      kind: b.kind,
+      text: b.text,
+      themes: b.themes,
+      keywords: b.keywords,
+    })),
+  };
+
+  return claudeJson({
+    system: `You score recyclable resume components for fit to a job profile.
+Return JSON only. fitPercent is 0-100. Be strict: 80+ means the component clearly evidences the role needs using real content. Do not invent assets — score only provided ids.`,
+    maxTokens: 8192,
+    user: JSON.stringify(
+      {
+        fitThreshold: FIT_PERCENT_THRESHOLD,
+        jobProfile: profile,
+        postingText: postingText.slice(0, 10000),
+        library: compact,
+        shape: {
+          summary: [{ id: "", fitPercent: 0, why: "" }],
+          skills: [{ id: "", fitPercent: 0, why: "" }],
+          bulletsByRole: { roleId: [{ id: "", fitPercent: 0, why: "" }] },
+          coverOpener: [{ id: "", fitPercent: 0, why: "" }],
+          coverProof: [{ id: "", fitPercent: 0, why: "" }],
+          coverCloser: [{ id: "", fitPercent: 0, why: "" }],
+        },
+        instructions:
+          "Rank relevant candidates per slot. Include several per slot when possible. fitPercent must reflect truthful evidence strength.",
+      },
+      null,
+      2,
+    ),
+    parse: (v) => {
+      const parsed = ScourResultSchema.parse(v);
+      const clampList = (items: z.infer<typeof ScoredItemSchema>[]) =>
+        items
+          .map((i) => ({ ...i, fitPercent: clampPercent(i.fitPercent) }))
+          .sort((a, b) => b.fitPercent - a.fitPercent);
+      const bulletsByRole: ScourResult["bulletsByRole"] = {};
+      for (const [roleId, items] of Object.entries(parsed.bulletsByRole)) {
+        bulletsByRole[roleId] = clampList(items);
+      }
+      return {
+        summary: clampList(parsed.summary),
+        skills: clampList(parsed.skills),
+        bulletsByRole,
+        coverOpener: clampList(parsed.coverOpener),
+        coverProof: clampList(parsed.coverProof),
+        coverCloser: clampList(parsed.coverCloser),
+      };
+    },
+  });
+}
+
+function heuristicScour(
+  library: AssetLibrary,
+  profile: JobProfile,
+  postingText: string,
+): ScourResult {
+  const signals = signalsFromProfile(profile);
+  const rank = <T extends { id: string }>(
+    items: T[],
+    toAsset: (item: T) => {
+      themes?: string[];
+      keywords?: string[];
+      text?: string;
+      items?: string[];
+    },
+  ) =>
+    items
+      .map((item) => {
+        const asset = toAsset(item);
+        return {
+          id: item.id,
+          fitPercent: heuristicFitPercent(asset, signals, postingText),
+          why: `Heuristic lexical fit ${heuristicFitPercent(asset, signals, postingText)}%.`,
+        };
+      })
+      .sort((a, b) => b.fitPercent - a.fitPercent);
+
+  const bulletsByRole: ScourResult["bulletsByRole"] = {};
+  for (const role of library.roles) {
+    bulletsByRole[role.id] = rank(
+      library.bullets.filter((b) => b.roleId === role.id),
+      (b) => b,
+    );
+  }
+
+  return {
+    summary: rank(library.summaries, (s) => s),
+    skills: rank(library.skills, (s) => s),
+    bulletsByRole,
+    coverOpener: rank(
+      library.coverLetterBlocks.filter((b) => b.kind === "opener"),
+      (b) => b,
+    ),
+    coverProof: rank(
+      library.coverLetterBlocks.filter((b) => b.kind === "proof"),
+      (b) => b,
+    ),
+    coverCloser: rank(
+      library.coverLetterBlocks.filter((b) => b.kind === "closer"),
+      (b) => b,
+    ),
+  };
+}
+
+type GapSlot =
+  | { kind: "summary" }
+  | { kind: "skills" }
+  | { kind: "bullet"; roleId: string; slotIndex: number }
+  | { kind: "cover"; coverKind: "opener" | "proof" | "closer" };
+
+function collectGaps(
+  library: AssetLibrary,
+  scour: ScourResult,
+): GapSlot[] {
+  const gaps: GapSlot[] = [];
+  if (!scour.summary.some((s) => meetsFitThreshold(s.fitPercent))) {
+    gaps.push({ kind: "summary" });
+  }
+  if (!scour.skills.some((s) => meetsFitThreshold(s.fitPercent))) {
+    gaps.push({ kind: "skills" });
+  }
+  for (const role of library.roles) {
+    const ranked = scour.bulletsByRole[role.id] ?? [];
+    const passing = ranked.filter((b) => meetsFitThreshold(b.fitPercent));
+    const need = Math.max(0, Math.min(4, 3) - passing.length);
+    // Aim for 3–4 bullets; if fewer than 3 pass, author the missing slots.
+    const target = 3;
+    for (let i = passing.length; i < target; i++) {
+      gaps.push({ kind: "bullet", roleId: role.id, slotIndex: i });
+    }
+    void need;
+  }
+  if (!scour.coverOpener.some((s) => meetsFitThreshold(s.fitPercent))) {
+    gaps.push({ kind: "cover", coverKind: "opener" });
+  }
+  if (!scour.coverProof.some((s) => meetsFitThreshold(s.fitPercent))) {
+    gaps.push({ kind: "cover", coverKind: "proof" });
+  }
+  if (!scour.coverCloser.some((s) => meetsFitThreshold(s.fitPercent))) {
+    gaps.push({ kind: "cover", coverKind: "closer" });
+  }
+  return gaps;
+}
+
+async function authorGapComponents(input: {
+  draftId: string;
+  gaps: GapSlot[];
+  library: AssetLibrary;
+  profile: JobProfile;
+  postingText: string;
+  writingSpec: string;
+  experienceCorpus: string;
+  hint?: string;
+}): Promise<{
+  library: AssetLibrary;
+  authoredIds: string[];
+  notes: string[];
+}> {
+  if (input.gaps.length === 0) {
+    return { library: input.library, authoredIds: [], notes: [] };
+  }
+
+  const prefix = `agent_${input.draftId}`;
+  const roles = input.library.roles.map((r) => ({
+    id: r.id,
+    company: r.company,
+    title: r.title,
+  }));
+
+  const authored = await claudeJson({
+    system: `You author recyclable resume components grounded ONLY in the experience corpus and writing guidelines.
+Never invent employers, titles, degrees, tools, or metrics. Rephrase or combine real facts only.
+If evidence is weak, write the closest truthful component and note the weakness.
+Return JSON only. Use new ids prefixed with "${prefix}_". frozen=false. source="${prefix}".`,
+    maxTokens: 8192,
+    user: JSON.stringify(
+      {
+        writingSpec: input.writingSpec.slice(0, 8000),
+        jobProfile: input.profile,
+        postingText: input.postingText.slice(0, 8000),
+        experienceCorpus: input.experienceCorpus.slice(0, 45000),
+        roles,
+        gaps: input.gaps,
+        userHint: input.hint || "",
+        shape: {
+          summaries: [
+            {
+              id: `${prefix}_sum_1`,
+              text: "",
+              themes: [],
+              keywords: [],
+              frozen: false,
+            },
+          ],
+          skills: [
+            {
+              id: `${prefix}_sk_1`,
+              label: "",
+              items: [],
+              themes: [],
+              keywords: [],
+            },
+          ],
+          bullets: [
+            {
+              id: `${prefix}_b_1`,
+              roleId: "existing-role-id",
+              text: "",
+              themes: [],
+              keywords: [],
+              metrics: [],
+              source: prefix,
+              frozen: false,
+            },
+          ],
+          coverLetterBlocks: [
+            {
+              id: `${prefix}_c_1`,
+              kind: "opener",
+              text: "",
+              themes: [],
+              keywords: [],
+              frozen: false,
+            },
+          ],
+          notes: ["optional honesty notes"],
+        },
+      },
+      null,
+      2,
+    ),
+    parse: (v) => AuthoredPayloadSchema.parse(v),
+  });
+
+  const library = await upsertAssets({
+    summaries: authored.summaries.map((s) => ({
+      ...s,
+      frozen: false,
+    })),
+    skills: authored.skills,
+    bullets: authored.bullets.map((b) => ({
+      ...b,
+      source: b.source || prefix,
+      frozen: false,
+    })),
+    coverLetterBlocks: authored.coverLetterBlocks.map((b) => ({
+      ...b,
+      frozen: false,
+    })),
+  });
+
+  const authoredIds = [
+    ...authored.summaries.map((s) => s.id),
+    ...authored.skills.map((s) => s.id),
+    ...authored.bullets.map((b) => b.id),
+    ...authored.coverLetterBlocks.map((b) => b.id),
+  ];
+
+  return { library, authoredIds, notes: authored.notes };
+}
+
+function pickPassing<T extends { id: string }>(
+  scored: { id: string; fitPercent: number; why: string }[],
+  resolve: (id: string) => T | undefined,
+  authoredIds: Set<string>,
+): {
+  chosen: T;
+  fitPercent: number;
+  why: string;
+  origin: "library" | "authored";
+  alternates: { id: string; fitPercent: number; why: string }[];
+} | null {
+  const passing = scored.filter((s) => meetsFitThreshold(s.fitPercent));
+  for (const cand of passing) {
+    const asset = resolve(cand.id);
+    if (!asset) continue;
+    return {
+      chosen: asset,
+      fitPercent: cand.fitPercent,
+      why: cand.why,
+      origin: authoredIds.has(cand.id) ? "authored" : "library",
+      alternates: passing
+        .filter((p) => p.id !== cand.id)
+        .slice(0, 4)
+        .map((p) => ({ id: p.id, fitPercent: p.fitPercent, why: p.why })),
+    };
+  }
+  // Prefer newly authored even if scorer hasn't re-ranked them yet
+  for (const id of authoredIds) {
+    const asset = resolve(id);
+    if (!asset) continue;
+    return {
+      chosen: asset,
+      fitPercent: FIT_PERCENT_THRESHOLD,
+      why: "Newly authored from experience corpus to meet the 80% fit gate.",
+      origin: "authored",
+      alternates: [],
+    };
+  }
+  // Last resort: best below threshold (flag later)
+  const best = scored[0];
+  if (best) {
+    const asset = resolve(best.id);
+    if (asset) {
+      return {
+        chosen: asset,
+        fitPercent: best.fitPercent,
+        why: `${best.why} (below ${FIT_PERCENT_THRESHOLD}% — closest available)`,
+        origin: authoredIds.has(best.id) ? "authored" : "library",
+        alternates: [],
+      };
+    }
+  }
+  return null;
+}
+
+function emptyBlock(
+  kind: SelectedBlock["kind"],
+  reason: string,
+): SelectedBlock {
+  return {
+    blockId: `missing_${kind}`,
+    kind,
+    text: "",
+    whyChosen: reason,
+    whyNotOthers: "",
+    fitScore: 0,
+    fitPercent: 0,
+    origin: "library",
+    approved: false,
+    alternates: [],
+    locked: false,
+    overridden: false,
+  };
+}
+
+function assembleDraft(input: {
+  draftId: string;
+  meta: AgentGenerateInput;
+  profile: JobProfile;
+  library: AssetLibrary;
+  scour: ScourResult;
+  authoredIds: string[];
+  trace: AgentTrace;
+}): ApplicationDraft {
+  const signals = signalsFromProfile(input.profile);
+  const authored = new Set(input.authoredIds);
+  const vars = {
+    company: input.meta.company?.trim() || input.profile.company || "Company",
+    roleTitle:
+      input.meta.roleTitle?.trim() || input.profile.title || "Role",
+  };
+
+  const summaryPick = pickPassing(
+    input.scour.summary,
+    (id) => input.library.summaries.find((s) => s.id === id),
+    authored,
+  );
+  const summary: SelectedBlock = summaryPick
+    ? {
+        blockId: summaryPick.chosen.id,
+        kind: "summary",
+        text: summaryPick.chosen.text,
+        whyChosen: summaryPick.why,
+        whyNotOthers:
+          summaryPick.alternates.length > 0
+            ? `Other ≥${FIT_PERCENT_THRESHOLD}% options available as alternates.`
+            : "No other ≥80% summary assets.",
+        fitScore: scoreAgainstSignals(
+          summaryPick.chosen,
+          signals,
+          input.meta.postingText,
+        ),
+        fitPercent: summaryPick.fitPercent,
+        origin: summaryPick.origin,
+        approved: false,
+        alternates: summaryPick.alternates
+          .map((a) => {
+            const asset = input.library.summaries.find((s) => s.id === a.id);
+            if (!asset) return null;
+            return {
+              blockId: asset.id,
+              text: asset.text,
+              fitScore: scoreAgainstSignals(
+                asset,
+                signals,
+                input.meta.postingText,
+              ),
+              fitPercent: a.fitPercent,
+            };
+          })
+          .filter(Boolean) as SelectedBlock["alternates"],
+        locked: false,
+        overridden: false,
+      }
+    : emptyBlock("summary", "No summary asset available.");
+
+  const skillPicks = input.scour.skills
+    .filter((s) => meetsFitThreshold(s.fitPercent))
+    .map((s) => ({
+      scored: s,
+      asset: input.library.skills.find((g) => g.id === s.id),
+    }))
+    .filter((x): x is { scored: (typeof input.scour.skills)[0]; asset: SkillGroup } =>
+      Boolean(x.asset),
+    )
+    .slice(0, 3);
+
+  let skills: SelectedBlock;
+  if (skillPicks.length > 0) {
+    const items = skillPicks.flatMap((p) => p.asset.items);
+    const avg =
+      skillPicks.reduce((sum, p) => sum + p.scored.fitPercent, 0) /
+      skillPicks.length;
+    skills = {
+      blockId: skillPicks.map((p) => p.asset.id).join("+"),
+      kind: "skills",
+      text: skillPicks
+        .map((p) => `${p.asset.label}: ${p.asset.items.join(", ")}`)
+        .join("\n"),
+      whyChosen: skillPicks.map((p) => p.scored.why).join(" "),
+      whyNotOthers: "Other skill groups scored lower or were redundant.",
+      fitScore:
+        skillPicks.reduce(
+          (sum, p) =>
+            sum +
+            scoreAgainstSignals(p.asset, signals, input.meta.postingText),
+          0,
+        ) / skillPicks.length,
+      fitPercent: Math.round(avg),
+      origin: skillPicks.some((p) => authored.has(p.asset.id))
+        ? "authored"
+        : "library",
+      approved: false,
+      alternates: input.scour.skills
+        .filter(
+          (s) =>
+            meetsFitThreshold(s.fitPercent) &&
+            !skillPicks.some((p) => p.asset.id === s.id),
+        )
+        .slice(0, 4)
+        .map((s) => {
+          const asset = input.library.skills.find((g) => g.id === s.id);
+          if (!asset) return null;
+          return {
+            blockId: asset.id,
+            text: `${asset.label}: ${asset.items.join(", ")}`,
+            fitScore: scoreAgainstSignals(
+              asset,
+              signals,
+              input.meta.postingText,
+            ),
+            fitPercent: s.fitPercent,
+          };
+        })
+        .filter(Boolean) as SelectedBlock["alternates"],
+      locked: false,
+      overridden: false,
+      skillItems: items,
+    };
+  } else {
+    const fallback = pickPassing(
+      input.scour.skills,
+      (id) => input.library.skills.find((s) => s.id === id),
+      authored,
+    );
+    skills = fallback
+      ? {
+          blockId: fallback.chosen.id,
+          kind: "skills",
+          text: `${fallback.chosen.label}: ${fallback.chosen.items.join(", ")}`,
+          whyChosen: fallback.why,
+          whyNotOthers: "",
+          fitScore: scoreAgainstSignals(
+            fallback.chosen,
+            signals,
+            input.meta.postingText,
+          ),
+          fitPercent: fallback.fitPercent,
+          origin: fallback.origin,
+          approved: false,
+          alternates: [],
+          locked: false,
+          overridden: false,
+          skillItems: fallback.chosen.items,
+        }
+      : emptyBlock("skills", "No skills asset available.");
+  }
+
+  const experience = input.library.roles.map((role) => {
+    const ranked = input.scour.bulletsByRole[role.id] ?? [];
+    const selected: SelectedBullet[] = [];
+    const used = new Set<string>();
+
+    for (const cand of ranked) {
+      if (selected.length >= 4) break;
+      if (!meetsFitThreshold(cand.fitPercent)) continue;
+      const bullet = input.library.bullets.find(
+        (b) => b.id === cand.id && b.roleId === role.id,
+      );
+      if (!bullet || used.has(bullet.id)) continue;
+      used.add(bullet.id);
+      selected.push({
+        bulletId: bullet.id,
+        roleId: role.id,
+        text: bullet.text,
+        whyChosen: cand.why,
+        whyNotOthers: "Other bullets were weaker matches or redundant.",
+        fitScore: scoreAgainstSignals(bullet, signals, input.meta.postingText),
+        fitPercent: cand.fitPercent,
+        origin: authored.has(bullet.id) ? "authored" : "library",
+        approved: false,
+        alternates: ranked
+          .filter(
+            (r) =>
+              r.id !== bullet.id &&
+              meetsFitThreshold(r.fitPercent) &&
+              !used.has(r.id),
+          )
+          .slice(0, 4)
+          .map((r) => {
+            const alt = input.library.bullets.find((b) => b.id === r.id);
+            if (!alt) return null;
+            return {
+              bulletId: alt.id,
+              text: alt.text,
+              fitScore: scoreAgainstSignals(
+                alt,
+                signals,
+                input.meta.postingText,
+              ),
+              fitPercent: r.fitPercent,
+              whyNotChosen: "Not selected for this draft slot.",
+            };
+          })
+          .filter(Boolean) as SelectedBullet["alternates"],
+        locked: false,
+        overridden: false,
+      });
+    }
+
+    // Fill with authored bullets for this role not yet used
+    if (selected.length < 3) {
+      for (const bullet of input.library.bullets.filter(
+        (b) => b.roleId === role.id && authored.has(b.id) && !used.has(b.id),
+      )) {
+        if (selected.length >= 4) break;
+        used.add(bullet.id);
+        selected.push({
+          bulletId: bullet.id,
+          roleId: role.id,
+          text: bullet.text,
+          whyChosen:
+            "Authored from experience corpus to meet the 80% fit gate for this role.",
+          whyNotOthers: "",
+          fitScore: scoreAgainstSignals(
+            bullet,
+            signals,
+            input.meta.postingText,
+          ),
+          fitPercent: FIT_PERCENT_THRESHOLD,
+          origin: "authored",
+          approved: false,
+          alternates: [],
+          locked: false,
+          overridden: false,
+        });
+      }
+    }
+
+    return {
+      roleId: role.id,
+      company: role.company,
+      title: role.title,
+      location: role.location ?? "",
+      start: role.start,
+      end: role.end,
+      bullets: selected,
+    };
+  });
+
+  const coverPick = (
+    kind: "opener" | "proof" | "closer",
+    scored: ScourResult["coverOpener"],
+  ): SelectedBlock => {
+    const pick = pickPassing(
+      scored,
+      (id) =>
+        input.library.coverLetterBlocks.find(
+          (b) => b.id === id && b.kind === kind,
+        ),
+      authored,
+    );
+    if (!pick) return emptyBlock(kind, `No ${kind} cover block available.`);
+    return {
+      blockId: pick.chosen.id,
+      kind,
+      text: applyTemplateVars(pick.chosen.text, vars),
+      whyChosen: pick.why,
+      whyNotOthers:
+        pick.alternates.length > 0
+          ? `Other ≥${FIT_PERCENT_THRESHOLD}% ${kind} blocks listed as alternates.`
+          : "",
+      fitScore: scoreAgainstSignals(
+        pick.chosen,
+        signals,
+        input.meta.postingText,
+      ),
+      fitPercent: pick.fitPercent,
+      origin: pick.origin,
+      approved: false,
+      alternates: pick.alternates
+        .map((a) => {
+          const asset = input.library.coverLetterBlocks.find(
+            (b) => b.id === a.id,
+          );
+          if (!asset) return null;
+          return {
+            blockId: asset.id,
+            text: applyTemplateVars(asset.text, vars),
+            fitScore: scoreAgainstSignals(
+              asset,
+              signals,
+              input.meta.postingText,
+            ),
+            fitPercent: a.fitPercent,
+          };
+        })
+        .filter(Boolean) as SelectedBlock["alternates"],
+      locked: false,
+      overridden: false,
+    };
+  };
+
+  const proofBlocks: SelectedBlock[] = [];
+  const proofPassing = input.scour.coverProof.filter((p) =>
+    meetsFitThreshold(p.fitPercent),
+  );
+  for (const p of proofPassing.slice(0, 2)) {
+    const asset = input.library.coverLetterBlocks.find(
+      (b) => b.id === p.id && b.kind === "proof",
+    );
+    if (!asset) continue;
+    proofBlocks.push({
+      blockId: asset.id,
+      kind: "proof",
+      text: applyTemplateVars(asset.text, vars),
+      whyChosen: p.why,
+      whyNotOthers: "",
+      fitScore: scoreAgainstSignals(asset, signals, input.meta.postingText),
+      fitPercent: p.fitPercent,
+      origin: authored.has(asset.id) ? "authored" : "library",
+      approved: false,
+      alternates: [],
+      locked: false,
+      overridden: false,
+    });
+  }
+  if (proofBlocks.length === 0) {
+    proofBlocks.push(coverPick("proof", input.scour.coverProof));
+  }
+
+  const layout = input.trace.layoutSource
+    ? { layoutApplied: input.trace.layoutApplied, source: input.trace.layoutSource }
+    : null;
+  void layout;
+
+  return {
+    id: input.draftId,
+    createdAt: new Date().toISOString(),
+    sourceUrl: input.meta.sourceUrl,
+    intakeMethod: input.meta.intakeMethod ?? "paste",
+    company: vars.company,
+    roleTitle: vars.roleTitle,
+    notes: input.meta.notes ?? "",
+    postingText: input.meta.postingText,
+    signals,
+    summary,
+    skills,
+    experience,
+    coverLetter: {
+      opener: coverPick("opener", input.scour.coverOpener),
+      proof: proofBlocks,
+      closer: coverPick("closer", input.scour.coverCloser),
+    },
+    agentTrace: input.trace,
+    approved: false,
+  };
+}
+
+async function selfReview(
+  draft: ApplicationDraft,
+  writingSpec: string,
+): Promise<{ notes: string[]; flags: string[]; draft: ApplicationDraft }> {
+  try {
+    const result = await claudeJson({
+      system: `You audit a tailored resume draft against the writing spec and pipeline rules.
+Return JSON only: { "notes": string[], "flags": string[], "ok": boolean }.
+Flags should call out invented-looking claims, below-80% components still used, or missing steps.
+Do not rewrite the resume here.`,
+      user: JSON.stringify(
+        {
+          writingSpec: writingSpec.slice(0, 6000),
+          fitThreshold: FIT_PERCENT_THRESHOLD,
+          agentSteps: draft.agentTrace?.steps ?? [],
+          summary: draft.summary,
+          skills: draft.skills,
+          experience: draft.experience.map((r) => ({
+            roleId: r.roleId,
+            company: r.company,
+            bullets: r.bullets.map((b) => ({
+              id: b.bulletId,
+              fitPercent: b.fitPercent,
+              origin: b.origin,
+              text: b.text,
+            })),
+          })),
+          cover: draft.coverLetter,
+        },
+        null,
+        2,
+      ),
+      parse: (v) =>
+        z
+          .object({
+            notes: z.array(z.string()).default([]),
+            flags: z.array(z.string()).default([]),
+            ok: z.boolean().default(true),
+          })
+          .parse(v),
+    });
+
+    const next = structuredClone(draft);
+    if (!next.agentTrace) next.agentTrace = AgentTraceSchema.parse({});
+    next.agentTrace.selfReviewNotes = result.notes;
+    next.agentTrace.flags = result.flags;
+    if (!result.ok && result.flags.length === 0) {
+      next.agentTrace.flags.push("Self-review reported issues.");
+    }
+    return { notes: result.notes, flags: result.flags, draft: next };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    const next = structuredClone(draft);
+    if (!next.agentTrace) next.agentTrace = AgentTraceSchema.parse({});
+    next.agentTrace.flags = [`Self-review skipped: ${message}`];
+    return { notes: [], flags: next.agentTrace.flags, draft: next };
+  }
+}
+
+export type AgentGenerateResult = {
+  draft: ApplicationDraft;
+  mode: "agent" | "heuristic";
+  llmError?: string;
+};
+
+export async function runAgentPipeline(
+  input: AgentGenerateInput,
+): Promise<AgentGenerateResult> {
+  const draftId = newDraftId();
+  const trace: AgentTrace = AgentTraceSchema.parse({
+    steps: [],
+    gapsFilled: [],
+    selfReviewNotes: [],
+    flags: [],
+  });
+
+  upsertStep(trace, step("ingestRole", "Pull in the role", "running"));
+  const postingText = input.postingText.trim();
+  if (postingText.length < 40) {
+    throw new Error("Job posting text is too short.");
+  }
+  upsertStep(
+    trace,
+    step(
+      "ingestRole",
+      "Pull in the role",
+      "done",
+      `Ingested ${postingText.length} chars${input.sourceUrl ? ` from ${input.sourceUrl}` : ""}.`,
+    ),
+  );
+
+  let library = await loadAssetLibrary();
+  const [writingSpec, experienceCorpus, layout] = await Promise.all([
+    loadWritingSpec(),
+    loadExperienceCorpus(),
+    loadActiveLayout(),
+  ]);
+
+  if (layout) {
+    trace.layoutSource = layout.sourceFilename;
+    trace.layoutApplied = true;
+  }
+
+  if (!anthropicConfigured()) {
+    upsertStep(
+      trace,
+      step(
+        "buildJobProfile",
+        "Build job profile",
+        "skipped",
+        "No ANTHROPIC_API_KEY — heuristic path.",
+      ),
+    );
+    const profile = JobProfileSchema.parse({
+      title: input.roleTitle || "",
+      company: input.company || "",
+      themes: [],
+      requiredSkills: [],
+      keywords: [],
+      seniority: "",
+      summary: postingText.slice(0, 400),
+      mustHaves: [],
+      niceToHaves: [],
+      targetNarrative: "",
+    });
+    trace.jobProfile = profile;
+    const scour = heuristicScour(library, profile, postingText);
+    upsertStep(
+      trace,
+      step(
+        "scourInventory",
+        "Scour component inventory (≥80%)",
+        "done",
+        "Heuristic scoring only.",
+      ),
+    );
+    upsertStep(
+      trace,
+      step(
+        "fillGaps",
+        "Author missing components",
+        "skipped",
+        "Requires Claude to author grounded components.",
+      ),
+    );
+    const draft = assembleDraft({
+      draftId,
+      meta: input,
+      profile,
+      library,
+      scour,
+      authoredIds: [],
+      trace,
+    });
+    upsertStep(
+      trace,
+      step(
+        "draftWithLayout",
+        "Draft resume with prior format",
+        "done",
+        layout
+          ? `Applied layout from ${layout.sourceFilename}.`
+          : "Default template (no captured layout).",
+      ),
+    );
+    upsertStep(
+      trace,
+      step("selfReview", "Self-review checklist", "skipped", "No API key."),
+    );
+    upsertStep(
+      trace,
+      step("present", "Present for approval", "done", "Heuristic draft ready."),
+    );
+    draft.agentTrace = trace;
+    return {
+      draft,
+      mode: "heuristic",
+      llmError:
+        "ANTHROPIC_API_KEY not loaded. Restart the dev server after editing .env.local.",
+    };
+  }
+
+  try {
+    upsertStep(trace, step("buildJobProfile", "Build job profile", "running"));
+    const profile = await buildJobProfile(input);
+    trace.jobProfile = profile;
+    upsertStep(
+      trace,
+      step(
+        "buildJobProfile",
+        "Build job profile",
+        "done",
+        profile.targetNarrative.slice(0, 180) ||
+          `${profile.title} @ ${profile.company}`,
+      ),
+    );
+
+    upsertStep(
+      trace,
+      step("scourInventory", "Scour component inventory (≥80%)", "running"),
+    );
+    let scour = await scourInventory(library, profile, postingText);
+    upsertStep(
+      trace,
+      step(
+        "scourInventory",
+        "Scour component inventory (≥80%)",
+        "done",
+        `Scored library against ${FIT_PERCENT_THRESHOLD}% gate.`,
+      ),
+    );
+
+    const gaps = collectGaps(library, scour);
+    upsertStep(
+      trace,
+      step(
+        "fillGaps",
+        "Author missing components",
+        gaps.length ? "running" : "done",
+        gaps.length
+          ? `${gaps.length} slot(s) below ${FIT_PERCENT_THRESHOLD}%.`
+          : "All slots have ≥80% library components.",
+      ),
+    );
+
+    let authoredIds: string[] = [];
+    if (gaps.length > 0) {
+      const filled = await authorGapComponents({
+        draftId,
+        gaps,
+        library,
+        profile,
+        postingText,
+        writingSpec,
+        experienceCorpus,
+      });
+      library = filled.library;
+      authoredIds = filled.authoredIds;
+      trace.gapsFilled = authoredIds;
+      if (filled.notes.length) {
+        trace.flags.push(...filled.notes);
+      }
+      // Re-scour lightly with heuristic for new ids so they appear in ranks
+      const heuristic = heuristicScour(library, profile, postingText);
+      scour = mergeScourPreferringHigh(scour, heuristic, authoredIds);
+      upsertStep(
+        trace,
+        step(
+          "fillGaps",
+          "Author missing components",
+          "done",
+          `Saved ${authoredIds.length} grounded component(s) to library.`,
+        ),
+      );
+    }
+
+    upsertStep(
+      trace,
+      step("draftWithLayout", "Draft resume with prior format", "running"),
+    );
+    let draft = assembleDraft({
+      draftId,
+      meta: input,
+      profile,
+      library,
+      scour,
+      authoredIds,
+      trace,
+    });
+    upsertStep(
+      trace,
+      step(
+        "draftWithLayout",
+        "Draft resume with prior format",
+        "done",
+        layout
+          ? `Format guide: ${layout.sourceFilename}.`
+          : "Default template (upload a resume PDF to capture format).",
+      ),
+    );
+    draft.agentTrace = trace;
+
+    upsertStep(trace, step("selfReview", "Self-review checklist", "running"));
+    const reviewed = await selfReview(draft, writingSpec);
+    draft = reviewed.draft;
+    upsertStep(
+      trace,
+      step(
+        "selfReview",
+        "Self-review checklist",
+        "done",
+        reviewed.flags.length
+          ? `${reviewed.flags.length} flag(s).`
+          : "Checklist passed.",
+      ),
+    );
+    if (draft.agentTrace) draft.agentTrace.steps = trace.steps;
+
+    upsertStep(
+      trace,
+      step(
+        "present",
+        "Present for approval",
+        "done",
+        "Draft ready — approve, swap (≥80% alts), or rewrite.",
+      ),
+    );
+    if (draft.agentTrace) draft.agentTrace.steps = trace.steps;
+
+    return { draft, mode: "agent" };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[runAgentPipeline] failed:", message);
+    upsertStep(
+      trace,
+      step("present", "Present for approval", "error", message),
+    );
+
+    // Fallback heuristic assemble
+    const profile = JobProfileSchema.parse({
+      title: input.roleTitle || "",
+      company: input.company || "",
+      summary: postingText.slice(0, 400),
+    });
+    trace.jobProfile = profile;
+    const scour = heuristicScour(library, profile, postingText);
+    const draft = assembleDraft({
+      draftId,
+      meta: input,
+      profile,
+      library,
+      scour,
+      authoredIds: [],
+      trace,
+    });
+    draft.agentTrace = trace;
+    return { draft, mode: "heuristic", llmError: message };
+  }
+}
+
+function mergeScourPreferringHigh(
+  primary: ScourResult,
+  secondary: ScourResult,
+  authoredIds: string[],
+): ScourResult {
+  const mergeList = (
+    a: ScourResult["summary"],
+    b: ScourResult["summary"],
+  ) => {
+    const map = new Map<string, (typeof a)[0]>();
+    for (const item of [...b, ...a]) {
+      const prev = map.get(item.id);
+      if (!prev || item.fitPercent >= prev.fitPercent) map.set(item.id, item);
+    }
+    for (const id of authoredIds) {
+      if (!map.has(id)) {
+        map.set(id, {
+          id,
+          fitPercent: FIT_PERCENT_THRESHOLD,
+          why: "Newly authored grounded component.",
+        });
+      } else {
+        const cur = map.get(id)!;
+        if (cur.fitPercent < FIT_PERCENT_THRESHOLD) {
+          map.set(id, {
+            ...cur,
+            fitPercent: FIT_PERCENT_THRESHOLD,
+            why: "Newly authored grounded component.",
+          });
+        }
+      }
+    }
+    return Array.from(map.values()).sort(
+      (x, y) => y.fitPercent - x.fitPercent,
+    );
+  };
+
+  const bulletsByRole: ScourResult["bulletsByRole"] = {
+    ...secondary.bulletsByRole,
+  };
+  for (const [roleId, items] of Object.entries(primary.bulletsByRole)) {
+    bulletsByRole[roleId] = mergeList(
+      items,
+      secondary.bulletsByRole[roleId] ?? [],
+    );
+  }
+
+  return {
+    summary: mergeList(primary.summary, secondary.summary),
+    skills: mergeList(primary.skills, secondary.skills),
+    bulletsByRole,
+    coverOpener: mergeList(primary.coverOpener, secondary.coverOpener),
+    coverProof: mergeList(primary.coverProof, secondary.coverProof),
+    coverCloser: mergeList(primary.coverCloser, secondary.coverCloser),
+  };
+}
+
+/** Rewrite one draft slot with optional user hint; saves to library. */
+export async function rewriteDraftSlot(input: {
+  draft: ApplicationDraft;
+  target:
+    | { type: "summary" }
+    | { type: "skills" }
+    | { type: "bullet"; roleId: string; bulletId: string }
+    | {
+        type: "cover";
+        part: "opener" | "closer" | "proof";
+        index?: number;
+      };
+  hint?: string;
+}): Promise<ApplicationDraft> {
+  if (!anthropicConfigured()) {
+    throw new Error("ANTHROPIC_API_KEY required to rewrite components.");
+  }
+
+  const writingSpec = await loadWritingSpec();
+  const experienceCorpus = await loadExperienceCorpus();
+  let library = await loadAssetLibrary();
+  const profile =
+    input.draft.agentTrace?.jobProfile ??
+    JobProfileSchema.parse({
+      ...input.draft.signals,
+      title: input.draft.roleTitle || input.draft.signals.title,
+      company: input.draft.company || input.draft.signals.company,
+    });
+
+  let gaps: GapSlot[] = [];
+  if (input.target.type === "summary") gaps = [{ kind: "summary" }];
+  else if (input.target.type === "skills") gaps = [{ kind: "skills" }];
+  else if (input.target.type === "bullet") {
+    gaps = [
+      {
+        kind: "bullet",
+        roleId: input.target.roleId,
+        slotIndex: 0,
+      },
+    ];
+  } else {
+    gaps = [
+      {
+        kind: "cover",
+        coverKind:
+          input.target.part === "proof" ? "proof" : input.target.part,
+      },
+    ];
+  }
+
+  const filled = await authorGapComponents({
+    draftId: input.draft.id,
+    gaps,
+    library,
+    profile,
+    postingText: input.draft.postingText,
+    writingSpec,
+    experienceCorpus,
+    hint: input.hint,
+  });
+  library = filled.library;
+
+  const next = structuredClone(input.draft);
+  if (!next.agentTrace) next.agentTrace = AgentTraceSchema.parse({});
+  next.agentTrace.gapsFilled = [
+    ...(next.agentTrace.gapsFilled ?? []),
+    ...filled.authoredIds,
+  ];
+
+  if (input.target.type === "summary") {
+    const asset = library.summaries.find((s) =>
+      filled.authoredIds.includes(s.id),
+    );
+    if (asset) {
+      next.summary = {
+        ...next.summary,
+        blockId: asset.id,
+        text: asset.text,
+        fitPercent: FIT_PERCENT_THRESHOLD,
+        origin: "authored",
+        approved: false,
+        overridden: true,
+        whyChosen: input.hint
+          ? `Rewritten per your note: ${input.hint}`
+          : "Rewritten from experience corpus to better fit the role.",
+      };
+    }
+  } else if (input.target.type === "skills") {
+    const asset = library.skills.find((s) =>
+      filled.authoredIds.includes(s.id),
+    );
+    if (asset) {
+      next.skills = {
+        ...next.skills,
+        blockId: asset.id,
+        text: `${asset.label}: ${asset.items.join(", ")}`,
+        skillItems: asset.items,
+        fitPercent: FIT_PERCENT_THRESHOLD,
+        origin: "authored",
+        approved: false,
+        overridden: true,
+        whyChosen: input.hint
+          ? `Rewritten per your note: ${input.hint}`
+          : "Rewritten skills group from experience corpus.",
+      };
+    }
+  } else if (input.target.type === "bullet") {
+    const target = input.target;
+    const asset = library.bullets.find(
+      (b) => filled.authoredIds.includes(b.id) && b.roleId === target.roleId,
+    );
+    const role = next.experience.find((r) => r.roleId === target.roleId);
+    const idx = role?.bullets.findIndex((b) => b.bulletId === target.bulletId);
+    if (asset && role && idx !== undefined && idx >= 0) {
+      role.bullets[idx] = {
+        ...role.bullets[idx]!,
+        bulletId: asset.id,
+        text: asset.text,
+        fitPercent: FIT_PERCENT_THRESHOLD,
+        origin: "authored",
+        approved: false,
+        overridden: true,
+        whyChosen: input.hint
+          ? `Rewritten per your note: ${input.hint}`
+          : "Rewritten bullet from experience corpus.",
+      };
+    }
+  } else if (input.target.type === "cover") {
+    const target = input.target;
+    const kind = target.part === "proof" ? "proof" : target.part;
+    const asset = library.coverLetterBlocks.find(
+      (b) => filled.authoredIds.includes(b.id) && b.kind === kind,
+    );
+    if (asset) {
+      const vars = {
+        company: next.company || "Company",
+        roleTitle: next.roleTitle || "Role",
+      };
+      const block: SelectedBlock = {
+        blockId: asset.id,
+        kind,
+        text: applyTemplateVars(asset.text, vars),
+        whyChosen: input.hint
+          ? `Rewritten per your note: ${input.hint}`
+          : "Rewritten cover block from experience corpus.",
+        whyNotOthers: "",
+        fitScore: 0,
+        fitPercent: FIT_PERCENT_THRESHOLD,
+        origin: "authored",
+        approved: false,
+        alternates: [],
+        locked: false,
+        overridden: true,
+      };
+      if (target.part === "opener") next.coverLetter.opener = block;
+      else if (target.part === "closer") next.coverLetter.closer = block;
+      else {
+        const i = target.index ?? 0;
+        if (next.coverLetter.proof[i]) next.coverLetter.proof[i] = block;
+        else next.coverLetter.proof.push(block);
+      }
+    }
+  }
+
+  next.approved = false;
+  return next;
+}

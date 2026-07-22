@@ -13,9 +13,11 @@ import {
   SummaryAssetSchema,
   type Profile,
 } from "./types";
-import { loadAssetLibrary } from "./assets";
 import { loadProfile } from "./profile";
 import { appendExperienceCorpus, type ExperienceCorpusMeta } from "./experience-corpus";
+import { saveProfile, upsertAssets } from "./library-persist";
+import { captureLayoutFromResume, type LayoutSpec } from "./agent/layout";
+import { anthropicConfigured } from "./anthropic-client";
 
 export type UploadRecord = {
   id: string;
@@ -182,18 +184,6 @@ ${resumeText.slice(0, 40000)}`;
   return ImportPayloadSchema.parse(JSON.parse(raw));
 }
 
-function mergeById<T extends { id: string }>(existing: T[], incoming: T[]): T[] {
-  const map = new Map(existing.map((item) => [item.id, item]));
-  for (const item of incoming) {
-    map.set(item.id, item);
-  }
-  return Array.from(map.values());
-}
-
-async function writeJson(file: string, data: unknown): Promise<void> {
-  await writeFile(file, `${JSON.stringify(data, null, 2)}\n`, "utf8");
-}
-
 export async function importResumePdf(input: {
   buffer: Buffer;
   filename: string;
@@ -203,6 +193,8 @@ export async function importResumePdf(input: {
   extractedChars: number;
   profile: Profile;
   corpus: ExperienceCorpusMeta;
+  layout: LayoutSpec | null;
+  layoutError?: string;
   counts: {
     roles: number;
     bullets: number;
@@ -219,7 +211,6 @@ export async function importResumePdf(input: {
   await writeFile(uploadsDir(storedName), input.buffer);
   await writeFile(uploadsDir(`${id}.txt`), text, "utf8");
 
-  // Always keep raw resume text as lasting career context for generate.
   const corpus = await appendExperienceCorpus({
     id,
     filename: input.filename,
@@ -228,14 +219,14 @@ export async function importResumePdf(input: {
   });
 
   const imported = await importResumeWithClaude(text, input.filename);
-  const existingLibrary = await loadAssetLibrary();
   const existingProfile = await loadProfile();
 
   const nextProfile = ProfileSchema.parse({
     ...existingProfile,
     ...Object.fromEntries(
       Object.entries(imported.profile ?? {}).filter(
-        ([, v]) => v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0),
+        ([, v]) =>
+          v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0),
       ),
     ),
     education:
@@ -243,7 +234,8 @@ export async function importResumePdf(input: {
         ? imported.profile.education
         : existingProfile.education,
     certifications:
-      imported.profile?.certifications && imported.profile.certifications.length > 0
+      imported.profile?.certifications &&
+      imported.profile.certifications.length > 0
         ? imported.profile.certifications
         : existingProfile.certifications,
     links:
@@ -253,31 +245,33 @@ export async function importResumePdf(input: {
   });
 
   const replace = Boolean(input.replaceLibrary);
-  const roles = replace
-    ? imported.roles
-    : mergeById(existingLibrary.roles, imported.roles);
-  const bullets = replace
-    ? imported.bullets
-    : mergeById(existingLibrary.bullets, imported.bullets);
-  const summaries = replace
-    ? imported.summaries
-    : mergeById(existingLibrary.summaries, imported.summaries);
-  const skills = replace
-    ? imported.skills
-    : mergeById(existingLibrary.skills, imported.skills);
-  const coverLetterBlocks = replace
-    ? imported.coverLetterBlocks
-    : mergeById(existingLibrary.coverLetterBlocks, imported.coverLetterBlocks);
+  await saveProfile(nextProfile);
+  const library = await upsertAssets({
+    roles: imported.roles,
+    bullets: imported.bullets,
+    summaries: imported.summaries,
+    skills: imported.skills,
+    coverLetterBlocks: imported.coverLetterBlocks,
+    replace,
+  });
 
-  await writeJson(dataPath("profile.json"), nextProfile);
-  await writeJson(dataPath("assets", "experience.json"), roles);
-  await writeJson(dataPath("assets", "bullets.json"), bullets);
-  await writeJson(dataPath("assets", "summaries.json"), summaries);
-  await writeJson(dataPath("assets", "skills.json"), skills);
-  await writeJson(
-    dataPath("assets", "cover-letter-blocks.json"),
-    coverLetterBlocks,
-  );
+  let layout: LayoutSpec | null = null;
+  let layoutError: string | undefined;
+  if (anthropicConfigured()) {
+    try {
+      layout = await captureLayoutFromResume({
+        pdfBuffer: input.buffer,
+        filename: input.filename,
+        uploadId: id,
+        resumeText: text,
+      });
+    } catch (err) {
+      layoutError = err instanceof Error ? err.message : String(err);
+      console.warn("[importResumePdf] layout capture failed:", layoutError);
+    }
+  } else {
+    layoutError = "ANTHROPIC_API_KEY required to capture resume format.";
+  }
 
   const record: UploadRecord = {
     id,
@@ -288,8 +282,10 @@ export async function importResumePdf(input: {
     textChars: text.length,
     imported: true,
     note: replace
-      ? "Replaced library assets + reset experience corpus"
-      : "Merged recyclable assets + appended experience corpus",
+      ? "Replaced library + corpus; format guide updated"
+      : layout
+        ? "Merged assets + corpus; format guide updated"
+        : "Merged assets + corpus; format capture skipped",
   };
 
   const manifest = await loadUploadManifest();
@@ -301,12 +297,14 @@ export async function importResumePdf(input: {
     extractedChars: text.length,
     profile: nextProfile,
     corpus,
+    layout,
+    layoutError,
     counts: {
-      roles: roles.length,
-      bullets: bullets.length,
-      summaries: summaries.length,
-      skills: skills.length,
-      coverLetterBlocks: coverLetterBlocks.length,
+      roles: library.roles.length,
+      bullets: library.bullets.length,
+      summaries: library.summaries.length,
+      skills: library.skills.length,
+      coverLetterBlocks: library.coverLetterBlocks.length,
     },
   };
 }
