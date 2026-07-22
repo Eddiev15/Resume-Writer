@@ -15,7 +15,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Optional in `.env.local`:
 
-- `OPENAI_API_KEY` / `OPENAI_MODEL` — LLM selection (heuristic works without a key)
+- `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` — Claude selection (heuristic works without a key; default model `claude-sonnet-4-5`)
 - `APP_USER` / `APP_PASSWORD` — enable basic auth locally if desired
 - `APPLICATIONS_DIR` — override output folder (default `./applications`)
 
@@ -39,8 +39,8 @@ Sleeps after ~15 minutes idle; first open after sleep can take **30–60 seconds
 4. Set env vars in the Render dashboard:
    - `APP_USER` — your login username
    - `APP_PASSWORD` — a strong password
-   - `OPENAI_API_KEY` — optional
-   - `OPENAI_MODEL=gpt-4o` — optional
+   - `ANTHROPIC_API_KEY` — optional
+   - `ANTHROPIC_MODEL=claude-sonnet-4-5` — optional
    - `APPLICATIONS_DIR=/tmp/applications` — already in `render.yaml`
 5. Deploy. Open the Render URL, enter basic-auth credentials, wait through wake if cold.
 

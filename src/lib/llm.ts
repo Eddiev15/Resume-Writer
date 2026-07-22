@@ -1,4 +1,4 @@
-import OpenAI from "openai";
+import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import {
   applyTemplateVars,
@@ -413,11 +413,11 @@ async function llmSelect(
   writingSpec: string,
   hints: { title?: string; company?: string; notes?: string },
 ): Promise<z.infer<typeof LlmSelectionSchema> | null> {
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return null;
 
-  const model = process.env.OPENAI_MODEL || "gpt-4o";
-  const client = new OpenAI({ apiKey });
+  const model = process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5";
+  const client = new Anthropic({ apiKey });
 
   const compactLibrary = {
     summaries: library.summaries.map((s: SummaryAsset) => ({
@@ -454,7 +454,19 @@ async function llmSelect(
     })),
   };
 
-  const system = `You are a resume tailor. Select ONLY existing asset IDs from the library. Never invent employers, metrics, or skills. Follow the writing spec for rationales. Prefer frozen assets as-is.`;
+  const system = `You are a resume tailor. Select ONLY existing asset IDs from the library. Never invent employers, metrics, or skills. Follow the writing spec for rationales. Prefer frozen assets as-is.
+
+Respond with a single JSON object only (no markdown fences) using this shape:
+{
+  "signals": { "title": "", "company": "", "themes": [], "requiredSkills": [], "keywords": [], "seniority": "", "summary": "" },
+  "summaryId": "string",
+  "skillGroupIds": ["string"],
+  "bulletsByRole": { "roleId": ["bulletId"] },
+  "coverOpenerId": "string",
+  "coverProofIds": ["string"],
+  "coverCloserId": "string",
+  "rationales": { "summary": "", "skills": "", "bullets": { "bulletId": "" }, "cover": "" }
+}`;
 
   const user = JSON.stringify(
     {
@@ -477,12 +489,12 @@ async function llmSelect(
   );
 
   try {
-    const response = await client.chat.completions.create({
+    const response = await client.messages.create({
       model,
+      max_tokens: 4096,
       temperature: 0.2,
-      response_format: { type: "json_object" },
+      system,
       messages: [
-        { role: "system", content: system },
         {
           role: "user",
           content: `${user}\n\nRespond with a single JSON object matching the selection schema.`,
@@ -490,9 +502,15 @@ async function llmSelect(
       ],
     });
 
-    const raw = response.choices[0]?.message?.content;
+    const raw = response.content
+      .filter((block) => block.type === "text")
+      .map((block) => (block.type === "text" ? block.text : ""))
+      .join("\n")
+      .trim();
     if (!raw) return null;
-    return LlmSelectionSchema.parse(JSON.parse(raw));
+
+    const jsonText = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "");
+    return LlmSelectionSchema.parse(JSON.parse(jsonText));
   } catch {
     return null;
   }
@@ -761,7 +779,7 @@ export async function generateDraft(
     notes: input.notes,
   };
 
-  if (input.preferLlm !== false && process.env.OPENAI_API_KEY) {
+  if (input.preferLlm !== false && process.env.ANTHROPIC_API_KEY) {
     const selection = await llmSelect(input.postingText, library, writingSpec, {
       title: input.roleTitle,
       company: input.company,

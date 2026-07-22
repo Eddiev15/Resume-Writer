@@ -9,9 +9,9 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.113.0",
     "cheerio": "^1.2.0",
     "next": "16.2.11",
-    "openai": "^6.48.0",
     "playwright": "^1.61.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
