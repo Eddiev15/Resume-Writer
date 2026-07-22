@@ -19,9 +19,9 @@ const BodySchema = z.object({
 export async function POST(req: Request) {
   try {
     const body = BodySchema.parse(await req.json());
-    const { draft, mode } = await generateDraft(body);
+    const { draft, mode, llmError } = await generateDraft(body);
     await saveDraft(draft);
-    return NextResponse.json({ draft, mode });
+    return NextResponse.json({ draft, mode, llmError });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return NextResponse.json({ error: message }, { status: 400 });

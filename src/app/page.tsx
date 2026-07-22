@@ -425,6 +425,7 @@ export default function HomePage() {
       const data = await readJson<{
         draft: ApplicationDraft;
         mode: "llm" | "heuristic";
+        llmError?: string;
       }>(
         await fetch("/api/generate", {
           method: "POST",
@@ -442,7 +443,16 @@ export default function HomePage() {
       setDraft(data.draft);
       setMode(data.mode);
       setStep("review");
-      setStatus(null);
+      if (data.mode === "heuristic" && data.llmError) {
+        setWarning(
+          `Used heuristic selection (Claude not used): ${data.llmError}`,
+        );
+      } else if (data.mode === "llm") {
+        setWarning(null);
+        setStatus("Draft ready via Claude.");
+      } else {
+        setStatus(null);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
       setStatus(null);

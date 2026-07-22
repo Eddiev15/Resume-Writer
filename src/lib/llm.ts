@@ -492,7 +492,6 @@ Respond with a single JSON object only (no markdown fences) using this shape:
     const response = await client.messages.create({
       model,
       max_tokens: 4096,
-      temperature: 0.2,
       system,
       messages: [
         {
@@ -511,8 +510,10 @@ Respond with a single JSON object only (no markdown fences) using this shape:
 
     const jsonText = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "");
     return LlmSelectionSchema.parse(JSON.parse(jsonText));
-  } catch {
-    return null;
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error("[llmSelect] failed:", message);
+    throw new Error(`Anthropic selection failed: ${message}`);
   }
 }
 
@@ -759,6 +760,7 @@ export type GenerateDraftInput = {
 export type GenerateDraftResult = {
   draft: ApplicationDraft;
   mode: "llm" | "heuristic";
+  llmError?: string;
 };
 
 export async function generateDraft(
@@ -779,16 +781,31 @@ export async function generateDraft(
     notes: input.notes,
   };
 
-  if (input.preferLlm !== false && process.env.ANTHROPIC_API_KEY) {
-    const selection = await llmSelect(input.postingText, library, writingSpec, {
-      title: input.roleTitle,
-      company: input.company,
-      notes: input.notes,
-    });
-    if (selection) {
+  if (input.preferLlm !== false && process.env.ANTHROPIC_API_KEY?.trim()) {
+    try {
+      const selection = await llmSelect(
+        input.postingText,
+        library,
+        writingSpec,
+        {
+          title: input.roleTitle,
+          company: input.company,
+          notes: input.notes,
+        },
+      );
+      if (selection) {
+        return {
+          draft: draftFromSelection(selection, library, meta),
+          mode: "llm",
+        };
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error("[generateDraft] LLM path failed, using heuristic:", message);
       return {
-        draft: draftFromSelection(selection, library, meta),
-        mode: "llm",
+        draft: heuristicDraft({ ...meta, library }),
+        mode: "heuristic",
+        llmError: message,
       };
     }
   }
@@ -796,5 +813,8 @@ export async function generateDraft(
   return {
     draft: heuristicDraft({ ...meta, library }),
     mode: "heuristic",
+    llmError: process.env.ANTHROPIC_API_KEY?.trim()
+      ? undefined
+      : "ANTHROPIC_API_KEY not loaded. Restart the dev server after editing .env.local.",
   };
 }
