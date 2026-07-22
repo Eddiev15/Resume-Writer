@@ -518,8 +518,8 @@ export default function HomePage() {
         <p className={styles.kicker}>Resume Tailor</p>
         <h1>Library · Compose · Review · Export</h1>
         <p className={styles.lede}>
-          Upload resumes and writing guidelines, then tailor modular assets
-          against a job posting and export PDFs.
+          Upload many resumes → recyclable components + lasting experience
+          context → tailor a new version to a job and export PDFs.
         </p>
       </header>
 

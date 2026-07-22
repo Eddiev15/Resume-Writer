@@ -21,12 +21,12 @@ Optional in `.env.local`:
 
 ## Workflow
 
-1. **Library** — upload resume PDFs and writing-guidelines markdown (or edit guidelines in the UI).
-2. **Compose** — paste a **Job URL** and click **Fetch posting** (or paste description text), then Generate.
+1. **Library** — upload **many** resume PDFs (and writing-guidelines markdown). Claude turns each PDF into **recyclable components** (roles, bullets, skills, cover blocks) and appends the raw text to an **experience corpus** (`data/context/`).
+2. **Compose** — paste a **Job URL** and click **Fetch posting** (or paste description text), then Generate. Claude uses the asset library **and** the experience corpus to assemble a role-specific version from your real history.
 3. **Review** — inspect rationales; swap/edit bullets.
 4. **Export** — download resume + cover letter PDFs.
 
-Resume PDF upload requires `ANTHROPIC_API_KEY` so Claude can structure roles/bullets into the asset library. Original files are stored under `data/uploads/`.
+Resume PDF upload requires `ANTHROPIC_API_KEY`. Original files are stored under `data/uploads/`; corpus under `data/context/`.
 
 Fetch works best on **public** Greenhouse, Lever, Ashby, and company career pages. Login-walled LinkedIn links usually need a paste.
 
@@ -63,7 +63,9 @@ Free instances have **512 MB RAM**. Chromium can OOM. Upgrade the same service t
 
 - `data/profile.json` — contact, education, certifications
 - `data/writing-spec.md` — voice and honesty rules
-- `data/assets/*.json` — experience, bullets, summaries, skills, cover-letter blocks
+- `data/assets/*.json` — recyclable experience, bullets, summaries, skills, cover-letter blocks
+- `data/context/experience-corpus.md` — accumulated resume text used as career context on generate
+- `data/uploads/` — original uploaded PDFs / guideline copies
 - `templates/` — PDF HTML/CSS layout
 
 ## Scripts

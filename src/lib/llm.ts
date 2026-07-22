@@ -7,6 +7,7 @@ import {
   scoreAgainstSignals,
   type AssetLibrary,
 } from "./assets";
+import { loadExperienceCorpus } from "./experience-corpus";
 import { loadProfile } from "./profile";
 import { loadWritingSpec } from "./writing-spec";
 import {
@@ -411,6 +412,7 @@ async function llmSelect(
   postingText: string,
   library: AssetLibrary,
   writingSpec: string,
+  experienceCorpus: string,
   hints: { title?: string; company?: string; notes?: string },
 ): Promise<z.infer<typeof LlmSelectionSchema> | null> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
@@ -454,7 +456,10 @@ async function llmSelect(
     })),
   };
 
-  const system = `You are a resume tailor. Select ONLY existing asset IDs from the library. Never invent employers, metrics, or skills. Follow the writing spec for rationales. Prefer frozen assets as-is.
+  const system = `You are a resume tailor assembling a new version from a recyclable asset library.
+Select ONLY existing asset IDs from the library — never invent employers, metrics, or skills.
+Use the experience corpus as career ground truth: it is the accumulated text from the candidate's uploaded resumes. Prefer library assets that best evidence fit for THIS posting based on that real experience.
+Follow the writing spec for voice and rationales. Prefer frozen assets as-is.
 
 Respond with a single JSON object only (no markdown fences) using this shape:
 {
@@ -473,6 +478,7 @@ Respond with a single JSON object only (no markdown fences) using this shape:
       writingSpec,
       hints,
       postingText: postingText.slice(0, 12000),
+      experienceCorpus: experienceCorpus.slice(0, 50000),
       library: compactLibrary,
       instructions: {
         summaryId: "one summary asset id",
@@ -482,6 +488,8 @@ Respond with a single JSON object only (no markdown fences) using this shape:
         coverProofIds: "1-2 proof block ids",
         coverCloserId: "one closer block id",
         signals: "extract job signals from the posting",
+        experienceCorpus:
+          "full career context from uploaded resumes — use to judge which recyclable components fit this role",
       },
     },
     null,
@@ -766,11 +774,12 @@ export type GenerateDraftResult = {
 export async function generateDraft(
   input: GenerateDraftInput,
 ): Promise<GenerateDraftResult> {
-  const [library, writingSpec] = await Promise.all([
+  const [library, writingSpec, experienceCorpus] = await Promise.all([
     loadAssetLibrary(),
     loadWritingSpec(),
+    loadExperienceCorpus(),
     loadProfile(), // validate profile exists for PDF render later
-  ]).then(([lib, spec]) => [lib, spec] as const);
+  ]).then(([lib, spec, corpus]) => [lib, spec, corpus] as const);
 
   const meta = {
     postingText: input.postingText,
@@ -787,6 +796,7 @@ export async function generateDraft(
         input.postingText,
         library,
         writingSpec,
+        experienceCorpus,
         {
           title: input.roleTitle,
           company: input.company,

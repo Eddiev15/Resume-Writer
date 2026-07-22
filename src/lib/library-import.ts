@@ -15,6 +15,7 @@ import {
 } from "./types";
 import { loadAssetLibrary } from "./assets";
 import { loadProfile } from "./profile";
+import { appendExperienceCorpus, type ExperienceCorpusMeta } from "./experience-corpus";
 
 export type UploadRecord = {
   id: string;
@@ -140,16 +141,17 @@ async function importResumeWithClaude(
   const client = new Anthropic({ apiKey });
   const prefix = slugifyFilename(sourceName).replace(/\.[^.]+$/, "") || "resume";
 
-  const system = `You extract structured resume assets from plain text.
+  const system = `You turn resume text into recyclable modular assets for a personal career library.
 Return JSON only (no markdown fences). Use stable string ids prefixed with "${prefix}_".
 Never invent employers, dates, metrics, or skills that are not supported by the text.
+Prefer atomic, reusable bullets (one achievement each) tagged with themes/keywords so they can be reassembled for new roles.
 Bullets must each belong to a roleId you also return.
 frozen should be true for all bullets/summaries/cover blocks.
 Cover letter blocks can be drafted from real experience (opener/proof/closer) without inventing facts.`;
 
   const user = `Resume source: ${sourceName}
 
-Extract:
+Decompose into recyclable components:
 {
   "profile": { "fullName", "email", "phone", "location", "links":[{"label","url"}], "targetRoles":[], "education":[{"id","school","degree","field","start","end","details":[]}], "certifications":[{"id","name","issuer","year"}] },
   "roles": [{"id","company","title","location","start","end","summary"}],
@@ -200,6 +202,7 @@ export async function importResumePdf(input: {
   record: UploadRecord;
   extractedChars: number;
   profile: Profile;
+  corpus: ExperienceCorpusMeta;
   counts: {
     roles: number;
     bullets: number;
@@ -211,10 +214,18 @@ export async function importResumePdf(input: {
   const text = await extractPdfText(input.buffer);
   await ensureUploadsDir();
 
-  const id = `resume_${Date.now()}`;
+  const id = `resume_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
   const storedName = `${id}-${slugifyFilename(input.filename)}`;
   await writeFile(uploadsDir(storedName), input.buffer);
   await writeFile(uploadsDir(`${id}.txt`), text, "utf8");
+
+  // Always keep raw resume text as lasting career context for generate.
+  const corpus = await appendExperienceCorpus({
+    id,
+    filename: input.filename,
+    text,
+    replace: Boolean(input.replaceLibrary),
+  });
 
   const imported = await importResumeWithClaude(text, input.filename);
   const existingLibrary = await loadAssetLibrary();
@@ -276,7 +287,9 @@ export async function importResumePdf(input: {
     path: path.join("uploads", storedName),
     textChars: text.length,
     imported: true,
-    note: replace ? "Replaced library assets" : "Merged into library assets",
+    note: replace
+      ? "Replaced library assets + reset experience corpus"
+      : "Merged recyclable assets + appended experience corpus",
   };
 
   const manifest = await loadUploadManifest();
@@ -287,6 +300,7 @@ export async function importResumePdf(input: {
     record,
     extractedChars: text.length,
     profile: nextProfile,
+    corpus,
     counts: {
       roles: roles.length,
       bullets: bullets.length,

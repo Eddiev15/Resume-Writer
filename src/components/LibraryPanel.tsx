@@ -12,6 +12,13 @@ type UploadRecord = {
   note?: string;
 };
 
+type CorpusInfo = {
+  sources: { id: string; filename: string; savedAt: string; chars: number }[];
+  totalChars: number;
+  updatedAt: string | null;
+  hasContent?: boolean;
+};
+
 type LibrarySnapshot = {
   writingSpec: string;
   uploads: UploadRecord[];
@@ -23,6 +30,7 @@ type LibrarySnapshot = {
     summaries: number;
     skills: number;
   };
+  corpus?: CorpusInfo;
 };
 
 export function LibraryPanel({
@@ -43,6 +51,7 @@ export function LibraryPanel({
   const [anthropicConfigured, setAnthropicConfigured] = useState(false);
   const [profileName, setProfileName] = useState("");
   const [counts, setCounts] = useState<LibrarySnapshot["counts"]>();
+  const [corpus, setCorpus] = useState<CorpusInfo | null>(null);
   const [replaceLibrary, setReplaceLibrary] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
@@ -60,6 +69,7 @@ export function LibraryPanel({
       summaries: data.library?.summaries?.length ?? 0,
       skills: data.library?.skills?.length ?? 0,
     });
+    setCorpus(data.corpus ?? null);
     setLoaded(true);
   }, []);
 
@@ -121,35 +131,73 @@ export function LibraryPanel({
     }
   }
 
-  async function uploadResumePdf(file: File) {
+  async function uploadResumePdf(file: File, replace: boolean) {
+    const form = new FormData();
+    form.set("file", file);
+    form.set("replaceLibrary", replace ? "true" : "false");
+    const res = await fetch("/api/library/resume", {
+      method: "POST",
+      body: form,
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Resume import failed");
+    return data as {
+      counts?: { bullets?: number; roles?: number };
+      extractedChars?: number;
+      corpus?: CorpusInfo;
+    };
+  }
+
+  async function uploadResumePdfs(files: FileList | File[]) {
+    const list = Array.from(files).filter((f) =>
+      f.name.toLowerCase().endsWith(".pdf"),
+    );
+    if (list.length === 0) {
+      onError("Select one or more PDF resumes.");
+      return;
+    }
+    if (!anthropicConfigured) {
+      onWarning("Set ANTHROPIC_API_KEY to structure resumes into recyclable assets.");
+    }
+
     setBusy(true);
     onError(null);
     onWarning(null);
-    onStatus(
-      anthropicConfigured
-        ? `Importing ${file.name} with Claude (can take a minute)…`
-        : "Need ANTHROPIC_API_KEY to import resume structure…",
-    );
+
+    const failures: string[] = [];
+    let lastCounts: { bullets?: number; roles?: number } | undefined;
+
     try {
-      const form = new FormData();
-      form.set("file", file);
-      form.set("replaceLibrary", replaceLibrary ? "true" : "false");
-      const res = await fetch("/api/library/resume", {
-        method: "POST",
-        body: form,
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Resume import failed");
-      await refresh();
-      onStatus(
-        `Imported ${file.name}: ${data.counts?.bullets ?? 0} bullets across ${data.counts?.roles ?? 0} roles (${data.extractedChars} chars extracted).`,
-      );
-      if (!anthropicConfigured) {
-        onWarning("Set ANTHROPIC_API_KEY for structured imports.");
+      for (let i = 0; i < list.length; i++) {
+        const file = list[i]!;
+        // Only the first file may replace; later ones always merge into the growing library/corpus.
+        const replace = replaceLibrary && i === 0;
+        onStatus(
+          anthropicConfigured
+            ? `Importing ${i + 1}/${list.length}: ${file.name} → recyclable assets + experience context…`
+            : `Need ANTHROPIC_API_KEY to import ${file.name}…`,
+        );
+        try {
+          const data = await uploadResumePdf(file, replace);
+          lastCounts = data.counts;
+        } catch (err) {
+          failures.push(
+            `${file.name}: ${err instanceof Error ? err.message : String(err)}`,
+          );
+        }
       }
-    } catch (err) {
-      onError(err instanceof Error ? err.message : String(err));
-      onStatus(null);
+      await refresh();
+      if (failures.length === list.length) {
+        onError(failures.join(" · "));
+        onStatus(null);
+      } else {
+        onStatus(
+          `Processed ${list.length - failures.length}/${list.length} resume(s). Library now has ${lastCounts?.bullets ?? counts?.bullets ?? "—"} bullets across ${lastCounts?.roles ?? counts?.roles ?? "—"} roles. Experience corpus grows with each upload for role-specific drafts.`,
+        );
+        if (failures.length > 0) {
+          onWarning(`Some imports failed: ${failures.join(" · ")}`);
+        }
+      }
     } finally {
       setBusy(false);
     }
@@ -159,9 +207,11 @@ export function LibraryPanel({
     <section className={styles.panel}>
       <h2>Library</h2>
       <p className={styles.hint}>
-        Upload resume PDFs for content context and markdown writing guidelines.
-        Claude turns PDFs into modular assets used when generating tailored
-        versions.
+        Upload many prior resumes. Claude decomposes each into{" "}
+        <strong>recyclable components</strong> (roles, bullets, skills, cover
+        blocks) and also saves the full text into an{" "}
+        <strong>experience corpus</strong> used as career context when generating
+        new versions tailored to a job.
       </p>
 
       {!loaded ? (
@@ -172,13 +222,16 @@ export function LibraryPanel({
           {counts
             ? ` · ${counts.roles} roles · ${counts.bullets} bullets · ${counts.summaries} summaries · ${counts.skills} skill groups`
             : null}
+          {corpus
+            ? ` · corpus: ${corpus.sources.length} resume(s), ${corpus.totalChars} chars`
+            : null}
           {anthropicConfigured ? " · Claude ready" : " · Claude key missing"}
         </p>
       )}
 
       <h3>Writing guidelines (.md)</h3>
       <p className={styles.hint}>
-        These instructions are injected into every Claude generate call.
+        Voice and honesty rules injected into every Claude generate call.
       </p>
       <label className={styles.label}>
         Upload markdown file
@@ -215,11 +268,13 @@ export function LibraryPanel({
         </button>
       </div>
 
-      <h3>Resume PDFs</h3>
+      <h3>Resume PDFs → components + context</h3>
       <p className={styles.hint}>
-        Upload one or more prior resumes. Text is extracted and Claude merges
-        roles/bullets/skills into your library. Original PDFs are stored under{" "}
-        <code>data/uploads/</code>.
+        Select multiple PDFs at once. By default each upload{" "}
+        <strong>merges</strong> new recyclable assets and{" "}
+        <strong>appends</strong> raw text to the experience corpus. Compose later
+        uses both: pick components for the draft, and use corpus experience to
+        match the role.
       </p>
       <label className={styles.checkLabel}>
         <input
@@ -228,26 +283,45 @@ export function LibraryPanel({
           disabled={busy}
           onChange={(e) => setReplaceLibrary(e.target.checked)}
         />
-        Replace existing library assets instead of merging
+        Replace library + reset experience corpus (first file only if uploading many)
       </label>
       <label className={styles.label}>
-        Upload resume PDF
+        Upload resume PDF(s)
         <input
           className={styles.input}
           type="file"
           accept="application/pdf,.pdf"
+          multiple
           disabled={busy}
           onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) void uploadResumePdf(file);
+            const files = e.target.files;
+            if (files?.length) void uploadResumePdfs(files);
             e.target.value = "";
           }}
         />
       </label>
 
+      {corpus && corpus.sources.length > 0 ? (
+        <>
+          <h3>Experience corpus sources</h3>
+          <ul className={styles.uploadList}>
+            {corpus.sources.slice(0, 12).map((s) => (
+              <li key={s.id}>
+                <strong>{s.filename}</strong>
+                {` · ${s.chars} chars`}
+                <span className={styles.meta}>
+                  {" "}
+                  · {new Date(s.savedAt).toLocaleString()}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+
       <h3>Recent uploads</h3>
       {uploads.length === 0 ? (
-        <p className={styles.hint}>No uploads yet.</p>
+        <p className={styles.hint}>No uploads yet — add resumes to build your library.</p>
       ) : (
         <ul className={styles.uploadList}>
           {uploads.slice(0, 12).map((u) => (
@@ -255,7 +329,10 @@ export function LibraryPanel({
               <strong>{u.kind}</strong> · {u.filename}
               {u.textChars ? ` · ${u.textChars} chars` : ""}
               {u.note ? ` · ${u.note}` : ""}
-              <span className={styles.meta}> · {new Date(u.savedAt).toLocaleString()}</span>
+              <span className={styles.meta}>
+                {" "}
+                · {new Date(u.savedAt).toLocaleString()}
+              </span>
             </li>
           ))}
         </ul>
