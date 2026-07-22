@@ -1,4 +1,4 @@
-import type { ApplicationDraft } from "./types";
+import type { AgentTrace, ApplicationDraft } from "./types";
 
 export type GenerateDraftInput = {
   postingText: string;
@@ -8,6 +8,7 @@ export type GenerateDraftInput = {
   roleTitle?: string;
   notes?: string;
   preferLlm?: boolean;
+  onProgress?: (trace: AgentTrace) => void;
 };
 
 export type GenerateDraftResult = {
@@ -28,6 +29,7 @@ export async function generateDraft(
     company: input.company,
     roleTitle: input.roleTitle,
     notes: input.notes,
+    onProgress: input.onProgress,
   });
 
   return {

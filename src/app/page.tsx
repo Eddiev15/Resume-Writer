@@ -440,7 +440,13 @@ export default function HomePage() {
     supportedAts: boolean;
     provider: string | null;
   } | null>(null);
+  const [agentProgress, setAgentProgress] = useState<{
+    percent: number;
+    currentLabel: string;
+    steps: { id: string; label: string; status: string; detail?: string }[];
+  } | null>(null);
   const fetchAbortRef = useRef<AbortController | null>(null);
+  const generatePollRef = useRef<number | null>(null);
 
   const steps = useMemo(
     () =>
@@ -452,6 +458,14 @@ export default function HomePage() {
       ] as const,
     [],
   );
+
+  useEffect(() => {
+    return () => {
+      if (generatePollRef.current) {
+        window.clearInterval(generatePollRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const payload: ComposePersist = {
@@ -596,14 +610,31 @@ export default function HomePage() {
     setError(null);
     setWarning(null);
     setExportLinks(null);
-    setStatus(
-      "Running agent: profile → scour (≥80%) → fill gaps → draft → self-review…",
-    );
+    setAgentProgress({
+      percent: 0,
+      currentLabel: "Starting…",
+      steps: [],
+    });
+    setStatus("Starting agent…");
+
+    if (generatePollRef.current) {
+      window.clearInterval(generatePollRef.current);
+      generatePollRef.current = null;
+    }
+
     try {
-      const data = await readJson<{
-        draft: ApplicationDraft;
-        mode: "llm" | "heuristic" | "agent";
-        llmError?: string;
+      const started = await readJson<{
+        runId: string;
+        session: {
+          percent: number;
+          currentLabel: string;
+          steps: {
+            id: string;
+            label: string;
+            status: string;
+            detail?: string;
+          }[];
+        };
       }>(
         await fetch("/api/generate", {
           method: "POST",
@@ -618,23 +649,104 @@ export default function HomePage() {
           }),
         }),
       );
-      setDraft(data.draft);
-      setMode(data.mode);
-      setStep("review");
-      if (data.mode === "heuristic" && data.llmError) {
-        setWarning(
-          `Used heuristic selection (Claude not used): ${data.llmError}`,
-        );
-      } else if (data.mode === "agent") {
-        setWarning(null);
-        setStatus("Agent draft ready — review, approve, swap, or rewrite.");
-      } else {
-        setStatus(null);
-      }
+
+      setAgentProgress({
+        percent: started.session.percent,
+        currentLabel: started.session.currentLabel,
+        steps: started.session.steps,
+      });
+      setStatus(started.session.currentLabel);
+
+      await new Promise<void>((resolve, reject) => {
+        const poll = async () => {
+          try {
+            const res = await fetch(
+              `/api/generate/status?runId=${encodeURIComponent(started.runId)}`,
+            );
+            const data = await res.json();
+            if (!res.ok) {
+              throw new Error(data.error || "Failed to poll agent status");
+            }
+            const session = data.session as {
+              status: string;
+              percent: number;
+              currentLabel: string;
+              steps: {
+                id: string;
+                label: string;
+                status: string;
+                detail?: string;
+              }[];
+              draft?: ApplicationDraft;
+              mode?: "llm" | "heuristic" | "agent";
+              llmError?: string;
+              error?: string;
+            };
+
+            setAgentProgress({
+              percent: session.percent,
+              currentLabel: session.currentLabel,
+              steps: session.steps,
+            });
+            setStatus(`${session.currentLabel} (${session.percent}%)`);
+
+            if (session.status === "done" && session.draft) {
+              if (generatePollRef.current) {
+                window.clearInterval(generatePollRef.current);
+                generatePollRef.current = null;
+              }
+              setDraft(session.draft);
+              setMode(session.mode ?? "agent");
+              setStep("review");
+              setAgentProgress({
+                percent: 100,
+                currentLabel: "Done",
+                steps: session.steps,
+              });
+              if (session.mode === "heuristic" && session.llmError) {
+                setWarning(
+                  `Used heuristic selection (Claude not used): ${session.llmError}`,
+                );
+              } else {
+                setWarning(null);
+                setStatus(
+                  "Agent draft ready — review, approve, swap, or rewrite.",
+                );
+              }
+              resolve();
+              return;
+            }
+
+            if (session.status === "error") {
+              if (generatePollRef.current) {
+                window.clearInterval(generatePollRef.current);
+                generatePollRef.current = null;
+              }
+              reject(new Error(session.error || "Agent run failed"));
+            }
+          } catch (err) {
+            if (generatePollRef.current) {
+              window.clearInterval(generatePollRef.current);
+              generatePollRef.current = null;
+            }
+            reject(err);
+          }
+        };
+
+        void poll();
+        generatePollRef.current = window.setInterval(() => {
+          void poll();
+        }, 800);
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
       setStatus(null);
+      setAgentProgress(null);
     } finally {
+      if (generatePollRef.current) {
+        window.clearInterval(generatePollRef.current);
+        generatePollRef.current = null;
+      }
       setBusy(false);
     }
   }
@@ -793,6 +905,93 @@ export default function HomePage() {
       {status || busy || fetching ? (
         <p className={styles.status}>{status || "Working…"}</p>
       ) : null}
+      {agentProgress && busy ? (
+        <div className={styles.progressPanel} aria-live="polite">
+          <div className={styles.progressHead}>
+            <span>{agentProgress.currentLabel}</span>
+            <span>{agentProgress.percent}%</span>
+          </div>
+          <div
+            className={styles.progressTrack}
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={agentProgress.percent}
+          >
+            <div
+              className={styles.progressFill}
+              style={{ width: `${agentProgress.percent}%` }}
+            />
+          </div>
+          <ol className={styles.progressSteps}>
+            {(
+              agentProgress.steps.length
+                ? agentProgress.steps
+                : [
+                    { id: "ingestRole", label: "Pull in the role", status: "pending" },
+                    {
+                      id: "buildJobProfile",
+                      label: "Build job profile",
+                      status: "pending",
+                    },
+                    {
+                      id: "scourInventory",
+                      label: "Scour component inventory (≥80%)",
+                      status: "pending",
+                    },
+                    {
+                      id: "fillGaps",
+                      label: "Author missing components",
+                      status: "pending",
+                    },
+                    {
+                      id: "draftWithLayout",
+                      label: "Draft resume with prior format",
+                      status: "pending",
+                    },
+                    {
+                      id: "selfReview",
+                      label: "Self-review checklist",
+                      status: "pending",
+                    },
+                    {
+                      id: "present",
+                      label: "Present for approval",
+                      status: "pending",
+                    },
+                  ]
+            ).map((s) => (
+              <li
+                key={s.id}
+                className={
+                  s.status === "done" || s.status === "skipped"
+                    ? styles.progressDone
+                    : s.status === "running"
+                      ? styles.progressRunning
+                      : s.status === "error"
+                        ? styles.progressError
+                        : undefined
+                }
+              >
+                {s.status === "done" || s.status === "skipped"
+                  ? "✓"
+                  : s.status === "running"
+                    ? "…"
+                    : s.status === "error"
+                      ? "!"
+                      : "○"}{" "}
+                {s.label}
+                {s.detail ? ` — ${s.detail}` : ""}
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
+      {busy && !agentProgress && !fetching ? (
+        <div className={styles.progressTrackIndeterminate} aria-hidden>
+          <div className={styles.progressIndeterminateBar} />
+        </div>
+      ) : null}
 
       {step === "library" ? (
         <LibraryPanel
@@ -890,12 +1089,18 @@ export default function HomePage() {
             <button
               type="button"
               className={styles.btn}
-              onClick={generate}
+              onClick={() => void generate()}
               disabled={busy || fetching || postingText.trim().length < 40}
             >
-              Run agent
+              {busy && agentProgress ? "Agent running…" : "Run agent"}
             </button>
           </div>
+          {busy && agentProgress ? (
+            <p className={styles.hint}>
+              Live progress updates above — keep this tab open until the draft
+              is ready.
+            </p>
+          ) : null}
         </section>
       ) : null}
 

@@ -30,6 +30,8 @@ In **Library → Durable memory**:
 
 **Render Free** disk is ephemeral. Download a backup before sleep/redeploy; restore after wake if needed. A paid Render disk is optional later if you want zero-manual cloud persistence.
 
+## Workflow
+
 1. **Library** — upload **many** resume PDFs (and writing-guidelines markdown). Claude turns each PDF into **recyclable components**, appends an **experience corpus**, and captures **visual format** from the latest PDF.
 2. **Compose** — fetch/paste a job posting, then **Run agent**. The agent builds a job profile, scours the library (≥80% fit), authors grounded gap-fillers into the library when needed, drafts with your format guide, and self-reviews.
 3. **Review** — inspect rationales and fit%; approve, swap (≥80% alts), or rewrite (optional hint).

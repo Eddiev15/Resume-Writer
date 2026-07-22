@@ -40,6 +40,7 @@ export type AgentGenerateInput = {
   company?: string;
   roleTitle?: string;
   notes?: string;
+  onProgress?: (trace: AgentTrace) => void;
 };
 
 const ScoredItemSchema = z.object({
@@ -86,10 +87,22 @@ function step(
   };
 }
 
-function upsertStep(trace: AgentTrace, next: AgentStep): void {
+function upsertStep(
+  trace: AgentTrace,
+  next: AgentStep,
+  onProgress?: (trace: AgentTrace) => void,
+): void {
   const idx = trace.steps.findIndex((s) => s.id === next.id);
   if (idx >= 0) trace.steps[idx] = next;
   else trace.steps.push(next);
+  try {
+    onProgress?.(trace);
+  } catch (err) {
+    console.warn(
+      "[pipeline] onProgress failed:",
+      err instanceof Error ? err.message : err,
+    );
+  }
 }
 
 function signalsFromProfile(profile: JobProfile): JobSignals {
@@ -950,14 +963,15 @@ export async function runAgentPipeline(
     flags: [],
   });
 
-  upsertStep(trace, step("ingestRole", "Pull in the role", "running"));
+  const track = (next: AgentStep) =>
+    upsertStep(trace, next, input.onProgress);
+
+  track(step("ingestRole", "Pull in the role", "running"));
   const postingText = input.postingText.trim();
   if (postingText.length < 40) {
     throw new Error("Job posting text is too short.");
   }
-  upsertStep(
-    trace,
-    step(
+  track(step(
       "ingestRole",
       "Pull in the role",
       "done",
@@ -978,9 +992,7 @@ export async function runAgentPipeline(
   }
 
   if (!anthropicConfigured()) {
-    upsertStep(
-      trace,
-      step(
+    track(step(
         "buildJobProfile",
         "Build job profile",
         "skipped",
@@ -1001,18 +1013,14 @@ export async function runAgentPipeline(
     });
     trace.jobProfile = profile;
     const scour = heuristicScour(library, profile, postingText);
-    upsertStep(
-      trace,
-      step(
+    track(step(
         "scourInventory",
         "Scour component inventory (≥80%)",
         "done",
         "Heuristic scoring only.",
       ),
     );
-    upsertStep(
-      trace,
-      step(
+    track(step(
         "fillGaps",
         "Author missing components",
         "skipped",
@@ -1028,9 +1036,7 @@ export async function runAgentPipeline(
       authoredIds: [],
       trace,
     });
-    upsertStep(
-      trace,
-      step(
+    track(step(
         "draftWithLayout",
         "Draft resume with prior format",
         "done",
@@ -1039,13 +1045,9 @@ export async function runAgentPipeline(
           : "Default template (no captured layout).",
       ),
     );
-    upsertStep(
-      trace,
-      step("selfReview", "Self-review checklist", "skipped", "No API key."),
+    track(step("selfReview", "Self-review checklist", "skipped", "No API key."),
     );
-    upsertStep(
-      trace,
-      step("present", "Present for approval", "done", "Heuristic draft ready."),
+    track(step("present", "Present for approval", "done", "Heuristic draft ready."),
     );
     draft.agentTrace = trace;
     return {
@@ -1057,12 +1059,10 @@ export async function runAgentPipeline(
   }
 
   try {
-    upsertStep(trace, step("buildJobProfile", "Build job profile", "running"));
+    track(step("buildJobProfile", "Build job profile", "running"));
     const profile = await buildJobProfile(input);
     trace.jobProfile = profile;
-    upsertStep(
-      trace,
-      step(
+    track(step(
         "buildJobProfile",
         "Build job profile",
         "done",
@@ -1071,14 +1071,10 @@ export async function runAgentPipeline(
       ),
     );
 
-    upsertStep(
-      trace,
-      step("scourInventory", "Scour component inventory (≥80%)", "running"),
+    track(step("scourInventory", "Scour component inventory (≥80%)", "running"),
     );
     let scour = await scourInventory(library, profile, postingText);
-    upsertStep(
-      trace,
-      step(
+    track(step(
         "scourInventory",
         "Scour component inventory (≥80%)",
         "done",
@@ -1087,9 +1083,7 @@ export async function runAgentPipeline(
     );
 
     const gaps = collectGaps(library, scour);
-    upsertStep(
-      trace,
-      step(
+    track(step(
         "fillGaps",
         "Author missing components",
         gaps.length ? "running" : "done",
@@ -1119,9 +1113,7 @@ export async function runAgentPipeline(
       // Re-scour lightly with heuristic for new ids so they appear in ranks
       const heuristic = heuristicScour(library, profile, postingText);
       scour = mergeScourPreferringHigh(scour, heuristic, authoredIds);
-      upsertStep(
-        trace,
-        step(
+      track(step(
           "fillGaps",
           "Author missing components",
           "done",
@@ -1130,9 +1122,7 @@ export async function runAgentPipeline(
       );
     }
 
-    upsertStep(
-      trace,
-      step("draftWithLayout", "Draft resume with prior format", "running"),
+    track(step("draftWithLayout", "Draft resume with prior format", "running"),
     );
     let draft = assembleDraft({
       draftId,
@@ -1143,9 +1133,7 @@ export async function runAgentPipeline(
       authoredIds,
       trace,
     });
-    upsertStep(
-      trace,
-      step(
+    track(step(
         "draftWithLayout",
         "Draft resume with prior format",
         "done",
@@ -1156,12 +1144,10 @@ export async function runAgentPipeline(
     );
     draft.agentTrace = trace;
 
-    upsertStep(trace, step("selfReview", "Self-review checklist", "running"));
+    track(step("selfReview", "Self-review checklist", "running"));
     const reviewed = await selfReview(draft, writingSpec);
     draft = reviewed.draft;
-    upsertStep(
-      trace,
-      step(
+    track(step(
         "selfReview",
         "Self-review checklist",
         "done",
@@ -1172,9 +1158,7 @@ export async function runAgentPipeline(
     );
     if (draft.agentTrace) draft.agentTrace.steps = trace.steps;
 
-    upsertStep(
-      trace,
-      step(
+    track(step(
         "present",
         "Present for approval",
         "done",
@@ -1187,9 +1171,7 @@ export async function runAgentPipeline(
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error("[runAgentPipeline] failed:", message);
-    upsertStep(
-      trace,
-      step("present", "Present for approval", "error", message),
+    track(step("present", "Present for approval", "error", message),
     );
 
     // Fallback heuristic assemble

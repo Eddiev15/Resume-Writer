@@ -261,6 +261,86 @@
   color: var(--muted);
 }
 
+.progressPanel {
+  max-width: 960px;
+  margin: 0 auto 16px;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line, #d6d3d1);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.progressHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.92rem;
+  margin-bottom: 0.55rem;
+  color: var(--ink);
+}
+
+.progressTrack {
+  height: 10px;
+  background: #e7e5e4;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--accent, #0f766e);
+  transition: width 0.35s ease;
+}
+
+.progressTrackIndeterminate {
+  max-width: 960px;
+  margin: 0 auto 14px;
+  height: 8px;
+  background: #e7e5e4;
+  overflow: hidden;
+  position: relative;
+}
+
+.progressIndeterminateBar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  background: var(--accent, #0f766e);
+  animation: progressSlide 1.1s ease-in-out infinite;
+}
+
+@keyframes progressSlide {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+.progressSteps {
+  margin: 0.75rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.86rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.progressSteps li {
+  margin-bottom: 0.25rem;
+}
+
+.progressDone {
+  color: var(--ink);
+}
+
+.progressRunning {
+  color: var(--accent, #0f766e);
+  font-weight: 600;
+}
+
+.progressError {
+  color: var(--danger, #b91c1c);
+}
+
 .hint {
   margin: -4px 0 14px;
   color: var(--muted);
