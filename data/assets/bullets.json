@@ -1164,5 +1164,477 @@
     "metrics": [],
     "source": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
     "frozen": true
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_1",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_mckinsey",
+    "text": "Roadmap Ownership: Owned a payment product roadmap addressing chronic payment delays across 4 markets and 500k annual transactions, sequencing launches that cut time-to-pay from 30 days to 3.",
+    "themes": [
+      "End-to-end product ownership",
+      "Payments and money movement"
+    ],
+    "keywords": [
+      "payments",
+      "roadmap",
+      "money movement"
+    ],
+    "metrics": [
+      "4 markets",
+      "500k transactions",
+      "30 days to 3"
+    ],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_2",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_mckinsey",
+    "text": "Cross-Functional Leadership: Partnered with engineering and ops to resolve a 15-20% invoice exception rate driving 2-3 week delays, shipping a unified validation layer that cut manual overhead 90% within 6 months post-launch.",
+    "themes": [
+      "Cross-functional leadership",
+      "Reliability and customer experience"
+    ],
+    "keywords": [
+      "engineering",
+      "operations",
+      "reliability"
+    ],
+    "metrics": [
+      "15-20% exception rate",
+      "90%",
+      "6 months"
+    ],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_3",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_build",
+    "text": "Discovery to Launch: Owned a 0-to-1 build from customer discovery to shipped offerings, running user interviews to define service tiers and pricing grounded in direct feedback and iterating the delivery model on sales signal.",
+    "themes": [
+      "End-to-end product ownership",
+      "Data-driven prioritization"
+    ],
+    "keywords": [
+      "discovery to launch",
+      "product strategy"
+    ],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_4",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_build",
+    "text": "Data-Driven Prioritization: Stood up the analytics layer from scratch using SQL, dbt, and Looker to track funnel and delivery metrics, enabling data-driven roadmap calls and tighter iteration on pricing and scope.",
+    "themes": [
+      "Data-driven prioritization"
+    ],
+    "keywords": [
+      "data-driven prioritization",
+      "roadmap"
+    ],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_5",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_build",
+    "text": "Workflow Automation: Built data pipelines and integrations leveraging third-party APIs and agentic AI orchestration to automate end-to-end business workflows, enabling scalable delivery with minimal manual effort.",
+    "themes": [
+      "Platform product management",
+      "Reliability and customer experience"
+    ],
+    "keywords": [
+      "platform products",
+      "reliability"
+    ],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_6",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_pwc",
+    "text": "Close Cycle Acceleration: Investigated reconciliation bottlenecks driving a 45-day close at an energy client, partnered with controllers to rebuild lineage and cutover controls, restoring on-time close and audit readiness.",
+    "themes": [
+      "Reliability and customer experience",
+      "Cross-functional leadership"
+    ],
+    "keywords": [
+      "reliability",
+      "compliance"
+    ],
+    "metrics": [
+      "45-day close"
+    ],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_7",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_pwc",
+    "text": "Stakeholder Alignment: Coordinated fieldwork across audit seniors, client controllers, IT directors, and CFO-level steering committees, driving consensus on scope and findings that supported clean opinion delivery.",
+    "themes": [
+      "Cross-functional leadership"
+    ],
+    "keywords": [
+      "stakeholder communication"
+    ],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_8",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_pwc",
+    "text": "Controls Remediation: Diagnosed repeat control deficiencies across energy clients and designed revised internal audit procedures with client finance leads, cutting deficiency rates on subsequent audit cycles.",
+    "themes": [
+      "Reliability and customer experience"
+    ],
+    "keywords": [
+      "compliance",
+      "risk"
+    ],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_9",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_riesco",
+    "text": "Reconciliation Reliability: Owned month-end close, GL reconciliation, and statement preparation for multiple corporate clients, delivering audit-ready books with zero material restatements.",
+    "themes": [
+      "Reliability and customer experience"
+    ],
+    "keywords": [
+      "reliability",
+      "compliance"
+    ],
+    "metrics": [
+      "zero material restatements"
+    ],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_10",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_riesco",
+    "text": "Variance Detection: Reconciled AR, AP, and bank subledgers to the GL on a monthly cadence across corporate clients, surfacing variances early and protecting financial statement accuracy.",
+    "themes": [
+      "Reliability and customer experience"
+    ],
+    "keywords": [
+      "reliability"
+    ],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_11",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_mckinsey",
+    "text": "API Contract Design: Defined event schemas and API contracts between the source vendor system and the validation engine, enabling clean ingestion and cutting market roll-out ETA from 3-4 months to 1.",
+    "themes": [
+      "Platform product management",
+      "Cross-functional leadership"
+    ],
+    "keywords": [
+      "platform products",
+      "time-to-market",
+      "engineering"
+    ],
+    "metrics": [
+      "3-4 months to 1"
+    ],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_12",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_mckinsey",
+    "text": "Compliance Product Design: Designed VAT-aware payment flows addressing unclaimable cross-border tax exposure, partnering with tax governance to validate logic and unlocking 10M dollars in annual VAT recoverability.",
+    "themes": [
+      "Payments and money movement",
+      "Reliability and customer experience"
+    ],
+    "keywords": [
+      "payments",
+      "compliance",
+      "risk"
+    ],
+    "metrics": [
+      "$10M"
+    ],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_13",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_bfm",
+    "text": "Discovery to Launch: Owned a 0-to-1 build from customer discovery to shipped offerings, running primary research and user interviews to define service tiers and pricing grounded in direct customer feedback.",
+    "themes": [
+      "End-to-end product ownership"
+    ],
+    "keywords": [
+      "discovery to launch",
+      "product strategy"
+    ],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_14",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_bfm",
+    "text": "Data-Driven Prioritization: Stood up the analytics layer from scratch using SQL, dbt, and Looker to track funnel and delivery metrics, enabling data-driven roadmap calls and tighter iteration on pricing and scope.",
+    "themes": [
+      "Data-driven prioritization"
+    ],
+    "keywords": [
+      "data-driven prioritization"
+    ],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_15",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_bfm",
+    "text": "Workflow Automation: Built data pipelines and leveraged APIs, data models, and agentic AI orchestration for workflow automation, enabling scalable delivery and freeing capacity for product and growth experiments.",
+    "themes": [
+      "Platform product management"
+    ],
+    "keywords": [
+      "platform products"
+    ],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_16",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_mckinsey",
+    "text": "Accounting Accuracy: Drove a ledger-accuracy initiative addressing a 28% adjusting-entry rate on global volume, partnering with controllers to redesign posting logic and reducing adjusting entries to 3%.",
+    "themes": [
+      "Reliability and customer experience",
+      "Cross-functional leadership"
+    ],
+    "keywords": [
+      "reliability",
+      "risk"
+    ],
+    "metrics": [
+      "28% to 3%"
+    ],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_17",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_mckinsey",
+    "text": "Policy to Product Translation: Translated multi-jurisdictional tax and labor rules into journal posting and validation logic with finance and tax leads, raising tax and charge-code accuracy from 75% to 98%.",
+    "themes": [
+      "Reliability and customer experience",
+      "Data-driven prioritization"
+    ],
+    "keywords": [
+      "compliance",
+      "reliability"
+    ],
+    "metrics": [
+      "75% to 98%"
+    ],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_18",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_pwc",
+    "text": "Data Lineage Governance: Co-defined source-to-target testing methodology and sign-off criteria during the Oracle ERP migration of a Fortune 100 foreign subsidiary, ensuring SOX-compliant migration and integration.",
+    "themes": [
+      "Reliability and customer experience"
+    ],
+    "keywords": [
+      "compliance",
+      "reliability"
+    ],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_19",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_pwc",
+    "text": "Close Cycle Acceleration: Investigated reconciliation bottlenecks driving a 45-day close at an energy client, partnered with controllers to rebuild lineage and cutover controls, restoring on-time close and audit readiness.",
+    "themes": [
+      "Reliability and customer experience"
+    ],
+    "keywords": [
+      "reliability"
+    ],
+    "metrics": [
+      "45-day close"
+    ],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_20",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_pwc",
+    "text": "Stakeholder Alignment: Coordinated fieldwork across audit seniors, client controllers, IT directors, and CFO-level steering committees, driving consensus on scope and findings that supported clean opinion delivery.",
+    "themes": [
+      "Cross-functional leadership"
+    ],
+    "keywords": [
+      "stakeholder communication"
+    ],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_21",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_riesco",
+    "text": "Reconciliation Reliability: Owned month-end close, GL reconciliation, and statement preparation for multiple corporate clients, delivering audit-ready books with zero material restatements.",
+    "themes": [
+      "Reliability and customer experience"
+    ],
+    "keywords": [
+      "reliability"
+    ],
+    "metrics": [
+      "zero material restatements"
+    ],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_22",
+    "roleId": "eduardo_vilchez_resume_iru_seniorpm_connect_role_riesco",
+    "text": "Variance Detection: Reconciled AR, AP, and bank subledgers to the GL on a monthly cadence across corporate clients, surfacing variances early and protecting financial statement accuracy.",
+    "themes": [
+      "Reliability and customer experience"
+    ],
+    "keywords": [
+      "reliability"
+    ],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_23",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_pwc",
+    "text": "Data Lineage Governance: Co-defined source-to-target testing methodology and sign-off criteria during the Oracle ERP migration of a Fortune 100 foreign subsidiary, ensuring SOX-compliant migration and integration.",
+    "themes": [
+      "Reliability and customer experience"
+    ],
+    "keywords": [
+      "compliance",
+      "reliability"
+    ],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_24",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_pwc",
+    "text": "Controls Remediation: Diagnosed repeat control deficiencies across energy clients and designed revised internal audit procedures with client finance leads, cutting deficiency rates on subsequent audit cycles.",
+    "themes": [
+      "Reliability and customer experience"
+    ],
+    "keywords": [
+      "compliance",
+      "risk"
+    ],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_25",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_pwc",
+    "text": "Stakeholder Alignment: Coordinated fieldwork across audit seniors, client controllers, IT directors, and CFO-level steering committees, driving consensus on scope and findings that supported clean opinion delivery.",
+    "themes": [
+      "Cross-functional leadership"
+    ],
+    "keywords": [
+      "stakeholder communication"
+    ],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_26",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_riesco",
+    "text": "Reconciliation Reliability: Owned month-end close, GL reconciliation, and statement preparation for multiple corporate clients, delivering audit-ready books with zero material restatements.",
+    "themes": [
+      "Reliability and customer experience"
+    ],
+    "keywords": [
+      "reliability"
+    ],
+    "metrics": [
+      "zero material restatements"
+    ],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_27",
+    "roleId": "eduardo_vilchez_resume_stelvio-1-_role_riesco",
+    "text": "Variance Detection: Reconciled AR, AP, and bank subledgers to the GL on a monthly cadence across corporate clients, surfacing variances early and protecting financial statement accuracy.",
+    "themes": [
+      "Reliability and customer experience"
+    ],
+    "keywords": [
+      "reliability"
+    ],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_28",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_bfm",
+    "text": "Discovery to Launch: Owned a 0-to-1 build from customer discovery to shipped service offerings, running user interviews to define service tiers and pricing and iterating the delivery model on sales signal.",
+    "themes": [
+      "End-to-end product ownership"
+    ],
+    "keywords": [
+      "discovery to launch",
+      "product strategy"
+    ],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_29",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_bfm",
+    "text": "Data-Driven Prioritization: Stood up the analytics layer from scratch using SQL, dbt, and Looker to track funnel and delivery metrics, enabling data-driven roadmap calls and tighter iteration on pricing and scope.",
+    "themes": [
+      "Data-driven prioritization"
+    ],
+    "keywords": [
+      "data-driven prioritization"
+    ],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_b_30",
+    "roleId": "eduardo_vilchez_resume_linkedin-2-_role_bfm",
+    "text": "Workflow Automation: Built data pipelines and leveraged APIs, data models, and agentic AI orchestration for workflow automation, enabling scalable delivery and freeing cap",
+    "themes": [],
+    "keywords": [],
+    "metrics": [],
+    "source": "agent_app_mrwnhsow_w6c6z",
+    "frozen": false
   }
 ]

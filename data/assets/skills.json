@@ -393,5 +393,72 @@
       "Spanish",
       "bilingual"
     ]
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_sk_1",
+    "label": "Payments Product Strategy",
+    "items": [],
+    "themes": [
+      "Payments and money movement",
+      "Platform product management"
+    ],
+    "keywords": [
+      "payments",
+      "money movement",
+      "product strategy"
+    ]
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_sk_2",
+    "label": "Roadmap Ownership",
+    "items": [],
+    "themes": [
+      "End-to-end product ownership",
+      "Platform product management"
+    ],
+    "keywords": [
+      "roadmap",
+      "discovery to launch",
+      "platform products"
+    ]
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_sk_3",
+    "label": "Cross-Functional Leadership",
+    "items": [],
+    "themes": [
+      "Cross-functional leadership"
+    ],
+    "keywords": [
+      "engineering",
+      "risk",
+      "compliance",
+      "operations"
+    ]
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_sk_4",
+    "label": "Data-Driven Prioritization",
+    "items": [],
+    "themes": [
+      "Data-driven prioritization"
+    ],
+    "keywords": [
+      "data-driven prioritization",
+      "reliability"
+    ]
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_sk_5",
+    "label": "Reliability And Compliance",
+    "items": [],
+    "themes": [
+      "Reliability and customer experience"
+    ],
+    "keywords": [
+      "reliability",
+      "compliance",
+      "customer experience"
+    ]
   }
 ]

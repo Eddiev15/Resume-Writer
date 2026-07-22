@@ -146,5 +146,25 @@
       "product discovery"
     ],
     "frozen": true
+  },
+  {
+    "id": "agent_app_mrwnhsow_w6c6z_sum_1",
+    "text": "Vice President, Product Manager - Payments | Owning money movement platforms end-to-end. Drive payments product strategy and roadmap from discovery through launch, partnering across engineering, risk, and compliance to improve reliability and customer experience at JPMorgan Chase.",
+    "themes": [
+      "Payments and money movement",
+      "Platform product management",
+      "End-to-end product ownership"
+    ],
+    "keywords": [
+      "payments",
+      "money movement",
+      "platform products",
+      "product strategy",
+      "roadmap",
+      "discovery to launch",
+      "risk",
+      "compliance"
+    ],
+    "frozen": false
   }
 ]

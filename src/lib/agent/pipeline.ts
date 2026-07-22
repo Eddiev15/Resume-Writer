@@ -167,82 +167,144 @@ async function scourInventory(
   profile: JobProfile,
   postingText: string,
 ): Promise<ScourResult> {
+  const signals = signalsFromProfile(profile);
+  const pre = heuristicScour(library, profile, postingText);
+
+  const clip = (text: string, n = 160) =>
+    text.length > n ? `${text.slice(0, n)}…` : text;
+
+  const takeIds = (items: { id: string }[], n: number) =>
+    new Set(items.slice(0, n).map((i) => i.id));
+
+  const summaryIds = takeIds(pre.summary, 6);
+  const skillIds = takeIds(pre.skills, 8);
+  const openerIds = takeIds(pre.coverOpener, 4);
+  const proofIds = takeIds(pre.coverProof, 6);
+  const closerIds = takeIds(pre.coverCloser, 4);
+
+  const bulletIds = new Set<string>();
+  for (const role of library.roles) {
+    for (const item of (pre.bulletsByRole[role.id] ?? []).slice(0, 8)) {
+      bulletIds.add(item.id);
+    }
+  }
+
+  // Compact candidate pool so Claude's scoring JSON cannot blow max_tokens.
   const compact = {
-    summaries: library.summaries.map((s) => ({
-      id: s.id,
-      text: s.text,
-      themes: s.themes,
-      keywords: s.keywords,
-    })),
-    skills: library.skills.map((s) => ({
-      id: s.id,
-      label: s.label,
-      items: s.items,
-      themes: s.themes,
-      keywords: s.keywords,
-    })),
+    summaries: library.summaries
+      .filter((s) => summaryIds.has(s.id))
+      .map((s) => ({
+        id: s.id,
+        text: clip(s.text),
+        themes: s.themes.slice(0, 6),
+        keywords: s.keywords.slice(0, 8),
+        heuristicFit: pre.summary.find((x) => x.id === s.id)?.fitPercent ?? 0,
+      })),
+    skills: library.skills
+      .filter((s) => skillIds.has(s.id))
+      .map((s) => ({
+        id: s.id,
+        label: s.label,
+        items: s.items.slice(0, 12),
+        themes: s.themes.slice(0, 6),
+        keywords: s.keywords.slice(0, 8),
+        heuristicFit: pre.skills.find((x) => x.id === s.id)?.fitPercent ?? 0,
+      })),
     roles: library.roles.map((r) => ({
       id: r.id,
       company: r.company,
       title: r.title,
     })),
-    bullets: library.bullets.map((b) => ({
-      id: b.id,
-      roleId: b.roleId,
-      text: b.text,
-      themes: b.themes,
-      keywords: b.keywords,
-    })),
-    coverLetterBlocks: library.coverLetterBlocks.map((b) => ({
-      id: b.id,
-      kind: b.kind,
-      text: b.text,
-      themes: b.themes,
-      keywords: b.keywords,
-    })),
+    bullets: library.bullets
+      .filter((b) => bulletIds.has(b.id))
+      .map((b) => ({
+        id: b.id,
+        roleId: b.roleId,
+        text: clip(b.text),
+        themes: b.themes.slice(0, 6),
+        keywords: b.keywords.slice(0, 8),
+        heuristicFit:
+          (pre.bulletsByRole[b.roleId] ?? []).find((x) => x.id === b.id)
+            ?.fitPercent ?? 0,
+      })),
+    coverLetterBlocks: library.coverLetterBlocks
+      .filter(
+        (b) =>
+          (b.kind === "opener" && openerIds.has(b.id)) ||
+          (b.kind === "proof" && proofIds.has(b.id)) ||
+          (b.kind === "closer" && closerIds.has(b.id)),
+      )
+      .map((b) => ({
+        id: b.id,
+        kind: b.kind,
+        text: clip(b.text),
+        themes: b.themes.slice(0, 6),
+        keywords: b.keywords.slice(0, 8),
+      })),
   };
+
+  void signals;
 
   return claudeJson({
     system: `You score recyclable resume components for fit to a job profile.
-Return JSON only. fitPercent is 0-100. Be strict: 80+ means the component clearly evidences the role needs using real content. Do not invent assets — score only provided ids.`,
-    maxTokens: 8192,
-    user: JSON.stringify(
-      {
-        fitThreshold: FIT_PERCENT_THRESHOLD,
-        jobProfile: profile,
-        postingText: postingText.slice(0, 10000),
-        library: compact,
-        shape: {
-          summary: [{ id: "", fitPercent: 0, why: "" }],
-          skills: [{ id: "", fitPercent: 0, why: "" }],
-          bulletsByRole: { roleId: [{ id: "", fitPercent: 0, why: "" }] },
-          coverOpener: [{ id: "", fitPercent: 0, why: "" }],
-          coverProof: [{ id: "", fitPercent: 0, why: "" }],
-          coverCloser: [{ id: "", fitPercent: 0, why: "" }],
-        },
-        instructions:
-          "Rank relevant candidates per slot. Include several per slot when possible. fitPercent must reflect truthful evidence strength.",
+Return ONE compact JSON object only (no markdown). fitPercent is 0-100.
+Be strict: 80+ means clear evidence from the component text. Score only provided ids.
+Keep each "why" ≤12 words. At most 5 items per list (and ≤4 bullets per role).`,
+    maxTokens: 12288,
+    retries: 1,
+    user: JSON.stringify({
+      fitThreshold: FIT_PERCENT_THRESHOLD,
+      jobProfile: profile,
+      postingText: postingText.slice(0, 6000),
+      library: compact,
+      shape: {
+        summary: [{ id: "", fitPercent: 0, why: "" }],
+        skills: [{ id: "", fitPercent: 0, why: "" }],
+        bulletsByRole: { roleId: [{ id: "", fitPercent: 0, why: "" }] },
+        coverOpener: [{ id: "", fitPercent: 0, why: "" }],
+        coverProof: [{ id: "", fitPercent: 0, why: "" }],
+        coverCloser: [{ id: "", fitPercent: 0, why: "" }],
       },
-      null,
-      2,
-    ),
+      instructions:
+        "Score the provided candidates. Prefer high-evidence assets. Compact JSON.",
+    }),
     parse: (v) => {
       const parsed = ScourResultSchema.parse(v);
       const clampList = (items: z.infer<typeof ScoredItemSchema>[]) =>
         items
           .map((i) => ({ ...i, fitPercent: clampPercent(i.fitPercent) }))
-          .sort((a, b) => b.fitPercent - a.fitPercent);
+          .sort((a, b) => b.fitPercent - a.fitPercent)
+          .slice(0, 5);
       const bulletsByRole: ScourResult["bulletsByRole"] = {};
       for (const [roleId, items] of Object.entries(parsed.bulletsByRole)) {
-        bulletsByRole[roleId] = clampList(items);
+        bulletsByRole[roleId] = clampList(items).slice(0, 4);
+      }
+      // Ensure every role has at least heuristic fallbacks if Claude omitted it
+      for (const role of library.roles) {
+        if (!bulletsByRole[role.id]?.length) {
+          bulletsByRole[role.id] = (pre.bulletsByRole[role.id] ?? []).slice(
+            0,
+            4,
+          );
+        }
       }
       return {
-        summary: clampList(parsed.summary),
-        skills: clampList(parsed.skills),
+        summary: clampList(parsed.summary).length
+          ? clampList(parsed.summary)
+          : pre.summary.slice(0, 5),
+        skills: clampList(parsed.skills).length
+          ? clampList(parsed.skills)
+          : pre.skills.slice(0, 5),
         bulletsByRole,
-        coverOpener: clampList(parsed.coverOpener),
-        coverProof: clampList(parsed.coverProof),
-        coverCloser: clampList(parsed.coverCloser),
+        coverOpener: clampList(parsed.coverOpener).length
+          ? clampList(parsed.coverOpener)
+          : pre.coverOpener.slice(0, 5),
+        coverProof: clampList(parsed.coverProof).length
+          ? clampList(parsed.coverProof)
+          : pre.coverProof.slice(0, 5),
+        coverCloser: clampList(parsed.coverCloser).length
+          ? clampList(parsed.coverCloser)
+          : pre.coverCloser.slice(0, 5),
       };
     },
   });
@@ -1192,7 +1254,11 @@ export async function runAgentPipeline(
       trace,
     });
     draft.agentTrace = trace;
-    return { draft, mode: "heuristic", llmError: message };
+    return {
+      draft,
+      mode: "heuristic",
+      llmError: `Claude started but failed mid-run (${message}). Fell back to heuristic selection.`,
+    };
   }
 }
 
