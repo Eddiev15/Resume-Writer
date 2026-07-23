@@ -12,7 +12,7 @@
   {
     "id": "cl_open_backend",
     "kind": "opener",
-    "text": "I am writing to apply for the {{roleTitle}} position at {{company}}. I specialize in backend systems where latency, reliability, and clear service boundaries matter—and your posting’s emphasis on scalable services is a strong fit for the work I have led.",
+    "text": "I am writing to apply for the {{roleTitle}} position at {{company}}. I specialize in backend systems where latency, reliability, and clear service boundaries matter\u2014and your posting\u2019s emphasis on scalable services is a strong fit for the work I have led.",
     "themes": [
       "backend",
       "performance"
@@ -26,41 +26,9 @@
     "frozen": true
   },
   {
-    "id": "cl_proof_perf",
-    "kind": "proof",
-    "text": "At Northstar Analytics I reduced p99 API latency by 42% and operated an ingestion pipeline handling 12M events/day. That mix of performance work and distributed-systems ownership is the kind of impact I look for in roles like yours.",
-    "themes": [
-      "performance",
-      "backend",
-      "distributed-systems"
-    ],
-    "keywords": [
-      "latency",
-      "pipeline",
-      "events"
-    ],
-    "frozen": true
-  },
-  {
-    "id": "cl_proof_product",
-    "kind": "proof",
-    "text": "At Brightline Health I shipped a React/Node dashboard used by 200+ clinicians and improved EHR sync reliability to 99.4%. I care about measurable workflow outcomes, not just shipping features.",
-    "themes": [
-      "product",
-      "frontend",
-      "healthcare"
-    ],
-    "keywords": [
-      "React",
-      "dashboard",
-      "integrations"
-    ],
-    "frozen": true
-  },
-  {
     "id": "cl_proof_platform",
     "kind": "proof",
-    "text": "I have led platform migrations to TypeScript microservices and mentored engineers on production ownership, improving deploy cadence and reducing recovery time. I am comfortable both writing code and raising the team’s operational bar.",
+    "text": "I have led platform migrations to TypeScript microservices and mentored engineers on production ownership, improving deploy cadence and reducing recovery time. I am comfortable both writing code and raising the team\u2019s operational bar.",
     "themes": [
       "platform",
       "leadership",
@@ -76,7 +44,7 @@
   {
     "id": "cl_close_general",
     "kind": "closer",
-    "text": "I would value the opportunity to discuss how my experience can support {{company}}’s goals for the {{roleTitle}} role. Thank you for your time and consideration.",
+    "text": "I would value the opportunity to discuss how my experience can support {{company}}\u2019s goals for the {{roleTitle}} role. Thank you for your time and consideration.",
     "themes": [
       "general"
     ],
@@ -132,7 +100,7 @@
   {
     "id": "eduardo_vilchez_resume_iru_seniorpm_connect_cover_opener",
     "kind": "opener",
-    "text": "I'm a Senior Product Manager and CPA who turns internal admin systems into reliable, customer-facing platforms — building API-first, AI-native products that automate workflows and scale delivery.",
+    "text": "I'm a Senior Product Manager and CPA who turns internal admin systems into reliable, customer-facing platforms \u2014 building API-first, AI-native products that automate workflows and scale delivery.",
     "themes": [
       "platform",
       "integrations",
@@ -201,7 +169,7 @@
   {
     "id": "eduardo_vilchez_resume_stelvio-1-_cover_opener",
     "kind": "opener",
-    "text": "As a Senior Product Manager and CPA, I build honest financial infrastructure that scales—translating complex accounting, tax, and compliance requirements into products that ship and endure.",
+    "text": "As a Senior Product Manager and CPA, I build honest financial infrastructure that scales\u2014translating complex accounting, tax, and compliance requirements into products that ship and endure.",
     "themes": [
       "product strategy",
       "fintech",
@@ -217,7 +185,7 @@
   {
     "id": "eduardo_vilchez_resume_stelvio-1-_cover_proof",
     "kind": "proof",
-    "text": "At McKinsey, I owned the end-to-end payment product for a global contingent labor platform across 4 markets and 500k annual transactions—cutting time-to-pay from 30 days to 3, reducing adjusting entries from 28% to 3%, and unlocking $10M in annual VAT recoverability through VAT-aware payment flows.",
+    "text": "At McKinsey, I owned the end-to-end payment product for a global contingent labor platform across 4 markets and 500k annual transactions\u2014cutting time-to-pay from 30 days to 3, reducing adjusting entries from 28% to 3%, and unlocking $10M in annual VAT recoverability through VAT-aware payment flows.",
     "themes": [
       "payments",
       "compliance",
@@ -265,5 +233,209 @@
       "scalable"
     ],
     "frozen": true
+  },
+  {
+    "id": "agent_app_mry3douu_1l3k4_c_1",
+    "kind": "opener",
+    "text": "Your Co-Branded Cards team is looking for a product leader to apply generative AI and agent-enabled workflows across the card product lifecycle while keeping the work control-ready. That intersection of applied AI, high-volume regulated finance, and measurable outcomes is where I have spent my product career, from a global payments platform at McKinsey to a 0-to-1 AI-native build I ran end to end.",
+    "themes": [
+      "Applied generative AI product management",
+      "Product lifecycle for co-branded card products"
+    ],
+    "keywords": [
+      "applied AI",
+      "co-branded cards",
+      "human-in-the-loop"
+    ],
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mry3douu_1l3k4_c_2",
+    "kind": "proof",
+    "text": "At McKinsey I owned the end-to-end payment and onboarding product for a contingent-labor platform spanning 4 markets and 500k annual transactions. I sequenced an iterative roadmap that cut time-to-pay from 30 days to 3, partnered with engineering and ops to ship a validation layer that reduced a 15-20% exception rate and cut manual overhead 90%, and translated multi-jurisdictional rules into validation logic that raised charge-code accuracy from 75% to 98%. More recently, leading a 0-to-1 AI-native build, I orchestrated agentic AI workflows with RAG pipelines and used tools like Cursor and Claude to prototype and validate offerings, standing up an analytics layer in SQL, dbt, and Looker to track KPIs and prioritize by data. My earlier audit work at PwC grounded me in controls, auditability, and risk management, which maps directly to the responsible AI practices this role calls for.",
+    "themes": [
+      "Automation and agent-enabled workflows",
+      "Responsible AI governance and controls",
+      "Outcome-driven delivery and measurable value"
+    ],
+    "keywords": [
+      "backlog",
+      "acceptance criteria",
+      "KPIs",
+      "operational risk exceptions",
+      "control evidence"
+    ],
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mry3douu_1l3k4_c_3",
+    "kind": "closer",
+    "text": "I would welcome the chance to discuss how my experience shipping applied AI and workflow automation in regulated financial settings can help the Co-Branded Cards team deliver faster, higher-quality, control-ready products. I am authorized to work in the US and can speak to any of these examples in more detail.",
+    "themes": [
+      "Cross-functional leadership in regulated financial services"
+    ],
+    "keywords": [
+      "applied AI",
+      "co-branded cards",
+      "regulatory"
+    ],
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mry41aeb_dao6m_c_1",
+    "kind": "opener",
+    "text": "JPMorgan Chase's Co-Branded Card team's push to apply generative AI and agent-enabled workflows across the product lifecycle maps directly to how I have shipped applied AI in regulated, high-volume financial environments, translating messy workflows into simpler, trusted products.",
+    "themes": [
+      "Applied generative AI product management",
+      "Cross-functional leadership in regulated financial services"
+    ],
+    "keywords": [
+      "generative AI",
+      "applied AI",
+      "co-branded cards",
+      "Consumer & Community Banking"
+    ],
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mry41aeb_dao6m_c_2",
+    "kind": "proof",
+    "text": "At McKinsey, I owned an end-to-end payment platform spanning 4 markets and 500k annual transactions, cutting time-to-pay from 30 days to 3 and manual overhead 90% by defining API contracts and shipping a validation layer with engineering and ops. Most recently I architected agentic AI orchestration and RAG pipelines to automate workflows end-to-end, compressing discovery-to-shipped cycles.",
+    "themes": [
+      "Automation and agent-enabled workflows",
+      "Outcome-driven delivery and measurable value"
+    ],
+    "keywords": [
+      "automation agents",
+      "workflow orchestration",
+      "KPIs",
+      "MVP"
+    ],
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mry41aeb_dao6m_c_3",
+    "kind": "closer",
+    "text": "With a CPA foundation in audit, controls, and data lineage plus hands-on applied AI delivery, I bring responsible-AI practices and cross-functional alignment to build control-ready products at Chase, and I would welcome the chance to discuss the role.",
+    "themes": [
+      "Responsible AI governance and controls",
+      "Cross-functional leadership in regulated financial services"
+    ],
+    "keywords": [
+      "responsible AI",
+      "control evidence",
+      "audit trails",
+      "regulatory compliance"
+    ],
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mry45la0_bwxjd_c_1",
+    "kind": "opener",
+    "text": "Your Co-Branded Cards team wants a product leader who can turn complex, high-impact work into simpler, faster, and safer experiences using applied AI. As a Senior Product Manager and CPA who has shipped agentic AI automation and payment products inside regulated, high-volume financial operations, I build trusted workflows that people actually adopt.",
+    "themes": [
+      "Applied generative AI product management",
+      "Outcome-driven delivery and measurable value"
+    ],
+    "keywords": [
+      "Applied AI",
+      "Co-branded cards",
+      "Regulated environment"
+    ],
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mry45la0_bwxjd_c_2",
+    "kind": "proof",
+    "text": "At McKinsey I owned an end-to-end payment platform spanning 4 markets and 500k annual transactions, cutting time-to-pay from 30 days to 3 and shipping a unified validation layer that reduced manual overhead 90%. At Build Financial Momentum I built agentic AI orchestration and RAG-based prototypes to automate workflows and compress discovery-to-delivery cycles, standing up analytics from scratch to prioritize by measurable outcomes. Throughout, I embedded validation and control logic with tax, finance, and risk partners to keep solutions audit-ready.",
+    "themes": [
+      "Automation and agent-enabled workflows",
+      "Responsible AI and governance"
+    ],
+    "keywords": [
+      "Agentic workflows",
+      "Automation",
+      "Audit trails",
+      "KPIs (adoption, time saved, accuracy, throughput)"
+    ],
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mry45la0_bwxjd_c_3",
+    "kind": "closer",
+    "text": "I would welcome the chance to bring this blend of applied AI delivery, responsible-AI governance, and cross-functional alignment to the co-branded card lifecycle at JPMorgan Chase. Thank you for your consideration.",
+    "themes": [
+      "Cross-functional leadership in regulated environments"
+    ],
+    "keywords": [
+      "Responsible AI",
+      "Co-branded cards"
+    ],
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mry4qpi7_vfx1v_c_1",
+    "kind": "proof",
+    "text": "At McKinsey, I owned the end-to-end payment and onboarding product for a global contingent-labor platform spanning 4 markets and 500k annual transactions, sequencing launches that cut time-to-pay from 30 days to 3 and shipping a unified validation layer with engineering and ops that reduced manual overhead 90% within 6 months. At Build Financial Momentum, I built data pipelines and agentic AI orchestration to automate end-to-end workflows, using Cursor, Claude, and RAG pipelines to prototype and validate solutions rapidly while embedding controls from day one, drawing on my CPA and PwC audit background in SOX testing and control remediation to keep applied AI trusted, auditable, and control-ready in regulated, high-volume environments.",
+    "themes": [
+      "Applied generative AI and automation for product lifecycle",
+      "Responsible AI governance and control readiness",
+      "Cross-functional delivery across business, tech, legal, risk, compliance"
+    ],
+    "keywords": [
+      "applied AI",
+      "automation agents",
+      "human-in-the-loop",
+      "responsible AI",
+      "control evidence",
+      "regulated environment",
+      "governance",
+      "payments"
+    ],
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mry4qpi7_vfx1v_c_2",
+    "kind": "proof",
+    "text": "At McKinsey I owned an end-to-end payment platform across 4 markets and 500k annual transactions, shipping a unified validation layer that cut manual overhead 90% and reducing time-to-pay from 30 days to 3, while designing VAT-aware compliance flows that unlocked $10M in annual recoverability. At Build Financial Momentum I built agentic AI orchestration and prototyped with Cursor, Claude, and RAG pipelines to compress discovery-to-shipped cycles.",
+    "themes": [
+      "Applied generative AI and automation for product lifecycle",
+      "Data-driven prioritization and impact measurement"
+    ],
+    "keywords": [
+      "automation agents",
+      "payments",
+      "KPIs",
+      "applied AI"
+    ],
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mry4qpi7_vfx1v_c_3",
+    "kind": "closer",
+    "text": "My CPA background and PwC audit experience mean I embed controls, auditability, and control evidence from day one, aligning engineering, operations, legal, risk, and compliance. I would welcome the chance to bring that discipline to your co-branded cards AI roadmap.",
+    "themes": [
+      "Responsible AI governance and control readiness",
+      "Cross-functional delivery across business, tech, legal, risk, compliance"
+    ],
+    "keywords": [
+      "governance",
+      "control evidence",
+      "cross-functional leadership"
+    ],
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mry4qpi7_vfx1v_c_4",
+    "kind": "closer",
+    "text": "I would welcome the chance to bring this mix of applied AI, workflow automation, and control-first delivery to the Co-Branded Cards team, and to help align business, engineering, legal, risk, and compliance around trusted, measurable outcomes.",
+    "themes": [
+      "Cross-functional delivery across business, tech, legal, risk, compliance"
+    ],
+    "keywords": [
+      "responsible AI",
+      "co-branded cards"
+    ],
+    "frozen": false
   }
 ]

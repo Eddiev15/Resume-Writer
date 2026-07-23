@@ -939,6 +939,80 @@ function emptyBlock(
   };
 }
 
+const MAX_DRAFT_ROLES = 5;
+
+function normalizeRoleKey(company: string, title: string): string {
+  return `${company.trim().toLowerCase()}|${title.trim().toLowerCase()}`;
+}
+
+function roleEndSortKey(end: string): number {
+  const value = end.trim();
+  if (!value || /present|current/i.test(value)) return 999999;
+  const iso = value.match(/^(\d{4})-(\d{2})/);
+  if (iso) return Number(iso[1]) * 100 + Number(iso[2]);
+  const months: Record<string, number> = {
+    jan: 1,
+    january: 1,
+    feb: 2,
+    february: 2,
+    mar: 3,
+    march: 3,
+    apr: 4,
+    april: 4,
+    may: 5,
+    jun: 6,
+    june: 6,
+    jul: 7,
+    july: 7,
+    aug: 8,
+    august: 8,
+    sep: 9,
+    sept: 9,
+    september: 9,
+    oct: 10,
+    october: 10,
+    nov: 11,
+    november: 11,
+    dec: 12,
+    december: 12,
+  };
+  const named = value.match(/^([A-Za-z]+)\s+(\d{4})/);
+  if (named) {
+    const m = months[named[1]!.toLowerCase()] ?? 0;
+    return Number(named[2]) * 100 + m;
+  }
+  const year = value.match(/(\d{4})/);
+  return year ? Number(year[1]) * 100 : 0;
+}
+
+/** Merge duplicate company|title roles; keep richest canonical + all roleIds for bullet lookup. */
+function dedupeLibraryRoles(
+  library: AssetLibrary,
+): { role: (typeof library.roles)[number]; roleIds: string[] }[] {
+  const groups = new Map<string, (typeof library.roles)[number][]>();
+  for (const role of library.roles) {
+    const key = normalizeRoleKey(role.company, role.title);
+    const list = groups.get(key) ?? [];
+    list.push(role);
+    groups.set(key, list);
+  }
+
+  const result: { role: (typeof library.roles)[number]; roleIds: string[] }[] =
+    [];
+  for (const roles of groups.values()) {
+    const roleIds = roles.map((r) => r.id);
+    const bulletCount = (id: string) =>
+      library.bullets.filter((b) => b.roleId === id).length;
+    const canonical = [...roles].sort((a, b) => {
+      const byBullets = bulletCount(b.id) - bulletCount(a.id);
+      if (byBullets !== 0) return byBullets;
+      return roleEndSortKey(b.end) - roleEndSortKey(a.end);
+    })[0]!;
+    result.push({ role: canonical, roleIds });
+  }
+  return result;
+}
+
 function assembleDraft(input: {
   draftId: string;
   meta: AgentGenerateInput;
@@ -1092,97 +1166,109 @@ function assembleDraft(input: {
       : emptyBlock("skills", "No skills asset available.");
   }
 
-  const experience = input.library.roles.map((role) => {
-    const ranked = input.scour.bulletsByRole[role.id] ?? [];
-    const selected: SelectedBullet[] = [];
-    const used = new Set<string>();
+  const experience = dedupeLibraryRoles(input.library)
+    .map(({ role, roleIds }) => {
+      const roleIdSet = new Set(roleIds);
+      const ranked = roleIds
+        .flatMap((id) => input.scour.bulletsByRole[id] ?? [])
+        .sort((a, b) => b.fitPercent - a.fitPercent);
+      const selected: SelectedBullet[] = [];
+      const used = new Set<string>();
 
-    for (const cand of ranked) {
-      if (selected.length >= 4) break;
-      if (!meetsFitThreshold(cand.fitPercent)) continue;
-      const bullet = input.library.bullets.find(
-        (b) => b.id === cand.id && b.roleId === role.id,
-      );
-      if (!bullet || used.has(bullet.id)) continue;
-      used.add(bullet.id);
-      selected.push({
-        bulletId: bullet.id,
-        roleId: role.id,
-        text: bullet.text,
-        whyChosen: cand.why,
-        whyNotOthers: "Other bullets were weaker matches or redundant.",
-        fitScore: scoreAgainstSignals(bullet, signals, input.meta.postingText),
-        fitPercent: cand.fitPercent,
-        origin: authored.has(bullet.id) ? "authored" : "library",
-        approved: false,
-        alternates: ranked
-          .filter(
-            (r) =>
-              r.id !== bullet.id &&
-              meetsFitThreshold(r.fitPercent) &&
-              !used.has(r.id),
-          )
-          .slice(0, 4)
-          .map((r) => {
-            const alt = input.library.bullets.find((b) => b.id === r.id);
-            if (!alt) return null;
-            return {
-              bulletId: alt.id,
-              text: alt.text,
-              fitScore: scoreAgainstSignals(
-                alt,
-                signals,
-                input.meta.postingText,
-              ),
-              fitPercent: r.fitPercent,
-              whyNotChosen: "Not selected for this draft slot.",
-            };
-          })
-          .filter(Boolean) as SelectedBullet["alternates"],
-        locked: false,
-        overridden: false,
-      });
-    }
-
-    // Fill with authored bullets for this role not yet used
-    if (selected.length < 3) {
-      for (const bullet of input.library.bullets.filter(
-        (b) => b.roleId === role.id && authored.has(b.id) && !used.has(b.id),
-      )) {
+      for (const cand of ranked) {
         if (selected.length >= 4) break;
+        if (!meetsFitThreshold(cand.fitPercent)) continue;
+        const bullet = input.library.bullets.find(
+          (b) => b.id === cand.id && roleIdSet.has(b.roleId),
+        );
+        if (!bullet || used.has(bullet.id)) continue;
         used.add(bullet.id);
         selected.push({
           bulletId: bullet.id,
           roleId: role.id,
           text: bullet.text,
-          whyChosen:
-            "Authored from experience corpus to meet the 80% fit gate for this role.",
-          whyNotOthers: "",
+          whyChosen: cand.why,
+          whyNotOthers: "Other bullets were weaker matches or redundant.",
           fitScore: scoreAgainstSignals(
             bullet,
             signals,
             input.meta.postingText,
           ),
-          fitPercent: FIT_PERCENT_THRESHOLD,
-          origin: "authored",
+          fitPercent: cand.fitPercent,
+          origin: authored.has(bullet.id) ? "authored" : "library",
           approved: false,
-          alternates: [],
+          alternates: ranked
+            .filter(
+              (r) =>
+                r.id !== bullet.id &&
+                meetsFitThreshold(r.fitPercent) &&
+                !used.has(r.id),
+            )
+            .slice(0, 4)
+            .map((r) => {
+              const alt = input.library.bullets.find((b) => b.id === r.id);
+              if (!alt) return null;
+              return {
+                bulletId: alt.id,
+                text: alt.text,
+                fitScore: scoreAgainstSignals(
+                  alt,
+                  signals,
+                  input.meta.postingText,
+                ),
+                fitPercent: r.fitPercent,
+                whyNotChosen: "Not selected for this draft slot.",
+              };
+            })
+            .filter(Boolean) as SelectedBullet["alternates"],
           locked: false,
           overridden: false,
         });
       }
-    }
 
-    return {
-      roleId: role.id,
-      company: role.company,
-      title: role.title,
-      location: role.location ?? "",
-      start: role.start,
-      end: role.end,
-      bullets: selected,
-    };
-  });
+      // Fill with authored bullets for this role cluster not yet used
+      if (selected.length < 3) {
+        for (const bullet of input.library.bullets.filter(
+          (b) =>
+            roleIdSet.has(b.roleId) && authored.has(b.id) && !used.has(b.id),
+        )) {
+          if (selected.length >= 4) break;
+          used.add(bullet.id);
+          selected.push({
+            bulletId: bullet.id,
+            roleId: role.id,
+            text: bullet.text,
+            whyChosen:
+              "Authored from experience corpus to meet the 80% fit gate for this role.",
+            whyNotOthers: "",
+            fitScore: scoreAgainstSignals(
+              bullet,
+              signals,
+              input.meta.postingText,
+            ),
+            fitPercent: FIT_PERCENT_THRESHOLD,
+            origin: "authored",
+            approved: false,
+            alternates: [],
+            locked: false,
+            overridden: false,
+          });
+        }
+      }
+
+      return {
+        roleId: role.id,
+        company: role.company,
+        title: role.title,
+        location: role.location ?? "",
+        start: role.start,
+        end: role.end,
+        bullets: selected,
+      };
+    })
+    .filter((role) => role.bullets.length > 0)
+    .sort((a, b) => roleEndSortKey(b.end) - roleEndSortKey(a.end))
+    .slice(0, MAX_DRAFT_ROLES);
 
   const coverPick = (
     kind: "opener" | "proof" | "closer",
@@ -1357,6 +1443,7 @@ async function runQaJudge(input: {
   writingSpec: string;
   experienceCorpus: string;
   layout: LayoutSpec | null;
+  resumeHtmlSnippet?: string;
 }): Promise<QaVerdict> {
   const layoutSummary = input.layout
     ? {
@@ -1371,6 +1458,7 @@ async function runQaJudge(input: {
         sectionOrder: input.layout.sectionOrder,
         marginsIn: input.layout.marginsIn,
         notes: input.layout.notes,
+        hasTemplate: input.layout.hasTemplate,
       }
     : null;
 
@@ -1379,8 +1467,8 @@ async function runQaJudge(input: {
 Enforce THREE guardrails before the draft may be shown to the candidate:
 
 1) GROUNDING — Every employer, title, tool, degree, customer, and metric must be supportable from the experience corpus / library facts. Flag invention. Prefer fail over pass if unsure.
-2) QUALITY — Must follow the writing spec; specific, truthful, no fluff; components below ${FIT_PERCENT_THRESHOLD}% fit are defects.
-3) AESTHETIC — Content shape must match the uploaded resume layout guide (density, bullet length, section voice, header style). Flag oversized bullets, wrong section tone, or density that would break the captured format. CSS is already applied; judge content shape.
+2) QUALITY — Must follow the writing spec; specific, truthful, no fluff; components below ${FIT_PERCENT_THRESHOLD}% fit are defects. Duplicate employers/roles and empty experience sections are defects.
+3) AESTHETIC — Content shape must match the uploaded resume layout guide (density, bullet length, section voice, header style). Use resumeHtmlSnippet structure cues (centered header, uppercase section titles, job-header/dates, two-column skills). Flag oversized bullets, wrong section tone, missing template, or density that would break the captured format.
 
 Return ONE JSON object only:
 { "pass": boolean, "groundingIssues": string[], "qualityIssues": string[], "aestheticIssues": string[], "reviseTargets": [...], "notes": string[] }
@@ -1399,6 +1487,7 @@ Do not rewrite the full resume in notes.`,
       writingSpec: input.writingSpec.slice(0, 6000),
       experienceCorpus: input.experienceCorpus.slice(0, 28000),
       layoutGuide: layoutSummary,
+      resumeHtmlSnippet: (input.resumeHtmlSnippet || "").slice(0, 12000),
       fitThreshold: FIT_PERCENT_THRESHOLD,
       draft: {
         company: input.draft.company,
@@ -1528,11 +1617,19 @@ async function qaJudgeAndRevise(input: {
 
   while (attempts <= MAX_QA_REVISE_ROUNDS) {
     try {
+      let resumeHtmlSnippet = "";
+      try {
+        const { renderResumeHtml } = await import("../render");
+        resumeHtmlSnippet = await renderResumeHtml(draft);
+      } catch {
+        resumeHtmlSnippet = "";
+      }
       lastVerdict = await runQaJudge({
         draft,
         writingSpec: input.writingSpec,
         experienceCorpus: input.experienceCorpus,
         layout: input.layout,
+        resumeHtmlSnippet,
       });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);

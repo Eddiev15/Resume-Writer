@@ -1,36 +1,36 @@
 {
   "sourceFilename": "Eduardo_Vilchez_Resume_Stelvio (1).pdf",
   "sourceUploadId": "",
-  "capturedAt": "2026-07-22T21:32:40.277Z",
+  "capturedAt": "2026-07-23T23:36:20.746Z",
   "fonts": {
-    "heading": "Georgia, 'Times New Roman', serif",
-    "body": "Calibri, 'Segoe UI', Arial, sans-serif"
+    "heading": "'Calibri', 'Segoe UI', Arial, sans-serif",
+    "body": "'Calibri', 'Segoe UI', Arial, sans-serif"
   },
   "colors": {
     "ink": "#1a1a1a",
-    "accent": "#2c3e50",
+    "accent": "#2a4b7c",
     "muted": "#555555"
   },
   "marginsIn": {
-    "top": 0.6,
-    "right": 0.7,
-    "bottom": 0.6,
-    "left": 0.7
+    "top": 0.5,
+    "right": 0.6,
+    "bottom": 0.5,
+    "left": 0.6
   },
   "columns": 1,
   "sectionOrder": [
     "summary",
     "skills",
     "experience",
-    "certifications",
-    "languages",
-    "education"
+    "education",
+    "certifications"
   ],
   "headerStyle": "centered",
-  "nameSizePt": 20,
-  "bodySizePt": 10,
+  "nameSizePt": 24,
+  "bodySizePt": 10.5,
   "bulletMarker": "disc",
   "divider": "line",
-  "overrideCss": "/* Auto-generated from Eduardo_Vilchez_Resume_Stelvio (1).pdf */\n:root {\n  --ink: #1a1a1a;\n  --muted: #555555;\n  --accent: #2c3e50;\n  --serif: Georgia, 'Times New Roman', serif;\n  --sans: Calibri, 'Segoe UI', Arial, sans-serif;\n}\nhtml, body {\n  font-family: var(--sans);\n  font-size: 10pt;\n  color: var(--ink);\n}\n@page {\n  margin: 0.6in 0.7in 0.6in 0.7in;\n}\n.header {\n  text-align: center;\n  border-bottom: 1.5px solid #2c3e50;\n}\n.header h1 {\n  font-family: var(--serif);\n  font-size: 20pt;\n}\n.bullets li {\n  list-style-type: disc;\n}\n\n.skills ul{column-count:2;column-gap:1.5rem} h2{text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid #2c3e50;padding-bottom:2px} .job-header{display:flex;justify-content:space-between} .job-meta{color:#555555}\n",
-  "notes": "Traditional consulting/finance resume look: centered name header with contact line and tagline, uppercase serif section titles underlined with a thin rule, two-column skills grid, single-column body with right-aligned dates aligned to job titles, and disc bullets for accomplishments."
+  "overrideCss": "/* Auto-generated from Eduardo_Vilchez_Resume_Stelvio (1).pdf */\n:root {\n  --ink: #1a1a1a;\n  --muted: #555555;\n  --accent: #2a4b7c;\n  --serif: 'Calibri', 'Segoe UI', Arial, sans-serif;\n  --sans: 'Calibri', 'Segoe UI', Arial, sans-serif;\n}\nhtml, body {\n  margin: 0;\n  padding: 0;\n  font-family: var(--sans);\n  font-size: 10.5pt;\n  color: var(--ink);\n  line-height: 1.4;\n  -webkit-print-color-adjust: exact;\n  print-color-adjust: exact;\n}\n@page {\n  size: Letter;\n  margin: 0.5in 0.6in 0.5in 0.6in;\n}\n.doc {\n  max-width: 7.5in;\n  margin: 0 auto;\n}\n.header {\n  text-align: center;\n  border-bottom: 1.5px solid #2a4b7c;\n  padding-bottom: 8px;\n  margin-bottom: 14px;\n}\n.header h1 {\n  font-family: var(--serif);\n  font-size: 24pt;\n  margin: 0 0 4px;\n  font-weight: 700;\n}\n.contact {\n  color: var(--muted);\n  font-size: 9.5pt;\n  margin: 0;\n}\n.block {\n  margin-bottom: 12px;\n}\n.block h2,\nh2.section {\n  font-family: var(--serif);\n  font-size: 11pt;\n  font-weight: 700;\n  text-transform: uppercase;\n  letter-spacing: 0.06em;\n  margin: 0 0 6px;\n  padding-bottom: 2px;\n  border-bottom: 1px solid #2a4b7c;\n  color: var(--ink);\n}\n.summary {\n  margin: 0;\n}\n.skills ul,\nul.skills {\n  margin: 0;\n  padding-left: 1.1rem;\n  column-count: 2;\n  column-gap: 1.5rem;\n}\n.skills-line {\n  margin: 0 0 4px;\n}\n.role,\n.job {\n  margin-bottom: 10px;\n}\n.role-header,\n.job-header {\n  display: flex;\n  justify-content: space-between;\n  gap: 12px;\n  align-items: baseline;\n}\n.role-header h3,\n.job-header h3,\n.job-title {\n  margin: 0;\n  font-size: 10.5pt;\n  font-weight: 700;\n}\n.company {\n  margin: 0;\n  color: var(--muted);\n}\n.dates,\n.job-meta {\n  margin: 0;\n  color: var(--muted);\n  white-space: nowrap;\n  font-size: 9.5pt;\n}\n.bullets {\n  margin: 4px 0 0;\n  padding-left: 1.15rem;\n}\n.bullets li {\n  list-style-type: disc;\n  margin-bottom: 2px;\n}\n/* Aliases for Claude-captured class names */\n.page { max-width: 7.5in; margin: 0 auto; }\n.resume-header {\n  text-align: center;\n  border-bottom: 1.5px solid #2a4b7c;\n  padding-bottom: 8px;\n  margin-bottom: 14px;\n}\n.resume-header .name,\n.resume-header .full-name,\n.name,\n.full-name {\n  font-family: var(--serif);\n  font-size: 24pt;\n  margin: 0 0 4px;\n  font-weight: 700;\n  display: block;\n}\n.contact-line {\n  color: var(--muted);\n  font-size: 9.5pt;\n  margin: 0;\n}\n.section-title {\n  font-family: var(--serif);\n  font-size: 11pt;\n  font-weight: 700;\n  text-transform: uppercase;\n  letter-spacing: 0.06em;\n  margin: 0 0 6px;\n  padding-bottom: 2px;\n  border-bottom: 1px solid #2a4b7c;\n  color: var(--ink);\n}\n.summary-section,\n.skills-section,\n.experience,\nsection.summary,\nsection.education,\nsection.certifications {\n  margin-bottom: 12px;\n}\n\n* { box-sizing: border-box; margin: 0; padding: 0; } html, body { font-family: 'Calibri', 'Segoe UI', Arial, sans-serif; font-size: 10.5pt; color: #1a1a1a; line-height: 1.34; } .page { padding: 0.5in 0.6in; } header.resume-header { text-align: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid #2a4b7c; } header.resume-header h1 { font-size: 24pt; font-weight: 700; letter-spacing: 1px; color: #1a1a1a; text-transform: uppercase; } header.resume-header .contact-line { font-size: 9.5pt; color: #555555; margin-top: 5px; } section.block { margin-top: 12px; } section.block h2 { font-size: 11.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #2a4b7c; border-bottom: 1px solid #b8c4d6; padding-bottom: 2px; margin-bottom: 6px; } .summary { text-align: justify; } ul.skills { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 24px; margin-left: 2px; } ul.skills li { position: relative; padding-left: 14px; font-size: 10pt; } ul.skills li::before { content: '\\25AA'; position: absolute; left: 0; color: #2a4b7c; } .role, .job { margin-bottom: 9px; } .job-header, .role-header { display: flex; justify-content: space-between; align-items: baseline; } .job-header .company, .role-header .company { font-weight: 700; font-size: 10.5pt; color: #1a1a1a; } .job-header .title, .role-header .title { font-style: italic; color: #333333; font-size: 10pt; } .dates, .job-meta { font-size: 9.5pt; color: #555555; white-space: nowrap; font-weight: 600; } ul.bullets { list-style: none; margin: 3px 0 0 0; padding-left: 16px; } ul.bullets li { position: relative; padding-left: 4px; margin-bottom: 2px; } ul.bullets li::before { content: '\\2022'; position: absolute; left: -10px; color: #2a4b7c; } .edu-item, .cert-item { margin-bottom: 5px; display: flex; justify-content: space-between; align-items: baseline; } .edu-item .school, .cert-item .name { font-weight: 700; } .edu-item .meta, .cert-item .meta { font-size: 9.5pt; color: #555555; } @page { size: letter; margin: 0; }\n",
+  "notes": "Clean centered single-column layout with a navy accent. Uppercase name over a bold navy rule, uppercase section headers underlined by a thin rule, two-column square-bulleted skills, and space-between job headers with right-aligned dates.",
+  "hasTemplate": true
 }

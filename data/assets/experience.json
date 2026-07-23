@@ -1,32 +1,5 @@
 [
   {
-    "id": "role_northstar",
-    "company": "Northstar Analytics",
-    "title": "Senior Software Engineer",
-    "location": "Austin, TX (Hybrid)",
-    "start": "2022-03",
-    "end": "Present",
-    "summary": "Own backend services and data pipelines for a B2B analytics product."
-  },
-  {
-    "id": "role_brightline",
-    "company": "Brightline Health",
-    "title": "Software Engineer",
-    "location": "Remote",
-    "start": "2019-06",
-    "end": "2022-02",
-    "summary": "Built patient-facing web apps and internal tooling for care coordination."
-  },
-  {
-    "id": "role_orbit",
-    "company": "Orbit Labs",
-    "title": "Junior Developer",
-    "location": "Austin, TX",
-    "start": "2018-07",
-    "end": "2019-05",
-    "summary": "Contributed to early-stage SaaS product across full stack."
-  },
-  {
     "id": "eduardo_vilchez_resume_linkedin-2-_role_bfm",
     "company": "Build Financial Momentum",
     "title": "Product Lead",
@@ -78,7 +51,7 @@
     "location": "Miramar, FL",
     "start": "April 2019",
     "end": "March 2025",
-    "summary": "Owned the end-to-end internal admin platform — payments, onboarding, and supplier integration — for a global contingent-labor operation spanning 4 markets, 300 suppliers, 500k transactions per year, and 5 internal finance and ops orgs."
+    "summary": "Owned the end-to-end internal admin platform \u2014 payments, onboarding, and supplier integration \u2014 for a global contingent-labor operation spanning 4 markets, 300 suppliers, 500k transactions per year, and 5 internal finance and ops orgs."
   },
   {
     "id": "eduardo_vilchez_resume_iru_seniorpm_connect_role_pwc",

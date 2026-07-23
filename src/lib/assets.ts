@@ -23,6 +23,47 @@ export type AssetLibrary = {
   coverLetterBlocks: CoverLetterBlock[];
 };
 
+const SAMPLE_ROLE_IDS = new Set([
+  "role_northstar",
+  "role_brightline",
+  "role_orbit",
+]);
+
+const SAMPLE_COMPANY_MARKERS = [
+  "northstar analytics",
+  "brightline health",
+  "orbit labs",
+];
+
+function isSampleText(text: string): boolean {
+  const lower = text.toLowerCase();
+  return SAMPLE_COMPANY_MARKERS.some((m) => lower.includes(m));
+}
+
+/** Drop leftover demo/seed assets so they never enter drafts. */
+export function filterSampleAssets(library: AssetLibrary): AssetLibrary {
+  const roles = library.roles.filter((r) => !SAMPLE_ROLE_IDS.has(r.id));
+  const roleIds = new Set(roles.map((r) => r.id));
+  const bullets = library.bullets.filter(
+    (b) =>
+      b.source !== "sample" &&
+      !SAMPLE_ROLE_IDS.has(b.roleId) &&
+      roleIds.has(b.roleId) &&
+      !isSampleText(b.text),
+  );
+  const summaries = library.summaries.filter((s) => !isSampleText(s.text));
+  const coverLetterBlocks = library.coverLetterBlocks.filter(
+    (c) => !isSampleText(c.text),
+  );
+  return {
+    roles,
+    bullets,
+    summaries,
+    skills: library.skills,
+    coverLetterBlocks,
+  };
+}
+
 export async function loadAssetLibrary(): Promise<AssetLibrary> {
   const [rolesRaw, bulletsRaw, summariesRaw, skillsRaw, coverRaw] =
     await Promise.all([
@@ -33,7 +74,7 @@ export async function loadAssetLibrary(): Promise<AssetLibrary> {
       readFile(dataPath("assets", "cover-letter-blocks.json"), "utf8"),
     ]);
 
-  return {
+  const loaded: AssetLibrary = {
     roles: z.array(RoleSchema).parse(JSON.parse(rolesRaw)),
     bullets: z.array(BulletAssetSchema).parse(JSON.parse(bulletsRaw)),
     summaries: z.array(SummaryAssetSchema).parse(JSON.parse(summariesRaw)),
@@ -42,6 +83,7 @@ export async function loadAssetLibrary(): Promise<AssetLibrary> {
       .array(CoverLetterBlockSchema)
       .parse(JSON.parse(coverRaw)),
   };
+  return filterSampleAssets(loaded);
 }
 
 function normalize(text: string): string {

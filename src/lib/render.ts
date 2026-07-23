@@ -1,5 +1,10 @@
 import { readFile } from "fs/promises";
-import { loadLayoutOverrideCss } from "./agent/layout";
+import {
+  loadActiveLayout,
+  loadLayoutOverrideCss,
+  loadResumeTemplate,
+  type LayoutSpec,
+} from "./agent/layout";
 import { loadProfile } from "./profile";
 import { templatesPath } from "./paths";
 import type { ApplicationDraft, Profile } from "./types";
@@ -39,17 +44,19 @@ function fill(template: string, vars: Record<string, string>): string {
   return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => vars[key] ?? "");
 }
 
-async function loadTemplate(name: string): Promise<string> {
+async function loadFallbackTemplate(name: string): Promise<string> {
   return readFile(templatesPath(name), "utf8");
 }
 
-async function loadStyles(): Promise<string> {
-  const [base, overrides] = await Promise.all([
-    readFile(templatesPath("styles.css"), "utf8"),
-    loadLayoutOverrideCss(),
-  ]);
-  if (!overrides.trim()) return base;
-  return `${base}\n\n/* Active layout overrides from uploaded resume */\n${overrides}\n`;
+async function loadStyles(layout: LayoutSpec | null): Promise<string> {
+  const overrides = await loadLayoutOverrideCss();
+  if (overrides.trim()) {
+    // Captured CSS is the source of truth for aesthetic recreation.
+    return overrides;
+  }
+  const base = await readFile(templatesPath("styles.css"), "utf8");
+  if (!layout) return base;
+  return base;
 }
 
 function contactLine(profile: Profile): string {
@@ -63,30 +70,38 @@ function contactLine(profile: Profile): string {
 }
 
 function renderSkillsHtml(draft: ApplicationDraft): string {
-  if (draft.skills.skillItems && draft.skills.skillItems.length > 0) {
-    return `<p class="skills-line">${escapeHtml(draft.skills.skillItems.join(" · "))}</p>`;
+  const items =
+    draft.skills.skillItems && draft.skills.skillItems.length > 0
+      ? draft.skills.skillItems
+      : draft.skills.text
+          .split(/\n|·|,/)
+          .map((s) => s.replace(/^[^:]+:\s*/, "").trim())
+          .filter(Boolean);
+
+  if (items.length === 0) {
+    return `<p class="skills-line">${escapeHtml(draft.skills.text)}</p>`;
   }
-  return draft.skills.text
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => `<p class="skills-line">${escapeHtml(line)}</p>`)
-    .join("\n");
+
+  return `<ul class="skills">
+${items.map((item) => `  <li>${escapeHtml(item)}</li>`).join("\n")}
+</ul>`;
 }
 
 function renderExperienceHtml(draft: ApplicationDraft): string {
   return draft.experience
+    .filter((role) => role.bullets.length > 0)
     .map((role) => {
       const bullets = role.bullets
         .map((b) => `<li>${escapeHtml(b.text)}</li>`)
         .join("\n");
       const loc = role.location ? ` · ${escapeHtml(role.location)}` : "";
-      return `<section class="role">
-  <div class="role-header">
+      return `<section class="role job">
+  <div class="role-header job-header">
     <div>
-      <h3>${escapeHtml(role.title)}</h3>
+      <h3 class="job-title">${escapeHtml(role.title)}</h3>
       <p class="company">${escapeHtml(role.company)}${loc}</p>
     </div>
-    <p class="dates">${escapeHtml(formatMonth(role.start))} – ${escapeHtml(formatMonth(role.end))}</p>
+    <p class="dates job-meta">${escapeHtml(formatMonth(role.start))} – ${escapeHtml(formatMonth(role.end))}</p>
   </div>
   <ul class="bullets">
     ${bullets}
@@ -96,22 +111,21 @@ function renderExperienceHtml(draft: ApplicationDraft): string {
     .join("\n");
 }
 
-function renderEducationHtml(profile: Profile): string {
-  if (!profile.education.length) return "";
-  const items = profile.education
+function renderEducationItems(profile: Profile): string {
+  return profile.education
     .map((edu) => {
       const field = edu.field ? `, ${escapeHtml(edu.field)}` : "";
       const years =
         edu.start || edu.end
-          ? `<span class="dates">${escapeHtml(edu.start)}${
+          ? `<span class="dates job-meta">${escapeHtml(edu.start)}${
               edu.end ? ` – ${escapeHtml(edu.end)}` : ""
             }</span>`
           : "";
       const details = edu.details.length
         ? `<p class="muted">${escapeHtml(edu.details.join(" · "))}</p>`
         : "";
-      return `<div class="edu-item">
-  <div class="role-header">
+      return `<div class="edu-item role job">
+  <div class="role-header job-header">
     <div>
       <h3>${escapeHtml(edu.school)}</h3>
       <p class="company">${escapeHtml(edu.degree)}${field}</p>
@@ -122,13 +136,19 @@ function renderEducationHtml(profile: Profile): string {
 </div>`;
     })
     .join("\n");
+}
+
+function renderEducationHtml(profile: Profile, bare: boolean): string {
+  if (!profile.education.length) return "";
+  const items = renderEducationItems(profile);
+  if (bare) return items;
   return `<section class="block">
   <h2>Education</h2>
   ${items}
 </section>`;
 }
 
-function renderCertsHtml(profile: Profile): string {
+function renderCertsHtml(profile: Profile, bare: boolean): string {
   if (!profile.certifications.length) return "";
   const items = profile.certifications
     .map((c) => {
@@ -138,31 +158,74 @@ function renderCertsHtml(profile: Profile): string {
       }</li>`;
     })
     .join("\n");
+  if (bare) return `<ul class="certs">${items}</ul>`;
   return `<section class="block">
   <h2>Certifications</h2>
   <ul class="certs">${items}</ul>
 </section>`;
 }
 
+function templateHasSectionHeading(
+  template: string,
+  heading: string,
+  placeholder: string,
+): boolean {
+  const re = new RegExp(
+    `<h2[^>]*>\\s*${heading}\\s*<\\/h2>[\\s\\S]{0,160}${placeholder.replace(/[{}]/g, "\\$&")}`,
+    "i",
+  );
+  return re.test(template);
+}
+
+function orderSections(
+  template: string,
+  order: string[] | undefined,
+): string {
+  if (!order?.length) return template;
+  // Template already encodes order from Claude; no rewrite needed when placeholders are inline.
+  return template;
+}
+
 export async function renderResumeHtml(
   draft: ApplicationDraft,
   profile?: Profile,
 ): Promise<string> {
-  const [template, styles, loadedProfile] = await Promise.all([
-    loadTemplate("resume.html"),
-    loadStyles(),
+  const [capturedTemplate, layout, loadedProfile] = await Promise.all([
+    loadResumeTemplate(),
+    loadActiveLayout(),
     profile ? Promise.resolve(profile) : loadProfile(),
   ]);
+
+  const template = orderSections(
+    capturedTemplate || (await loadFallbackTemplate("resume.html")),
+    layout?.sectionOrder,
+  );
+  const styles = await loadStyles(layout);
+  const educationBare = templateHasSectionHeading(
+    template,
+    "Education",
+    "{{educationHtml}}",
+  );
+  const certsBare = templateHasSectionHeading(
+    template,
+    "Certifications",
+    "{{certificationsHtml}}",
+  );
+  const summaryAlreadyWrapped = /<p[^>]*>\s*\{\{summary\}\}\s*<\/p>/i.test(
+    template,
+  );
 
   return fill(template, {
     styles,
     fullName: escapeHtml(loadedProfile.fullName),
     contactLine: contactLine(loadedProfile),
-    summary: escapeHtml(draft.summary.text),
+    summary: summaryAlreadyWrapped
+      ? escapeHtml(draft.summary.text)
+      : `<p class="summary">${escapeHtml(draft.summary.text)}</p>`,
     skillsHtml: renderSkillsHtml(draft),
     experienceHtml: renderExperienceHtml(draft),
-    educationHtml: renderEducationHtml(loadedProfile),
-    certificationsHtml: renderCertsHtml(loadedProfile),
+    educationHtml: renderEducationHtml(loadedProfile, educationBare),
+    certificationsHtml: renderCertsHtml(loadedProfile, certsBare),
     company: escapeHtml(draft.company),
     roleTitle: escapeHtml(draft.roleTitle),
   });
@@ -172,11 +235,12 @@ export async function renderCoverLetterHtml(
   draft: ApplicationDraft,
   profile?: Profile,
 ): Promise<string> {
-  const [template, styles, loadedProfile] = await Promise.all([
-    loadTemplate("cover-letter.html"),
-    loadStyles(),
+  const [template, layout, loadedProfile] = await Promise.all([
+    loadFallbackTemplate("cover-letter.html"),
+    loadActiveLayout(),
     profile ? Promise.resolve(profile) : loadProfile(),
   ]);
+  const styles = await loadStyles(layout);
 
   const today = new Date().toLocaleDateString("en-US", {
     year: "numeric",

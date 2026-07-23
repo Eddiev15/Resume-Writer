@@ -439,6 +439,10 @@ export default function HomePage() {
   );
   const [draft, setDraft] = useState<ApplicationDraft | null>(null);
   const [mode, setMode] = useState<"llm" | "heuristic" | "agent" | null>(null);
+  const [previewHtml, setPreviewHtml] = useState<string | null>(null);
+  const [previewLayoutSource, setPreviewLayoutSource] = useState<string | null>(
+    null,
+  );
   const [busy, setBusy] = useState(false);
   const [fetching, setFetching] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
@@ -507,6 +511,35 @@ export default function HomePage() {
       // storage full / private mode
     }
   }, [url, postingText, company, roleTitle, notes, sourceUrl, intakeMethod]);
+
+  useEffect(() => {
+    if (step !== "review" || !draft?.id) {
+      setPreviewHtml(null);
+      setPreviewLayoutSource(null);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      fetch(`/api/draft/preview?id=${encodeURIComponent(draft.id)}`)
+        .then((r) => r.json())
+        .then((data) => {
+          if (cancelled) return;
+          if (typeof data.html === "string") {
+            setPreviewHtml(data.html);
+            setPreviewLayoutSource(
+              typeof data.layoutSource === "string" ? data.layoutSource : null,
+            );
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setPreviewHtml(null);
+        });
+    }, 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [step, draft]);
 
   useEffect(() => {
     const sourceUrl = draft?.sourceUrl;
@@ -1195,6 +1228,25 @@ export default function HomePage() {
             </div>
           </div>
 
+          <h3 className={styles.sectionTitle}>Layout preview</h3>
+          <p className={styles.hint}>
+            Layout preview (from uploaded format guide:{" "}
+            {previewLayoutSource ||
+              draft.agentTrace?.layoutSource ||
+              "default template"}
+            )
+          </p>
+          {previewHtml ? (
+            <iframe
+              className={styles.resumePreview}
+              title="Resume layout preview"
+              sandbox=""
+              srcDoc={previewHtml}
+            />
+          ) : (
+            <p className={styles.meta}>Building layout preview…</p>
+          )}
+
           {draft.agentTrace?.steps?.length ? (
             <>
               <h3 className={styles.sectionTitle}>Agent steps</h3>
@@ -1336,11 +1388,17 @@ export default function HomePage() {
           />
 
           <h3 className={styles.sectionTitle}>Experience</h3>
-          {draft.experience.map((role) => (
+          {draft.experience
+            .filter((role) => role.bullets.length > 0)
+            .map((role) => (
             <div key={role.roleId} className={styles.roleBlock}>
               <h4>
                 {role.title} · {role.company}
               </h4>
+              <p className={styles.meta}>
+                {[role.start, role.end].filter(Boolean).join(" – ")}
+                {role.location ? ` · ${role.location}` : ""}
+              </p>
               {role.bullets.map((bullet) => (
                 <BulletCard
                   key={bullet.bulletId}

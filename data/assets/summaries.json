@@ -18,7 +18,7 @@
   },
   {
     "id": "sum_fullstack",
-    "text": "Full-stack engineer focused on product-facing web apps and well-tested APIs. Comfortable owning features end-to-end—from React UX to Node services, integrations, and production observability.",
+    "text": "Full-stack engineer focused on product-facing web apps and well-tested APIs. Comfortable owning features end-to-end\u2014from React UX to Node services, integrations, and production observability.",
     "themes": [
       "fullstack",
       "frontend",
@@ -83,7 +83,7 @@
   },
   {
     "id": "eduardo_vilchez_resume_iru_seniorpm_connect_sum_platform_pm",
-    "text": "Senior Product Manager and CPA specializing in platform, integrations, and workflow automation — scaling internal admin systems into reliable, customer-facing platforms with an API-first, AI-native approach.",
+    "text": "Senior Product Manager and CPA specializing in platform, integrations, and workflow automation \u2014 scaling internal admin systems into reliable, customer-facing platforms with an API-first, AI-native approach.",
     "themes": [
       "platform",
       "integrations",
@@ -148,22 +148,74 @@
     "frozen": true
   },
   {
-    "id": "agent_app_mrwnhsow_w6c6z_sum_1",
-    "text": "Vice President, Product Manager - Payments | Owning money movement platforms end-to-end. Drive payments product strategy and roadmap from discovery through launch, partnering across engineering, risk, and compliance to improve reliability and customer experience at JPMorgan Chase.",
+    "id": "agent_app_mry3douu_1l3k4_sum_1",
+    "text": "Senior Product Manager, Applied AI | Turning Complex Financial Workflows Into Faster, Safer, Control-Ready Products\nDriving discovery and delivery of applied AI and human-in-the-loop workflows that improve speed, quality, and control readiness for co-branded card products at JPMorgan Chase.",
     "themes": [
-      "Payments and money movement",
-      "Platform product management",
-      "End-to-end product ownership"
+      "Applied generative AI product management",
+      "Automation and agent-enabled workflows",
+      "Human-in-the-loop decision systems",
+      "Responsible AI governance and controls"
     ],
     "keywords": [
-      "payments",
-      "money movement",
-      "platform products",
-      "product strategy",
-      "roadmap",
-      "discovery to launch",
-      "risk",
-      "compliance"
+      "applied AI",
+      "human-in-the-loop",
+      "control-ready",
+      "co-branded cards",
+      "responsible AI"
+    ],
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mry41aeb_dao6m_sum_1",
+    "text": "Senior Product Manager, Applied AI | Building Trusted, Control-Ready AI Products at Scale\nLeading discovery and delivery of applied generative AI and agent-enabled workflows to improve speed, quality, and control readiness across the product lifecycle for JPMorgan Chase.",
+    "themes": [
+      "Applied generative AI product management",
+      "Responsible AI governance and controls",
+      "Outcome-driven delivery and measurable value"
+    ],
+    "keywords": [
+      "generative AI",
+      "applied AI",
+      "automation agents",
+      "responsible AI",
+      "product roadmap",
+      "KPIs"
+    ],
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mry45la0_bwxjd_sum_1",
+    "text": "Senior Product Manager, Applied AI | Trusted Automation for Regulated Financial Products\nDrive discovery and iterative delivery of generative AI and human-in-the-loop workflows, embedding responsible-AI governance and measurable outcomes across the co-branded card lifecycle at JPMorgan Chase.",
+    "themes": [
+      "Applied generative AI product management",
+      "Outcome-driven delivery and measurable value",
+      "Responsible AI and governance"
+    ],
+    "keywords": [
+      "Generative AI",
+      "Applied AI",
+      "Human-in-the-loop",
+      "Responsible AI",
+      "Regulated environment",
+      "KPIs",
+      "MVP"
+    ],
+    "frozen": false
+  },
+  {
+    "id": "agent_app_mry4qpi7_vfx1v_sum_1",
+    "text": "Senior Product Manager, CPA | Applied AI and Automation for Regulated Financial Products. I drive discovery and delivery of AI-enabled, human-in-the-loop workflows that turn complex processes into faster, safer, compliant experiences.",
+    "themes": [
+      "Applied generative AI and automation for product lifecycle",
+      "Responsible AI governance and control readiness",
+      "Cross-functional delivery across business, tech, legal, risk, compliance"
+    ],
+    "keywords": [
+      "applied AI",
+      "human-in-the-loop",
+      "automation agents",
+      "governance",
+      "agile"
     ],
     "frozen": false
   }

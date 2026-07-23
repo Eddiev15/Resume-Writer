@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{fullName}} — Resume</title>
+    <style>
+{{styles}}
+    </style>
+  </head>
+  <body>
+    <article class="doc">
+      <header class="header">
+        <h1>{{fullName}}</h1>
+        <p class="contact">{{contactLine}}</p>
+      </header>
+
+      <section class="block">
+        <h2>Summary</h2>
+        <p class="summary">{{summary}}</p>
+      </section>
+
+      <section class="block">
+        <h2>Skills</h2>
+        {{skillsHtml}}
+      </section>
+
+      <section class="block">
+        <h2>Experience</h2>
+        {{experienceHtml}}
+      </section>
+
+      {{educationHtml}}
+      {{certificationsHtml}}
+    </article>
+  </body>
+</html>

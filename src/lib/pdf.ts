@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { chromium } from "playwright";
+import { loadActiveLayout } from "./agent/layout";
 import { applicationsPath } from "./paths";
 import { renderCoverLetterHtml, renderResumeHtml } from "./render";
 import type { ApplicationDraft } from "./types";
@@ -15,15 +16,32 @@ export type ExportResult = {
 };
 
 async function htmlToPdf(html: string, outPath: string): Promise<void> {
+  const layout = await loadActiveLayout();
+  const hasPageRule = /@page\s*\{/.test(html);
+  const margins = layout?.marginsIn ?? {
+    top: 0.55,
+    right: 0.6,
+    bottom: 0.55,
+    left: 0.6,
+  };
+
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage();
     await page.setContent(html, { waitUntil: "networkidle" });
+    // When layout CSS defines @page, let it own margins (avoid double inset).
     await page.pdf({
       path: outPath,
       format: "Letter",
       printBackground: true,
-      margin: { top: "0.55in", right: "0.6in", bottom: "0.55in", left: "0.6in" },
+      margin: hasPageRule
+        ? { top: "0", right: "0", bottom: "0", left: "0" }
+        : {
+            top: `${margins.top}in`,
+            right: `${margins.right}in`,
+            bottom: `${margins.bottom}in`,
+            left: `${margins.left}in`,
+          },
     });
   } finally {
     await browser.close();

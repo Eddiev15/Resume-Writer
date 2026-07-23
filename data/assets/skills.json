@@ -395,70 +395,344 @@
     ]
   },
   {
-    "id": "agent_app_mrwnhsow_w6c6z_sk_1",
-    "label": "Payments Product Strategy",
+    "id": "agent_app_mry3douu_1l3k4_sk_1",
+    "label": "Applied AI Delivery",
     "items": [],
     "themes": [
-      "Payments and money movement",
-      "Platform product management"
+      "Applied generative AI product management",
+      "Automation and agent-enabled workflows"
     ],
     "keywords": [
-      "payments",
-      "money movement",
-      "product strategy"
+      "generative artificial intelligence",
+      "applied AI",
+      "automation agents",
+      "MVP"
     ]
   },
   {
-    "id": "agent_app_mrwnhsow_w6c6z_sk_2",
-    "label": "Roadmap Ownership",
+    "id": "agent_app_mry3douu_1l3k4_sk_2",
+    "label": "Workflow Decomposition",
     "items": [],
     "themes": [
-      "End-to-end product ownership",
-      "Platform product management"
+      "Human-in-the-loop decision systems",
+      "Automation and agent-enabled workflows"
     ],
     "keywords": [
-      "roadmap",
-      "discovery to launch",
-      "platform products"
+      "human-in-the-loop",
+      "workflow orchestration",
+      "acceptance criteria"
     ]
   },
   {
-    "id": "agent_app_mrwnhsow_w6c6z_sk_3",
-    "label": "Cross-Functional Leadership",
+    "id": "agent_app_mry3douu_1l3k4_sk_3",
+    "label": "Responsible AI Governance",
     "items": [],
     "themes": [
-      "Cross-functional leadership"
+      "Responsible AI governance and controls"
     ],
     "keywords": [
-      "engineering",
+      "responsible AI",
+      "explainability",
+      "audit trails",
+      "control evidence",
+      "regulatory"
+    ]
+  },
+  {
+    "id": "agent_app_mry3douu_1l3k4_sk_4",
+    "label": "Cross-Functional Alignment",
+    "items": [],
+    "themes": [
+      "Cross-functional leadership in regulated financial services"
+    ],
+    "keywords": [
+      "cross-functional",
       "risk",
+      "legal",
       "compliance",
-      "operations"
+      "engineering"
     ]
   },
   {
-    "id": "agent_app_mrwnhsow_w6c6z_sk_4",
-    "label": "Data-Driven Prioritization",
+    "id": "agent_app_mry3douu_1l3k4_sk_5",
+    "label": "Outcome-Driven Prioritization",
     "items": [],
     "themes": [
-      "Data-driven prioritization"
+      "Outcome-driven delivery and measurable value"
     ],
     "keywords": [
+      "KPIs",
+      "backlog",
+      "adoption",
+      "time saved",
+      "throughput"
+    ]
+  },
+  {
+    "id": "agent_app_mry41aeb_dao6m_sk_1",
+    "label": "Applied AI Delivery",
+    "items": [
+      "Agentic AI orchestration",
+      "RAG pipelines",
+      "Human-in-the-loop workflows"
+    ],
+    "themes": [
+      "Applied generative AI product management",
+      "Automation and agent-enabled workflows"
+    ],
+    "keywords": [
+      "generative AI",
+      "applied AI",
+      "automation agents",
+      "human-in-the-loop",
+      "workflow orchestration"
+    ]
+  },
+  {
+    "id": "agent_app_mry41aeb_dao6m_sk_2",
+    "label": "Responsible AI Governance",
+    "items": [
+      "Controls and auditability",
+      "Data lineage and validation",
+      "Risk and compliance alignment"
+    ],
+    "themes": [
+      "Responsible AI governance and controls"
+    ],
+    "keywords": [
+      "responsible AI",
+      "audit trails",
+      "control evidence",
+      "regulatory compliance",
+      "data privacy"
+    ]
+  },
+  {
+    "id": "agent_app_mry41aeb_dao6m_sk_3",
+    "label": "Workflow Requirements Translation",
+    "items": [
+      "Requirements definition",
+      "Acceptance criteria",
+      "Exception and approval paths"
+    ],
+    "themes": [
+      "Outcome-driven delivery and measurable value"
+    ],
+    "keywords": [
+      "MVP",
+      "agile",
+      "workflow orchestration",
+      "product roadmap"
+    ]
+  },
+  {
+    "id": "agent_app_mry41aeb_dao6m_sk_4",
+    "label": "KPI Definition And Tracking",
+    "items": [
+      "Adoption metrics",
+      "Time-saved and accuracy KPIs",
+      "OKR monitoring"
+    ],
+    "themes": [
+      "Outcome-driven delivery and measurable value"
+    ],
+    "keywords": [
+      "KPIs",
+      "adoption",
       "data-driven prioritization",
-      "reliability"
+      "impact measurement"
     ]
   },
   {
-    "id": "agent_app_mrwnhsow_w6c6z_sk_5",
-    "label": "Reliability And Compliance",
-    "items": [],
+    "id": "agent_app_mry41aeb_dao6m_sk_5",
+    "label": "Cross-Functional Alignment",
+    "items": [
+      "Stakeholder influence without authority",
+      "Risk, legal, engineering, ops partnership",
+      "Enablement and change management"
+    ],
     "themes": [
-      "Reliability and customer experience"
+      "Cross-functional leadership in regulated financial services"
     ],
     "keywords": [
-      "reliability",
-      "compliance",
-      "customer experience"
+      "stakeholder alignment",
+      "change management",
+      "Consumer & Community Banking",
+      "regulatory compliance"
+    ]
+  },
+  {
+    "id": "agent_app_mry45la0_bwxjd_sk_1",
+    "label": "Applied AI Product Delivery",
+    "items": [
+      "Generative AI product management",
+      "Agentic workflow orchestration",
+      "Human-in-the-loop systems"
+    ],
+    "themes": [
+      "Applied generative AI product management",
+      "Automation and agent-enabled workflows"
+    ],
+    "keywords": [
+      "Generative AI",
+      "Agentic workflows",
+      "Human-in-the-loop"
+    ]
+  },
+  {
+    "id": "agent_app_mry45la0_bwxjd_sk_2",
+    "label": "Responsible AI Governance",
+    "items": [
+      "Controls and auditability",
+      "Audit trails",
+      "Risk management"
+    ],
+    "themes": [
+      "Responsible AI and governance",
+      "Cross-functional leadership in regulated environments"
+    ],
+    "keywords": [
+      "Responsible AI",
+      "Audit trails",
+      "Control evidence",
+      "Explainability"
+    ]
+  },
+  {
+    "id": "agent_app_mry45la0_bwxjd_sk_3",
+    "label": "Workflow Requirements Translation",
+    "items": [
+      "Complex process mapping",
+      "Acceptance criteria",
+      "Exception paths"
+    ],
+    "themes": [
+      "Outcome-driven delivery and measurable value",
+      "Automation and agent-enabled workflows"
+    ],
+    "keywords": [
+      "Backlog",
+      "Workflow orchestration",
+      "MVP",
+      "Automation"
+    ]
+  },
+  {
+    "id": "agent_app_mry45la0_bwxjd_sk_4",
+    "label": "Data-Driven Prioritization",
+    "items": [
+      "KPI definition",
+      "Analytics buildout",
+      "Roadmap sequencing"
+    ],
+    "themes": [
+      "Outcome-driven delivery and measurable value"
+    ],
+    "keywords": [
+      "KPIs (adoption, time saved, accuracy, throughput)",
+      "Product roadmap",
+      "Backlog"
+    ]
+  },
+  {
+    "id": "agent_app_mry45la0_bwxjd_sk_5",
+    "label": "Cross-Functional Alignment",
+    "items": [
+      "Stakeholder alignment",
+      "Influence without authority",
+      "Steering committees"
+    ],
+    "themes": [
+      "Cross-functional leadership in regulated environments"
+    ],
+    "keywords": [
+      "Risk and compliance",
+      "Payments",
+      "Stakeholder alignment"
+    ]
+  },
+  {
+    "id": "agent_app_mry4qpi7_vfx1v_sk_1",
+    "label": "Applied AI Delivery",
+    "items": [
+      "Built agentic AI orchestration and data pipelines to automate end-to-end business workflows",
+      "Used Cursor, Claude, RAG pipelines, and Lovable to prototype and validate solutions rapidly"
+    ],
+    "themes": [
+      "Applied generative AI and automation for product lifecycle",
+      "Agent-enabled and human-in-the-loop workflows"
+    ],
+    "keywords": [
+      "applied AI",
+      "automation agents",
+      "human-in-the-loop",
+      "MVP"
+    ]
+  },
+  {
+    "id": "agent_app_mry4qpi7_vfx1v_sk_2",
+    "label": "Responsible AI Governance",
+    "items": [
+      "Translated multi-jurisdictional rules into validation logic with control readiness",
+      "SOX testing, control gap remediation, and audit-ready delivery"
+    ],
+    "themes": [
+      "Responsible AI governance and control readiness"
+    ],
+    "keywords": [
+      "responsible AI",
+      "control evidence",
+      "audit trails",
+      "governance"
+    ]
+  },
+  {
+    "id": "agent_app_mry4qpi7_vfx1v_sk_3",
+    "label": "Cross-Functional Alignment",
+    "items": [
+      "Drove consensus across finance, tax, engineering, ops, and CFO-level steering committees",
+      "Coordinated stakeholders to unblock scope and findings"
+    ],
+    "themes": [
+      "Cross-functional delivery across business, tech, legal, risk, compliance"
+    ],
+    "keywords": [
+      "cross-functional leadership",
+      "influence without authority"
+    ]
+  },
+  {
+    "id": "agent_app_mry4qpi7_vfx1v_sk_4",
+    "label": "Outcome-Driven Discovery",
+    "items": [
+      "Ran primary research and user interviews to define offerings",
+      "Iterated delivery model on sales signal and funnel metrics"
+    ],
+    "themes": [
+      "Outcome-driven product discovery and iterative agile delivery"
+    ],
+    "keywords": [
+      "product discovery",
+      "MVP",
+      "agile",
+      "backlog"
+    ]
+  },
+  {
+    "id": "agent_app_mry4qpi7_vfx1v_sk_5",
+    "label": "KPI Definition and Tracking",
+    "items": [
+      "Stood up analytics with SQL, dbt, Looker to track funnel and delivery metrics",
+      "Defined KPIs enabling data-driven roadmap calls"
+    ],
+    "themes": [
+      "Data-driven prioritization and impact measurement"
+    ],
+    "keywords": [
+      "KPIs",
+      "adoption",
+      "time saved",
+      "data-driven prioritization"
     ]
   }
 ]

@@ -236,6 +236,15 @@
   margin-bottom: 8px;
 }
 
+.resumePreview {
+  width: 100%;
+  min-height: 920px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  margin: 8px 0 18px;
+}
+
 .meta {
   margin: 4px 0 0;
   color: var(--muted);

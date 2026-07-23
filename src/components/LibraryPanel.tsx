@@ -249,6 +249,27 @@ export function LibraryPanel({
     }
   }
 
+  async function recaptureLayout() {
+    setBusy(true);
+    onError(null);
+    onWarning(null);
+    onStatus("Re-capturing format guide from last uploaded resume…");
+    try {
+      const res = await fetch("/api/library/layout/recapture", {
+        method: "POST",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Layout re-capture failed");
+      await refresh();
+      onStatus(data.message || "Format guide re-captured.");
+    } catch (err) {
+      onError(err instanceof Error ? err.message : String(err));
+      onStatus(null);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function restoreBackup(file: File) {
     setBusy(true);
     onError(null);
@@ -388,6 +409,16 @@ export function LibraryPanel({
         guide for export. Compose later runs an agent that only keeps components
         at ≥80% fit (or authors grounded ones when none qualify).
       </p>
+      <div className={styles.row}>
+        <button
+          type="button"
+          className={`${styles.btn} ${styles.btnGhost}`}
+          disabled={busy || !anthropicConfigured}
+          onClick={() => void recaptureLayout()}
+        >
+          Re-capture layout from last upload
+        </button>
+      </div>
       <label className={styles.checkLabel}>
         <input
           type="checkbox"
