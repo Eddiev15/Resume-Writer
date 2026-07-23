@@ -31,7 +31,44 @@ import {
   heuristicFitPercent,
   meetsFitThreshold,
 } from "./fit";
-import { loadActiveLayout } from "./layout";
+import { loadActiveLayout, type LayoutSpec } from "./layout";
+
+const MAX_QA_REVISE_ROUNDS = 2;
+
+const QaReviseTargetSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("summary"),
+    instruction: z.string(),
+  }),
+  z.object({
+    type: z.literal("skills"),
+    instruction: z.string(),
+  }),
+  z.object({
+    type: z.literal("bullet"),
+    roleId: z.string(),
+    bulletId: z.string(),
+    instruction: z.string(),
+  }),
+  z.object({
+    type: z.literal("cover"),
+    part: z.enum(["opener", "closer", "proof"]),
+    index: z.number().int().nonnegative().optional(),
+    instruction: z.string(),
+  }),
+]);
+
+const QaVerdictSchema = z.object({
+  pass: z.boolean(),
+  groundingIssues: z.array(z.string()).default([]),
+  qualityIssues: z.array(z.string()).default([]),
+  aestheticIssues: z.array(z.string()).default([]),
+  reviseTargets: z.array(QaReviseTargetSchema).default([]),
+  notes: z.array(z.string()).default([]),
+});
+
+type QaVerdict = z.infer<typeof QaVerdictSchema>;
+type QaReviseTarget = z.infer<typeof QaReviseTargetSchema>;
 
 export type AgentGenerateInput = {
   postingText: string;
@@ -148,6 +185,185 @@ function normalizeAuthoredPayload(raw: unknown): z.infer<typeof AuthoredPayloadS
 
 function newDraftId(): string {
   return `app_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+const STOPWORDS = new Set([
+  "with",
+  "from",
+  "that",
+  "this",
+  "have",
+  "been",
+  "were",
+  "their",
+  "about",
+  "into",
+  "through",
+  "using",
+  "across",
+  "while",
+  "where",
+  "which",
+  "would",
+  "could",
+  "should",
+  "company",
+  "role",
+  "team",
+  "teams",
+  "product",
+  "products",
+  "platform",
+  "systems",
+  "system",
+  "led",
+  "built",
+  "drove",
+  "owned",
+  "managed",
+]);
+
+function buildGroundingHaystack(
+  experienceCorpus: string,
+  library: AssetLibrary,
+): string {
+  const parts = [experienceCorpus];
+  for (const role of library.roles) {
+    parts.push(role.company, role.title, role.location ?? "", role.summary ?? "");
+  }
+  for (const s of library.summaries) parts.push(s.text);
+  for (const sk of library.skills) {
+    parts.push(sk.label, ...sk.items);
+  }
+  for (const b of library.bullets) parts.push(b.text, ...(b.metrics ?? []));
+  for (const c of library.coverLetterBlocks) parts.push(c.text);
+  return parts.join("\n").toLowerCase();
+}
+
+function extractDistinctiveClaims(text: string): string[] {
+  const claims: string[] = [];
+  const metricRe =
+    /\$[\d,.]+[mkb]?|\b\d{1,3}(?:,\d{3})+(?:\+)?%?|\b\d+(?:\.\d+)?%|\b\d+\+?\s*(?:users|customers|engineers|employees|teams|years|months)/gi;
+  for (const m of text.matchAll(metricRe)) {
+    claims.push(m[0].trim());
+  }
+  const properRe =
+    /\b([A-Z][a-zA-Z0-9&./-]{1,}(?:\s+[A-Z][a-zA-Z0-9&./-]{1,}){1,4})\b/g;
+  for (const m of text.matchAll(properRe)) {
+    const phrase = m[1]!.trim();
+    if (phrase.length < 4) continue;
+    if (/^(I|The|A|An|My|Our|This|That|Senior|Product|Manager)\b/.test(phrase)) {
+      continue;
+    }
+    claims.push(phrase);
+  }
+  return claims;
+}
+
+function claimSupported(claim: string, haystack: string): boolean {
+  const normalized = claim.toLowerCase().replace(/\s+/g, " ").trim();
+  if (!normalized) return true;
+  if (haystack.includes(normalized)) return true;
+  const compact = normalized.replace(/[\s,]/g, "");
+  if (compact.length >= 3 && haystack.replace(/[\s,]/g, "").includes(compact)) {
+    return true;
+  }
+  // Allow soft overlap for multi-word phrases (all significant tokens present).
+  const tokens = normalized
+    .split(/[^a-z0-9$%+]+/)
+    .filter((t) => t.length >= 3 && !STOPWORDS.has(t));
+  if (tokens.length === 0) return true;
+  const hit = tokens.filter((t) => haystack.includes(t)).length;
+  return hit / tokens.length >= 0.75;
+}
+
+function textGrounded(
+  text: string,
+  haystack: string,
+): { ok: boolean; unsupported: string[] } {
+  const unsupported = extractDistinctiveClaims(text).filter(
+    (c) => !claimSupported(c, haystack),
+  );
+  return { ok: unsupported.length === 0, unsupported };
+}
+
+function filterGroundedAuthored(
+  authored: z.infer<typeof AuthoredPayloadSchema>,
+  library: AssetLibrary,
+  experienceCorpus: string,
+): {
+  kept: z.infer<typeof AuthoredPayloadSchema>;
+  droppedNotes: string[];
+} {
+  const haystack = buildGroundingHaystack(experienceCorpus, library);
+  const roleIds = new Set(library.roles.map((r) => r.id));
+  const droppedNotes: string[] = [];
+
+  const summaries = authored.summaries.filter((s) => {
+    const check = textGrounded(s.text, haystack);
+    if (!check.ok) {
+      droppedNotes.push(
+        `Dropped summary ${s.id}: unsupported claims (${check.unsupported.slice(0, 3).join("; ")}).`,
+      );
+      return false;
+    }
+    return s.text.trim().length > 0;
+  });
+
+  const skills = authored.skills.filter((sk) => {
+    const check = textGrounded(
+      `${sk.label}: ${sk.items.join(", ")}`,
+      haystack,
+    );
+    if (!check.ok) {
+      droppedNotes.push(
+        `Dropped skills ${sk.id}: unsupported items (${check.unsupported.slice(0, 3).join("; ")}).`,
+      );
+      return false;
+    }
+    return sk.items.length > 0;
+  });
+
+  const bullets = authored.bullets.filter((b) => {
+    if (!roleIds.has(b.roleId)) {
+      droppedNotes.push(
+        `Dropped bullet ${b.id}: unknown roleId ${b.roleId}.`,
+      );
+      return false;
+    }
+    const check = textGrounded(b.text, haystack);
+    if (!check.ok) {
+      droppedNotes.push(
+        `Dropped bullet ${b.id}: unsupported claims (${check.unsupported.slice(0, 3).join("; ")}).`,
+      );
+      return false;
+    }
+    return b.text.trim().length > 0;
+  });
+
+  const coverLetterBlocks = authored.coverLetterBlocks.filter((c) => {
+    // Template vars like {{company}} are fine; strip before check.
+    const plain = c.text.replace(/\{\{[^}]+\}\}/g, " ");
+    const check = textGrounded(plain, haystack);
+    if (!check.ok) {
+      droppedNotes.push(
+        `Dropped cover ${c.id}: unsupported claims (${check.unsupported.slice(0, 3).join("; ")}).`,
+      );
+      return false;
+    }
+    return c.text.trim().length > 0;
+  });
+
+  return {
+    kept: AuthoredPayloadSchema.parse({
+      summaries,
+      skills,
+      bullets,
+      coverLetterBlocks,
+      notes: [...authored.notes, ...droppedNotes],
+    }),
+    droppedNotes,
+  };
 }
 
 function step(
@@ -525,10 +741,14 @@ async function authorGapComponents(input: {
   }));
 
   const coverGaps = input.gaps.filter((g) => g.kind === "cover");
-  const authored = await claudeJson({
+  const authoredRaw = await claudeJson({
     system: `You author recyclable resume components grounded ONLY in the experience corpus and writing guidelines.
-Never invent employers, titles, degrees, tools, or metrics. Rephrase or combine real facts only.
-If evidence is weak, write the closest truthful component and note the weakness.
+STRICT GROUNDING:
+- Never invent employers, titles, degrees, tools, products, customers, or metrics.
+- Every employer/title must match an existing role in "roles" or appear verbatim in the experience corpus.
+- Every metric/number must appear in the experience corpus (rephrase wording, do not invent figures).
+- Prefer omission over invention. If evidence is weak, omit the claim or write a weaker truthful line and note it in notes[].
+- Do not copy job-posting requirements as if they were accomplishments.
 Return ONE compact JSON object only (no markdown). Use new ids prefixed with "${prefix}_". frozen=false. source="${prefix}".
 HARD RULE: coverLetterBlocks[].kind must be exactly one of: "opener", "proof", "closer".`,
     maxTokens: 12288,
@@ -591,6 +811,28 @@ HARD RULE: coverLetterBlocks[].kind must be exactly one of: "opener", "proof", "
     parse: (v) => normalizeAuthoredPayload(v),
   });
 
+  const { kept: authored, droppedNotes } = filterGroundedAuthored(
+    authoredRaw,
+    input.library,
+    input.experienceCorpus,
+  );
+
+  if (
+    authored.summaries.length === 0 &&
+    authored.skills.length === 0 &&
+    authored.bullets.length === 0 &&
+    authored.coverLetterBlocks.length === 0
+  ) {
+    return {
+      library: input.library,
+      authoredIds: [],
+      notes: [
+        ...authored.notes,
+        "All authored components failed grounding checks; kept library matches.",
+      ],
+    };
+  }
+
   const library = await upsertAssets({
     summaries: authored.summaries.map((s) => ({
       ...s,
@@ -615,7 +857,11 @@ HARD RULE: coverLetterBlocks[].kind must be exactly one of: "opener", "proof", "
     ...authored.coverLetterBlocks.map((b) => b.id),
   ];
 
-  return { library, authoredIds, notes: authored.notes };
+  return {
+    library,
+    authoredIds,
+    notes: [...authored.notes, ...droppedNotes],
+  };
 }
 
 function pickPassing<T extends { id: string }>(
@@ -1106,6 +1352,284 @@ Do not rewrite the resume here.`,
   }
 }
 
+async function runQaJudge(input: {
+  draft: ApplicationDraft;
+  writingSpec: string;
+  experienceCorpus: string;
+  layout: LayoutSpec | null;
+}): Promise<QaVerdict> {
+  const layoutSummary = input.layout
+    ? {
+        sourceFilename: input.layout.sourceFilename,
+        fonts: input.layout.fonts,
+        columns: input.layout.columns,
+        headerStyle: input.layout.headerStyle,
+        bodySizePt: input.layout.bodySizePt,
+        nameSizePt: input.layout.nameSizePt,
+        bulletMarker: input.layout.bulletMarker,
+        divider: input.layout.divider,
+        sectionOrder: input.layout.sectionOrder,
+        marginsIn: input.layout.marginsIn,
+        notes: input.layout.notes,
+      }
+    : null;
+
+  return claudeJson({
+    system: `You are a strict QA judge for a tailored resume/cover letter draft.
+Enforce THREE guardrails before the draft may be shown to the candidate:
+
+1) GROUNDING — Every employer, title, tool, degree, customer, and metric must be supportable from the experience corpus / library facts. Flag invention. Prefer fail over pass if unsure.
+2) QUALITY — Must follow the writing spec; specific, truthful, no fluff; components below ${FIT_PERCENT_THRESHOLD}% fit are defects.
+3) AESTHETIC — Content shape must match the uploaded resume layout guide (density, bullet length, section voice, header style). Flag oversized bullets, wrong section tone, or density that would break the captured format. CSS is already applied; judge content shape.
+
+Return ONE JSON object only:
+{ "pass": boolean, "groundingIssues": string[], "qualityIssues": string[], "aestheticIssues": string[], "reviseTargets": [...], "notes": string[] }
+
+reviseTargets entries must be one of:
+{ "type":"summary", "instruction":"..." }
+{ "type":"skills", "instruction":"..." }
+{ "type":"bullet", "roleId":"...", "bulletId":"...", "instruction":"..." }
+{ "type":"cover", "part":"opener"|"proof"|"closer", "index"?: number, "instruction":"..." }
+
+If pass=false, reviseTargets MUST be non-empty and actionable. Cap reviseTargets at 6 highest-priority fixes.
+Do not rewrite the full resume in notes.`,
+    maxTokens: 4096,
+    retries: 1,
+    user: JSON.stringify({
+      writingSpec: input.writingSpec.slice(0, 6000),
+      experienceCorpus: input.experienceCorpus.slice(0, 28000),
+      layoutGuide: layoutSummary,
+      fitThreshold: FIT_PERCENT_THRESHOLD,
+      draft: {
+        company: input.draft.company,
+        roleTitle: input.draft.roleTitle,
+        summary: {
+          text: input.draft.summary.text,
+          fitPercent: input.draft.summary.fitPercent,
+          origin: input.draft.summary.origin,
+        },
+        skills: {
+          text: input.draft.skills.text,
+          fitPercent: input.draft.skills.fitPercent,
+          origin: input.draft.skills.origin,
+        },
+        experience: input.draft.experience.map((r) => ({
+          roleId: r.roleId,
+          company: r.company,
+          title: r.title,
+          bullets: r.bullets.map((b) => ({
+            bulletId: b.bulletId,
+            text: b.text,
+            fitPercent: b.fitPercent,
+            origin: b.origin,
+          })),
+        })),
+        coverLetter: {
+          opener: input.draft.coverLetter.opener.text,
+          proof: input.draft.coverLetter.proof.map((p) => p.text),
+          closer: input.draft.coverLetter.closer.text,
+        },
+      },
+    }),
+    parse: (v) => {
+      const verdict = QaVerdictSchema.parse(v);
+      if (
+        !verdict.pass &&
+        verdict.reviseTargets.length === 0 &&
+        (verdict.groundingIssues.length > 0 ||
+          verdict.qualityIssues.length > 0 ||
+          verdict.aestheticIssues.length > 0)
+      ) {
+        // Ensure auto-revise has something to do when issues exist.
+        return {
+          ...verdict,
+          reviseTargets: [
+            {
+              type: "summary" as const,
+              instruction:
+                "Revise using only corpus-supported facts; remove any invented claims.",
+            },
+          ],
+        };
+      }
+      return verdict;
+    },
+  });
+}
+
+async function applyQaRevisions(
+  draft: ApplicationDraft,
+  targets: QaReviseTarget[],
+): Promise<ApplicationDraft> {
+  let next = draft;
+  const unique = targets.slice(0, 6);
+  for (const target of unique) {
+    try {
+      if (target.type === "summary") {
+        next = await rewriteDraftSlot({
+          draft: next,
+          target: { type: "summary" },
+          hint: `QA fix (grounding/quality/aesthetic): ${target.instruction}`,
+        });
+      } else if (target.type === "skills") {
+        next = await rewriteDraftSlot({
+          draft: next,
+          target: { type: "skills" },
+          hint: `QA fix (grounding/quality/aesthetic): ${target.instruction}`,
+        });
+      } else if (target.type === "bullet") {
+        next = await rewriteDraftSlot({
+          draft: next,
+          target: {
+            type: "bullet",
+            roleId: target.roleId,
+            bulletId: target.bulletId,
+          },
+          hint: `QA fix (grounding/quality/aesthetic): ${target.instruction}`,
+        });
+      } else {
+        next = await rewriteDraftSlot({
+          draft: next,
+          target: {
+            type: "cover",
+            part: target.part,
+            index: target.index,
+          },
+          hint: `QA fix (grounding/quality/aesthetic): ${target.instruction}`,
+        });
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      if (!next.agentTrace) next.agentTrace = AgentTraceSchema.parse({});
+      next.agentTrace.flags = [
+        ...(next.agentTrace.flags ?? []),
+        `QA revise failed for ${target.type}: ${message.slice(0, 160)}`,
+      ];
+    }
+  }
+  return next;
+}
+
+async function qaJudgeAndRevise(input: {
+  draft: ApplicationDraft;
+  writingSpec: string;
+  experienceCorpus: string;
+  layout: LayoutSpec | null;
+  track: (next: AgentStep) => void;
+  trace: AgentTrace;
+}): Promise<ApplicationDraft> {
+  let draft = input.draft;
+  let attempts = 0;
+  let lastVerdict: QaVerdict | null = null;
+
+  input.track(
+    step("qaJudge", "QA judge (grounding / quality / aesthetic)", "running"),
+  );
+
+  while (attempts <= MAX_QA_REVISE_ROUNDS) {
+    try {
+      lastVerdict = await runQaJudge({
+        draft,
+        writingSpec: input.writingSpec,
+        experienceCorpus: input.experienceCorpus,
+        layout: input.layout,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      if (!draft.agentTrace) draft.agentTrace = AgentTraceSchema.parse({});
+      draft.agentTrace.qaNotes = [`QA judge error: ${message}`];
+      draft.agentTrace.qaAttempts = attempts;
+      draft.agentTrace.flags = [
+        ...(draft.agentTrace.flags ?? []),
+        `QA judge skipped: ${message.slice(0, 200)}`,
+      ];
+      input.trace.qaNotes = draft.agentTrace.qaNotes;
+      input.trace.qaAttempts = attempts;
+      input.trace.flags = draft.agentTrace.flags;
+      input.track(
+        step(
+          "qaJudge",
+          "QA judge (grounding / quality / aesthetic)",
+          "done",
+          `Judge error — presenting with flags. (${message.slice(0, 120)})`,
+        ),
+      );
+      return draft;
+    }
+
+    const issueCount =
+      lastVerdict.groundingIssues.length +
+      lastVerdict.qualityIssues.length +
+      lastVerdict.aestheticIssues.length;
+
+    const qaNotes = [
+      ...lastVerdict.notes,
+      ...lastVerdict.groundingIssues.map((i) => `Grounding: ${i}`),
+      ...lastVerdict.qualityIssues.map((i) => `Quality: ${i}`),
+      ...lastVerdict.aestheticIssues.map((i) => `Aesthetic: ${i}`),
+    ];
+
+    if (!draft.agentTrace) draft.agentTrace = AgentTraceSchema.parse({});
+    draft.agentTrace.qaNotes = qaNotes;
+    draft.agentTrace.qaAttempts = attempts;
+    input.trace.qaNotes = qaNotes;
+    input.trace.qaAttempts = attempts;
+
+    if (lastVerdict.pass || issueCount === 0) {
+      input.track(
+        step(
+          "qaJudge",
+          "QA judge (grounding / quality / aesthetic)",
+          "done",
+          attempts === 0
+            ? "Passed."
+            : `Passed after ${attempts} revise round(s).`,
+        ),
+      );
+      return draft;
+    }
+
+    if (attempts >= MAX_QA_REVISE_ROUNDS) {
+      const remain = [
+        ...lastVerdict.groundingIssues,
+        ...lastVerdict.qualityIssues,
+        ...lastVerdict.aestheticIssues,
+      ];
+      draft.agentTrace.flags = [
+        ...(draft.agentTrace.flags ?? []),
+        ...remain.slice(0, 8).map((f) => `QA remain: ${f}`),
+      ];
+      input.trace.flags = draft.agentTrace.flags;
+      input.track(
+        step(
+          "qaJudge",
+          "QA judge (grounding / quality / aesthetic)",
+          "done",
+          `${issueCount} issue(s) remain after ${attempts} revise round(s).`,
+        ),
+      );
+      return draft;
+    }
+
+    attempts += 1;
+    input.track(
+      step(
+        "qaJudge",
+        "QA judge (grounding / quality / aesthetic)",
+        "running",
+        `Auto-revising ${lastVerdict.reviseTargets.length} slot(s) (round ${attempts}/${MAX_QA_REVISE_ROUNDS}).`,
+      ),
+    );
+    draft = await applyQaRevisions(draft, lastVerdict.reviseTargets);
+    if (draft.agentTrace) {
+      draft.agentTrace.qaAttempts = attempts;
+      draft.agentTrace.qaNotes = qaNotes;
+    }
+  }
+
+  return draft;
+}
+
 export type AgentGenerateResult = {
   draft: ApplicationDraft;
   mode: "agent" | "heuristic";
@@ -1120,6 +1644,8 @@ export async function runAgentPipeline(
     steps: [],
     gapsFilled: [],
     selfReviewNotes: [],
+    qaNotes: [],
+    qaAttempts: 0,
     flags: [],
   });
 
@@ -1206,6 +1732,14 @@ export async function runAgentPipeline(
       ),
     );
     track(step("selfReview", "Self-review checklist", "skipped", "No API key."),
+    );
+    track(
+      step(
+        "qaJudge",
+        "QA judge (grounding / quality / aesthetic)",
+        "skipped",
+        "No API key.",
+      ),
     );
     track(step("present", "Present for approval", "done", "Heuristic draft ready."),
     );
@@ -1330,6 +1864,16 @@ export async function runAgentPipeline(
           : "Checklist passed.",
       ),
     );
+    if (draft.agentTrace) draft.agentTrace.steps = trace.steps;
+
+    draft = await qaJudgeAndRevise({
+      draft,
+      writingSpec,
+      experienceCorpus,
+      layout,
+      track,
+      trace,
+    });
     if (draft.agentTrace) draft.agentTrace.steps = trace.steps;
 
     track(step(

@@ -293,6 +293,19 @@ export async function approveBlock(
   return persistDraft(next);
 }
 
+export async function unapproveBlock(
+  draft: ApplicationDraft,
+  path: BlockPath,
+): Promise<ApplicationDraft> {
+  const next = structuredClone(draft);
+  const block = resolveBlock(next, path);
+  block.approved = false;
+  block.locked = false;
+  setBlock(next, path, block);
+  next.approved = false;
+  return persistDraft(next);
+}
+
 export async function approveBullet(
   draft: ApplicationDraft,
   roleId: string,
@@ -305,6 +318,22 @@ export async function approveBullet(
   if (!bullet) throw new Error(`Bullet not found: ${bulletId}`);
   bullet.approved = true;
   bullet.locked = true;
+  return persistDraft(next);
+}
+
+export async function unapproveBullet(
+  draft: ApplicationDraft,
+  roleId: string,
+  bulletId: string,
+): Promise<ApplicationDraft> {
+  const next = structuredClone(draft);
+  const role = next.experience.find((r) => r.roleId === roleId);
+  if (!role) throw new Error(`Role not found: ${roleId}`);
+  const bullet = role.bullets.find((b) => b.bulletId === bulletId);
+  if (!bullet) throw new Error(`Bullet not found: ${bulletId}`);
+  bullet.approved = false;
+  bullet.locked = false;
+  next.approved = false;
   return persistDraft(next);
 }
 

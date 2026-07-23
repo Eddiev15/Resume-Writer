@@ -117,6 +117,7 @@ function BlockCard({
   onSwap,
   onEdit,
   onApprove,
+  onUnapprove,
   onRewrite,
 }: {
   title: string;
@@ -124,12 +125,14 @@ function BlockCard({
   onSwap: (nextBlockId: string) => void;
   onEdit: (text: string) => void;
   onApprove: () => void;
+  onUnapprove: () => void;
   onRewrite: (hint?: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(block.text);
   const [hint, setHint] = useState("");
   const [showRewrite, setShowRewrite] = useState(false);
+  const locked = block.approved || block.locked;
 
   return (
     <article className={styles.card}>
@@ -183,19 +186,28 @@ function BlockCard({
           </>
         ) : (
           <>
-            <button
-              type="button"
-              className={styles.btn}
-              onClick={onApprove}
-              disabled={block.approved || block.locked}
-            >
-              Approve
-            </button>
+            {locked ? (
+              <button
+                type="button"
+                className={`${styles.btn} ${styles.btnGhost}`}
+                onClick={onUnapprove}
+              >
+                Unapprove
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={styles.btn}
+                onClick={onApprove}
+              >
+                Approve
+              </button>
+            )}
             <button
               type="button"
               className={`${styles.btn} ${styles.btnGhost}`}
               onClick={() => setEditing(true)}
-              disabled={block.locked}
+              disabled={locked}
             >
               Edit text
             </button>
@@ -203,7 +215,7 @@ function BlockCard({
               type="button"
               className={`${styles.btn} ${styles.btnGhost}`}
               onClick={() => setShowRewrite((v) => !v)}
-              disabled={block.locked}
+              disabled={locked}
             >
               Rewrite
             </button>
@@ -244,7 +256,7 @@ function BlockCard({
                 type="button"
                 className={styles.btn}
                 onClick={() => onSwap(alt.blockId)}
-                disabled={block.locked}
+                disabled={locked}
               >
                 Use ({fitLabel(alt)})
               </button>
@@ -261,18 +273,21 @@ function BulletCard({
   onSwap,
   onEdit,
   onApprove,
+  onUnapprove,
   onRewrite,
 }: {
   bullet: SelectedBullet;
   onSwap: (nextBulletId: string) => void;
   onEdit: (text: string) => void;
   onApprove: () => void;
+  onUnapprove: () => void;
   onRewrite: (hint?: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(bullet.text);
   const [hint, setHint] = useState("");
   const [showRewrite, setShowRewrite] = useState(false);
+  const locked = bullet.approved || bullet.locked;
 
   return (
     <article className={styles.card}>
@@ -323,19 +338,28 @@ function BulletCard({
           </>
         ) : (
           <>
-            <button
-              type="button"
-              className={styles.btn}
-              onClick={onApprove}
-              disabled={bullet.approved || bullet.locked}
-            >
-              Approve
-            </button>
+            {locked ? (
+              <button
+                type="button"
+                className={`${styles.btn} ${styles.btnGhost}`}
+                onClick={onUnapprove}
+              >
+                Unapprove
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={styles.btn}
+                onClick={onApprove}
+              >
+                Approve
+              </button>
+            )}
             <button
               type="button"
               className={`${styles.btn} ${styles.btnGhost}`}
               onClick={() => setEditing(true)}
-              disabled={bullet.locked}
+              disabled={locked}
             >
               Edit text
             </button>
@@ -343,7 +367,7 @@ function BulletCard({
               type="button"
               className={`${styles.btn} ${styles.btnGhost}`}
               onClick={() => setShowRewrite((v) => !v)}
-              disabled={bullet.locked}
+              disabled={locked}
             >
               Rewrite
             </button>
@@ -384,7 +408,7 @@ function BulletCard({
                 type="button"
                 className={styles.btn}
                 onClick={() => onSwap(alt.bulletId)}
-                disabled={bullet.locked}
+                disabled={locked}
               >
                 Use ({fitLabel(alt)})
               </button>
@@ -955,6 +979,11 @@ export default function HomePage() {
                       status: "pending",
                     },
                     {
+                      id: "qaJudge",
+                      label: "QA judge (grounding / quality / aesthetic)",
+                      status: "pending",
+                    },
+                    {
                       id: "present",
                       label: "Present for approval",
                       status: "pending",
@@ -1206,6 +1235,17 @@ export default function HomePage() {
               Self-review: {draft.agentTrace.selfReviewNotes.join(" · ")}
             </p>
           ) : null}
+          {draft.agentTrace?.qaNotes?.length ? (
+            <p className={styles.meta}>
+              QA
+              {typeof draft.agentTrace.qaAttempts === "number"
+                ? ` (${draft.agentTrace.qaAttempts} revise round${
+                    draft.agentTrace.qaAttempts === 1 ? "" : "s"
+                  })`
+                : ""}
+              : {draft.agentTrace.qaNotes.join(" · ")}
+            </p>
+          ) : null}
 
           <h3 className={styles.sectionTitle}>Summary</h3>
           <BlockCard
@@ -1230,6 +1270,13 @@ export default function HomePage() {
             onApprove={() =>
               mutateDraft({
                 action: "approveBlock",
+                id: draft.id,
+                path: { section: "summary" },
+              })
+            }
+            onUnapprove={() =>
+              mutateDraft({
+                action: "unapproveBlock",
                 id: draft.id,
                 path: { section: "summary" },
               })
@@ -1267,6 +1314,13 @@ export default function HomePage() {
             onApprove={() =>
               mutateDraft({
                 action: "approveBlock",
+                id: draft.id,
+                path: { section: "skills" },
+              })
+            }
+            onUnapprove={() =>
+              mutateDraft({
+                action: "unapproveBlock",
                 id: draft.id,
                 path: { section: "skills" },
               })
@@ -1317,6 +1371,14 @@ export default function HomePage() {
                       bulletId: bullet.bulletId,
                     })
                   }
+                  onUnapprove={() =>
+                    mutateDraft({
+                      action: "unapproveBullet",
+                      id: draft.id,
+                      roleId: role.roleId,
+                      bulletId: bullet.bulletId,
+                    })
+                  }
                   onRewrite={(hint) =>
                     mutateDraft({
                       action: "rewrite",
@@ -1361,6 +1423,13 @@ export default function HomePage() {
                 path: { section: "cover", part: "opener" },
               })
             }
+            onUnapprove={() =>
+              mutateDraft({
+                action: "unapproveBlock",
+                id: draft.id,
+                path: { section: "cover", part: "opener" },
+              })
+            }
             onRewrite={(hint) =>
               mutateDraft({
                 action: "rewrite",
@@ -1398,6 +1467,13 @@ export default function HomePage() {
                   path: { section: "cover", part: "proof", index },
                 })
               }
+              onUnapprove={() =>
+                mutateDraft({
+                  action: "unapproveBlock",
+                  id: draft.id,
+                  path: { section: "cover", part: "proof", index },
+                })
+              }
               onRewrite={(hint) =>
                 mutateDraft({
                   action: "rewrite",
@@ -1430,6 +1506,13 @@ export default function HomePage() {
             onApprove={() =>
               mutateDraft({
                 action: "approveBlock",
+                id: draft.id,
+                path: { section: "cover", part: "closer" },
+              })
+            }
+            onUnapprove={() =>
+              mutateDraft({
+                action: "unapproveBlock",
                 id: draft.id,
                 path: { section: "cover", part: "closer" },
               })

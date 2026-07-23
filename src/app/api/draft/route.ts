@@ -11,6 +11,8 @@ import {
   rewriteSlot,
   swapBlock,
   swapBullet,
+  unapproveBlock,
+  unapproveBullet,
   type BlockPath,
 } from "@/lib/draft";
 import { ApplicationDraftSchema } from "@/lib/types";
@@ -89,7 +91,18 @@ const ActionSchema = z.discriminatedUnion("action", [
     path: BlockPathSchema,
   }),
   z.object({
+    action: z.literal("unapproveBlock"),
+    id: z.string(),
+    path: BlockPathSchema,
+  }),
+  z.object({
     action: z.literal("approveBullet"),
+    id: z.string(),
+    roleId: z.string(),
+    bulletId: z.string(),
+  }),
+  z.object({
+    action: z.literal("unapproveBullet"),
     id: z.string(),
     roleId: z.string(),
     bulletId: z.string(),
@@ -179,8 +192,22 @@ export async function POST(req: Request) {
       return NextResponse.json({ draft: updated });
     }
 
+    if (body.action === "unapproveBlock") {
+      const updated = await unapproveBlock(draft, body.path as BlockPath);
+      return NextResponse.json({ draft: updated });
+    }
+
     if (body.action === "approveBullet") {
       const updated = await approveBullet(draft, body.roleId, body.bulletId);
+      return NextResponse.json({ draft: updated });
+    }
+
+    if (body.action === "unapproveBullet") {
+      const updated = await unapproveBullet(
+        draft,
+        body.roleId,
+        body.bulletId,
+      );
       return NextResponse.json({ draft: updated });
     }
 

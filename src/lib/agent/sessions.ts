@@ -7,6 +7,7 @@ export const AGENT_STEP_IDS = [
   "fillGaps",
   "draftWithLayout",
   "selfReview",
+  "qaJudge",
   "present",
 ] as const;
 

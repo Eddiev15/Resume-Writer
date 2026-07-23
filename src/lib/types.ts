@@ -194,6 +194,8 @@ export const AgentTraceSchema = z.object({
   layoutApplied: z.boolean().default(false),
   gapsFilled: z.array(z.string()).default([]),
   selfReviewNotes: z.array(z.string()).default([]),
+  qaNotes: z.array(z.string()).default([]),
+  qaAttempts: z.number().int().nonnegative().default(0),
   flags: z.array(z.string()).default([]),
 });
 
