@@ -68,6 +68,84 @@ const AuthoredPayloadSchema = z.object({
   notes: z.array(z.string()).default([]),
 });
 
+function normalizeCoverKind(
+  raw: unknown,
+): "opener" | "proof" | "closer" | null {
+  const value = String(raw ?? "")
+    .trim()
+    .toLowerCase();
+  if (value === "opener" || value === "opening" || value === "intro") {
+    return "opener";
+  }
+  if (
+    value === "proof" ||
+    value === "body" ||
+    value === "middle" ||
+    value === "paragraph"
+  ) {
+    return "proof";
+  }
+  if (
+    value === "closer" ||
+    value === "closing" ||
+    value === "close" ||
+    value === "conclusion"
+  ) {
+    return "closer";
+  }
+  return null;
+}
+
+/** Coerce/filter Claude authored JSON so one bad field doesn't kill the run. */
+function normalizeAuthoredPayload(raw: unknown): z.infer<typeof AuthoredPayloadSchema> {
+  const obj =
+    raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+
+  const summaries = Array.isArray(obj.summaries)
+    ? obj.summaries.flatMap((item) => {
+        const parsed = SummaryAssetSchema.safeParse(item);
+        return parsed.success ? [parsed.data] : [];
+      })
+    : [];
+
+  const skills = Array.isArray(obj.skills)
+    ? obj.skills.flatMap((item) => {
+        const parsed = SkillGroupSchema.safeParse(item);
+        return parsed.success ? [parsed.data] : [];
+      })
+    : [];
+
+  const bullets = Array.isArray(obj.bullets)
+    ? obj.bullets.flatMap((item) => {
+        const parsed = BulletAssetSchema.safeParse(item);
+        return parsed.success ? [parsed.data] : [];
+      })
+    : [];
+
+  const coverLetterBlocks = Array.isArray(obj.coverLetterBlocks)
+    ? obj.coverLetterBlocks.flatMap((item) => {
+        if (!item || typeof item !== "object") return [];
+        const block = item as Record<string, unknown>;
+        const kind = normalizeCoverKind(block.kind);
+        if (!kind) return [];
+        const parsed = CoverLetterBlockSchema.safeParse({ ...block, kind });
+        return parsed.success ? [parsed.data] : [];
+      })
+    : [];
+
+  const notes = Array.isArray(obj.notes)
+    ? obj.notes.filter((n): n is string => typeof n === "string")
+    : [];
+
+  return AuthoredPayloadSchema.parse({
+    summaries,
+    skills,
+    bullets,
+    coverLetterBlocks,
+    notes,
+  });
+}
+
 function newDraftId(): string {
   return `app_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 }
@@ -380,17 +458,33 @@ function collectGaps(
   if (!scour.skills.some((s) => meetsFitThreshold(s.fitPercent))) {
     gaps.push({ kind: "skills" });
   }
-  for (const role of library.roles) {
+
+  // Cap roles/gaps so Claude authoring stays within reliable JSON size.
+  // Prefer roles that already have some inventory (recyclable), then fill.
+  const rolesRanked = [...library.roles].sort((a, b) => {
+    const aPass = (scour.bulletsByRole[a.id] ?? []).filter((x) =>
+      meetsFitThreshold(x.fitPercent),
+    ).length;
+    const bPass = (scour.bulletsByRole[b.id] ?? []).filter((x) =>
+      meetsFitThreshold(x.fitPercent),
+    ).length;
+    // Roles with some passers first (easier to complete), then others.
+    if (aPass !== bPass) return bPass - aPass;
+    const aCount = (scour.bulletsByRole[a.id] ?? []).length;
+    const bCount = (scour.bulletsByRole[b.id] ?? []).length;
+    return bCount - aCount;
+  });
+
+  const MAX_ROLES_TO_FILL = 6;
+  const TARGET_BULLETS = 3;
+  for (const role of rolesRanked.slice(0, MAX_ROLES_TO_FILL)) {
     const ranked = scour.bulletsByRole[role.id] ?? [];
     const passing = ranked.filter((b) => meetsFitThreshold(b.fitPercent));
-    const need = Math.max(0, Math.min(4, 3) - passing.length);
-    // Aim for 3–4 bullets; if fewer than 3 pass, author the missing slots.
-    const target = 3;
-    for (let i = passing.length; i < target; i++) {
+    for (let i = passing.length; i < TARGET_BULLETS; i++) {
       gaps.push({ kind: "bullet", roleId: role.id, slotIndex: i });
     }
-    void need;
   }
+
   if (!scour.coverOpener.some((s) => meetsFitThreshold(s.fitPercent))) {
     gaps.push({ kind: "cover", coverKind: "opener" });
   }
@@ -400,7 +494,9 @@ function collectGaps(
   if (!scour.coverCloser.some((s) => meetsFitThreshold(s.fitPercent))) {
     gaps.push({ kind: "cover", coverKind: "closer" });
   }
-  return gaps;
+
+  const MAX_GAPS = 18;
+  return gaps.slice(0, MAX_GAPS);
 }
 
 async function authorGapComponents(input: {
@@ -428,69 +524,71 @@ async function authorGapComponents(input: {
     title: r.title,
   }));
 
+  const coverGaps = input.gaps.filter((g) => g.kind === "cover");
   const authored = await claudeJson({
     system: `You author recyclable resume components grounded ONLY in the experience corpus and writing guidelines.
 Never invent employers, titles, degrees, tools, or metrics. Rephrase or combine real facts only.
 If evidence is weak, write the closest truthful component and note the weakness.
-Return JSON only. Use new ids prefixed with "${prefix}_". frozen=false. source="${prefix}".`,
-    maxTokens: 8192,
-    user: JSON.stringify(
-      {
-        writingSpec: input.writingSpec.slice(0, 8000),
-        jobProfile: input.profile,
-        postingText: input.postingText.slice(0, 8000),
-        experienceCorpus: input.experienceCorpus.slice(0, 45000),
-        roles,
-        gaps: input.gaps,
-        userHint: input.hint || "",
-        shape: {
-          summaries: [
-            {
-              id: `${prefix}_sum_1`,
-              text: "",
-              themes: [],
-              keywords: [],
-              frozen: false,
-            },
-          ],
-          skills: [
-            {
-              id: `${prefix}_sk_1`,
-              label: "",
-              items: [],
-              themes: [],
-              keywords: [],
-            },
-          ],
-          bullets: [
-            {
-              id: `${prefix}_b_1`,
-              roleId: "existing-role-id",
-              text: "",
-              themes: [],
-              keywords: [],
-              metrics: [],
-              source: prefix,
-              frozen: false,
-            },
-          ],
-          coverLetterBlocks: [
-            {
-              id: `${prefix}_c_1`,
-              kind: "opener",
-              text: "",
-              themes: [],
-              keywords: [],
-              frozen: false,
-            },
-          ],
-          notes: ["optional honesty notes"],
-        },
+Return ONE compact JSON object only (no markdown). Use new ids prefixed with "${prefix}_". frozen=false. source="${prefix}".
+HARD RULE: coverLetterBlocks[].kind must be exactly one of: "opener", "proof", "closer".`,
+    maxTokens: 12288,
+    retries: 1,
+    user: JSON.stringify({
+      writingSpec: input.writingSpec.slice(0, 6000),
+      jobProfile: input.profile,
+      postingText: input.postingText.slice(0, 6000),
+      experienceCorpus: input.experienceCorpus.slice(0, 35000),
+      roles,
+      gaps: input.gaps,
+      requiredCoverKinds: coverGaps.map((g) =>
+        g.kind === "cover" ? g.coverKind : null,
+      ).filter(Boolean),
+      userHint: input.hint || "",
+      shape: {
+        summaries: [
+          {
+            id: `${prefix}_sum_1`,
+            text: "",
+            themes: [],
+            keywords: [],
+            frozen: false,
+          },
+        ],
+        skills: [
+          {
+            id: `${prefix}_sk_1`,
+            label: "",
+            items: [],
+            themes: [],
+            keywords: [],
+          },
+        ],
+        bullets: [
+          {
+            id: `${prefix}_b_1`,
+            roleId: "existing-role-id",
+            text: "",
+            themes: [],
+            keywords: [],
+            metrics: [],
+            source: prefix,
+            frozen: false,
+          },
+        ],
+        coverLetterBlocks: [
+          {
+            id: `${prefix}_c_1`,
+            kind: "opener",
+            text: "",
+            themes: [],
+            keywords: [],
+            frozen: false,
+          },
+        ],
+        notes: ["optional honesty notes"],
       },
-      null,
-      2,
-    ),
-    parse: (v) => AuthoredPayloadSchema.parse(v),
+    }),
+    parse: (v) => normalizeAuthoredPayload(v),
   });
 
   const library = await upsertAssets({
@@ -1157,31 +1255,45 @@ export async function runAgentPipeline(
 
     let authoredIds: string[] = [];
     if (gaps.length > 0) {
-      const filled = await authorGapComponents({
-        draftId,
-        gaps,
-        library,
-        profile,
-        postingText,
-        writingSpec,
-        experienceCorpus,
-      });
-      library = filled.library;
-      authoredIds = filled.authoredIds;
-      trace.gapsFilled = authoredIds;
-      if (filled.notes.length) {
-        trace.flags.push(...filled.notes);
+      try {
+        const filled = await authorGapComponents({
+          draftId,
+          gaps,
+          library,
+          profile,
+          postingText,
+          writingSpec,
+          experienceCorpus,
+        });
+        library = filled.library;
+        authoredIds = filled.authoredIds;
+        trace.gapsFilled = authoredIds;
+        if (filled.notes.length) {
+          trace.flags.push(...filled.notes);
+        }
+        // Re-scour lightly with heuristic for new ids so they appear in ranks
+        const heuristic = heuristicScour(library, profile, postingText);
+        scour = mergeScourPreferringHigh(scour, heuristic, authoredIds);
+        track(
+          step(
+            "fillGaps",
+            "Author missing components",
+            "done",
+            `Saved ${authoredIds.length} grounded component(s) to library.`,
+          ),
+        );
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        trace.flags.push(`Gap authoring degraded: ${message}`);
+        track(
+          step(
+            "fillGaps",
+            "Author missing components",
+            "done",
+            `Authoring failed; continuing with best ≥80% library matches. (${message.slice(0, 160)})`,
+          ),
+        );
       }
-      // Re-scour lightly with heuristic for new ids so they appear in ranks
-      const heuristic = heuristicScour(library, profile, postingText);
-      scour = mergeScourPreferringHigh(scour, heuristic, authoredIds);
-      track(step(
-          "fillGaps",
-          "Author missing components",
-          "done",
-          `Saved ${authoredIds.length} grounded component(s) to library.`,
-        ),
-      );
     }
 
     track(step("draftWithLayout", "Draft resume with prior format", "running"),
