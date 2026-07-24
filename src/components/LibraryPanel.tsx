@@ -63,6 +63,8 @@ export function LibraryPanel({
   const [formatSource, setFormatSource] = useState<string | null>(null);
   const [durable, setDurable] = useState<DurableInfo | null>(null);
   const [publicUrl, setPublicUrl] = useState<string | null>(null);
+  const [accessPermanent, setAccessPermanent] = useState(false);
+  const [accessNote, setAccessNote] = useState<string | null>(null);
   const [replaceLibrary, setReplaceLibrary] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
@@ -87,11 +89,13 @@ export function LibraryPanel({
     try {
       const accessRes = await fetch("/api/access");
       const access = await accessRes.json();
-      setPublicUrl(
-        accessRes.ok && typeof access.url === "string" ? access.url : null,
-      );
+      setPublicUrl(typeof access.url === "string" ? access.url : null);
+      setAccessPermanent(Boolean(access.permanent));
+      setAccessNote(typeof access.note === "string" ? access.note : null);
     } catch {
       setPublicUrl(null);
+      setAccessPermanent(false);
+      setAccessNote(null);
     }
   }, []);
 
@@ -335,25 +339,35 @@ export function LibraryPanel({
 
       <h3>Open anytime (permanent)</h3>
       <p className={styles.hint}>
-        Cloud-agent tunnels change and break. For a stable bookmarkable URL,
-        deploy once to Render (free): push to GitHub → New Blueprint with{" "}
-        <code>render.yaml</code> → set <code>APP_USER</code> /{" "}
-        <code>APP_PASSWORD</code> / <code>ANTHROPIC_API_KEY</code>. Then open
-        your <code>*.onrender.com</code> link whenever you need it (cold start
-        ~30–60s on Free). Download a Library backup before Render sleeps.
+        Daily use: open your Render bookmark (basic auth). Cold start on Free
+        can take 30–60 seconds. Do not use tunnels or Cursor port-forwarding for
+        normal access — see <code>DEPLOY.md</code>.
       </p>
-      {publicUrl ? (
+      {publicUrl && accessPermanent ? (
         <p className={styles.meta}>
-          Temporary public link (this session):{" "}
+          Your app:{" "}
+          <a href={publicUrl} target="_blank" rel="noreferrer">
+            {publicUrl}
+          </a>
+          {accessNote ? ` — ${accessNote}` : ""}
+        </p>
+      ) : (
+        <p className={styles.meta}>
+          Permanent URL not configured yet. Deploy with{" "}
+          <code>render.yaml</code> (Blueprint), set{" "}
+          <code>APP_USER</code> / <code>APP_PASSWORD</code> /{" "}
+          <code>ANTHROPIC_API_KEY</code>, then bookmark{" "}
+          <code>https://&lt;service&gt;.onrender.com</code>.
+        </p>
+      )}
+      {publicUrl && !accessPermanent ? (
+        <p className={styles.meta}>
+          Dev/agent tunnel only (not for daily use):{" "}
           <a href={publicUrl} target="_blank" rel="noreferrer">
             {publicUrl}
           </a>
         </p>
-      ) : (
-        <p className={styles.meta}>
-          No temporary tunnel URL right now. Permanent access = Render URL.
-        </p>
-      )}
+      ) : null}
 
       <h3>Durable memory</h3>
       <p className={styles.hint}>

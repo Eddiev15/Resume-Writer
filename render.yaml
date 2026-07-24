@@ -7,13 +7,19 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: DATA_DIR
+        value: /app/data
       - key: APPLICATIONS_DIR
         value: /tmp/applications
       - key: ANTHROPIC_MODEL
         value: claude-sonnet-4-5
+      # Set in Render dashboard (required for private access + Claude):
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: APP_USER
         sync: false
       - key: APP_PASSWORD
+        sync: false
+      # Optional: pin the bookmarkable URL shown in Library (defaults to RENDER_EXTERNAL_URL)
+      - key: PUBLIC_APP_URL
         sync: false

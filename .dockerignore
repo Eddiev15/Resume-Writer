@@ -4,6 +4,7 @@ node_modules
 applications
 *.md
 !README.md
+!DEPLOY.md
 .env*
 !.env.example
 .DS_Store

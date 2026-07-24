@@ -61,4 +61,4 @@ start_localtunnel() {
 
 ensure_app
 start_localtunnel
-echo "Bookmark the URL above. For a permanent always-on URL, deploy to Render (see README)."
+echo "Temporary agent/dev tunnel only. For daily use, deploy to Render (see DEPLOY.md) and bookmark *.onrender.com."

@@ -2,39 +2,35 @@
 
 Next.js app that fetches a job posting URL, selects modular resume/cover-letter assets with fit rationales, and exports PDFs (Playwright).
 
-## Access the app whenever you need it
+## Open the app
 
-**Do not rely on Cloudflare/localtunnel from a cloud agent.** Those URLs change and break.
+**Daily use (intended):** open your Render URL in any browser.
 
-**Permanent setup (recommended): Render Free**
-
-1. Put this project on GitHub (new repo, push the code).
-2. [Render](https://render.com) → **New → Blueprint** → connect the repo (`render.yaml` + `Dockerfile` are already here).
-3. Set secrets: `APP_USER`, `APP_PASSWORD`, `ANTHROPIC_API_KEY`.
-4. Deploy. Bookmark `https://<service>.onrender.com`.
-5. After each session (or before sleep), **Library → Download backup**. After a cold wake/redeploy, **Restore** if data looks empty.
-
-Thereafter: open the Render URL in any browser — no tunnels, no `localhost`, no agent VM.
-
-Optional later: paid Render disk if you want cloud persistence without backups.
-
-## Local setup
-
-```bash
-npm install
-npx playwright install chromium
-cp .env.example .env.local
-npm run dev
+```text
+https://<your-service>.onrender.com
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Sign in with the `APP_USER` / `APP_PASSWORD` you set on Render. First open after idle may take 30–60 seconds on Free (cold start). That is normal.
 
-Optional in `.env.local`:
+Do **not** use Cloudflare, localtunnel, cloud-agent `localhost`, or Cursor port-forwarding for normal use — those are session-tied and break.
 
-- `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` — Claude selection (heuristic works without a key; default model `claude-sonnet-4-5`)
-- `APP_USER` / `APP_PASSWORD` — enable basic auth locally if desired
-- `DATA_DIR` — durable library root (default `./data`)
-- `APPLICATIONS_DIR` — drafts/PDFs folder (default `./applications`)
+**After deploy:** bookmark the Render URL. Before Render sleeps or you redeploy, use **Library → Download backup**. After wake, **Restore** if the library looks empty (Free disk is ephemeral).
+
+### One-time Render setup
+
+1. Push this repo to GitHub (see [DEPLOY.md](DEPLOY.md)).
+2. [Render](https://render.com) → **New → Blueprint** → connect the repo (`render.yaml` + `Dockerfile`).
+3. Set secrets: `APP_USER`, `APP_PASSWORD`, `ANTHROPIC_API_KEY` (required for resume import / agent).
+4. Deploy → copy the `*.onrender.com` URL → bookmark it.
+
+### Local machine (optional)
+
+```bash
+cp .env.example .env.local   # set keys
+npm run start:app            # builds if needed, then http://localhost:3000
+```
+
+Or for development: `npm install && npx playwright install chromium && npm run dev`.
 
 ## Durable memory
 
@@ -49,9 +45,9 @@ In **Library → Durable memory**:
 ## Workflow
 
 1. **Library** — upload **many** resume PDFs (and writing-guidelines markdown). Claude turns each PDF into **recyclable components**, appends an **experience corpus**, and captures **visual format** from the latest PDF.
-2. **Compose** — fetch/paste a job posting, then **Run agent**. The agent builds a job profile, scours the library (≥80% fit), authors grounded gap-fillers into the library when needed, drafts with your format guide, and self-reviews.
-3. **Review** — inspect rationales and fit%; approve, swap (≥80% alts), or rewrite (optional hint).
-4. **Export** — download resume + cover letter PDFs (layout overrides applied). After **Approve**, optionally **Fill application** for public Greenhouse / Lever / Ashby URLs: a visible Chromium window opens, fills profile fields, uploads PDFs, and **never clicks Submit** so you can review first. Local desktop only (not on Render).
+2. **Compose** — fetch/paste a job posting, then **Run agent**. The agent builds a job profile, scours the library (≥80% fit), authors grounded gap-fillers into the library when needed, drafts with your format guide, QA-judges, and presents.
+3. **Review** — inspect rationales and fit%; approve / unapprove, swap (≥80% alts), or rewrite (optional hint). Live layout preview matches your uploaded format guide.
+4. **Export** — download resume + cover letter PDFs. After **Approve**, optionally **Fill application** for public Greenhouse / Lever / Ashby URLs (local desktop only; not on Render).
 
 Resume PDF upload requires `ANTHROPIC_API_KEY`. Originals: `data/uploads/`; corpus: `data/context/`; format: `data/layout/`.
 
@@ -59,22 +55,9 @@ Fetch works best on **public** Greenhouse, Lever, Ashby, and company career page
 
 ## Deploy on Render (Free)
 
-Sleeps after ~15 minutes idle; first open after sleep can take **30–60 seconds** to wake. That is expected.
+See [DEPLOY.md](DEPLOY.md) for the full checklist.
 
-### One-time setup
-
-1. Push this repo to GitHub.
-2. In [Render](https://render.com): **New → Blueprint** (or Web Service) and connect the repo.
-3. Use the included [`render.yaml`](render.yaml) / Docker runtime (`Dockerfile`).
-4. Set env vars in the Render dashboard:
-   - `APP_USER` — your login username
-   - `APP_PASSWORD` — a strong password
-   - `ANTHROPIC_API_KEY` — optional
-   - `ANTHROPIC_MODEL=claude-sonnet-4-5` — optional
-   - `APPLICATIONS_DIR=/tmp/applications` — already in `render.yaml`
-5. Deploy. Open the Render URL, enter basic-auth credentials, wait through wake if cold.
-
-Thereafter: open the URL whenever you need it — **no local terminals**.
+Sleeps after ~15 minutes idle; first open after sleep can take **30–60 seconds** to wake.
 
 ### If fetch/PDF crashes on Free
 
@@ -84,7 +67,18 @@ Free instances have **512 MB RAM**. Chromium can OOM. Upgrade the same service t
 
 - Disk is ephemeral on Free: drafts/PDFs under `/tmp` and in-container `data/` can be lost on restart/deploy. Use **Library → Download backup** / **Restore**.
 - `/api/health` is unauthenticated for Render health checks.
-- Without `APP_USER` + `APP_PASSWORD`, the app is open (fine for local; set both on Render).
+- Set both `APP_USER` and `APP_PASSWORD` on Render so the app stays private.
+
+## Env vars
+
+| Variable | Where | Purpose |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | Render + local | Claude import / agent |
+| `ANTHROPIC_MODEL` | optional | default `claude-sonnet-4-5` |
+| `APP_USER` / `APP_PASSWORD` | Render (required) | basic auth |
+| `PUBLIC_APP_URL` | optional on Render | URL shown in Library (else `RENDER_EXTERNAL_URL`) |
+| `DATA_DIR` | Render default `/app/data` | library root |
+| `APPLICATIONS_DIR` | Render default `/tmp/applications` | drafts/PDFs |
 
 ## Data you edit
 
@@ -99,6 +93,7 @@ Free instances have **512 MB RAM**. Chromium can OOM. Upgrade the same service t
 
 ## Scripts
 
+- `npm run start:app` — **easy local start** (install/build if needed → http://localhost:3000)
 - `npm run dev` — development
 - `npm run build` / `npm start` — production locally
 - `npm run lint` — ESLint
