@@ -41,8 +41,13 @@ Already set by blueprint (leave as-is unless you know you need to change them):
 
 - `NODE_ENV=production`
 - `DATA_DIR=/app/data`
-- `APPLICATIONS_DIR=/tmp/applications`
+- `APPLICATIONS_DIR=/app/applications`
 - `ANTHROPIC_MODEL=claude-sonnet-4-5`
+
+Notes on Free tier:
+
+- Cold starts / sleep can interrupt a generate that is still running. Generate progress is persisted to disk so a **finished** draft can still be recovered after a process bounce; an interrupted mid-flight run cannot resume and will ask you to generate again.
+- Prefer keeping the tab open while Compose runs so polling keeps the service awake.
 
 Optional:
 

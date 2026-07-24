@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { saveDraft } from "@/lib/draft";
 import { generateDraft } from "@/lib/llm";
@@ -13,7 +13,8 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 300;
+/** Allow long Compose runs (QA + Claude). Hosting may still recycle earlier. */
+export const maxDuration = 800;
 
 const BodySchema = z.object({
   postingText: z.string().min(40),
@@ -47,6 +48,10 @@ export async function POST(req: Request) {
     })();
 
     attachGenerateWork(session.id, work);
+    // Keep the run alive after the HTTP response on supported runtimes.
+    after(async () => {
+      await work;
+    });
 
     return NextResponse.json({
       runId: session.id,

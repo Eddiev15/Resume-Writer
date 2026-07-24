@@ -78,7 +78,7 @@ Free instances have **512 MB RAM**. Chromium can OOM. Upgrade the same service t
 | `APP_USER` / `APP_PASSWORD` | Render (required) | basic auth |
 | `PUBLIC_APP_URL` | optional on Render | URL shown in Library (else `RENDER_EXTERNAL_URL`) |
 | `DATA_DIR` | Render default `/app/data` | library root |
-| `APPLICATIONS_DIR` | Render default `/tmp/applications` | drafts/PDFs |
+| `APPLICATIONS_DIR` | Render default `/app/applications` | drafts/PDFs + generate-run progress |
 
 ## Data you edit
 

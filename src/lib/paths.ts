@@ -47,5 +47,6 @@ export async function ensureDataDirs(): Promise<void> {
     mkdir(dataPath("layout"), { recursive: true }),
     mkdir(dataPath("uploads"), { recursive: true }),
     mkdir(applicationsRoot(), { recursive: true }),
+    mkdir(applicationsPath("generate-runs"), { recursive: true }),
   ]);
 }

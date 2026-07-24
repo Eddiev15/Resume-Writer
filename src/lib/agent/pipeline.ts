@@ -33,7 +33,8 @@ import {
 } from "./fit";
 import { loadActiveLayout, type LayoutSpec } from "./layout";
 
-const MAX_QA_REVISE_ROUNDS = 2;
+/** Cap auto-revise loops — each round can add minutes of Claude latency. */
+const MAX_QA_REVISE_ROUNDS = 1;
 
 const QaReviseTargetSchema = z.discriminatedUnion("type", [
   z.object({

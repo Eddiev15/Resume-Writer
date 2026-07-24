@@ -19,11 +19,11 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 ENV DATA_DIR=/app/data
-ENV APPLICATIONS_DIR=/tmp/applications
+ENV APPLICATIONS_DIR=/app/applications
 
 # Writable dirs for Free-tier ephemeral storage + seeded library data
-RUN mkdir -p /tmp/applications /app/data/uploads /app/data/context /app/data/layout \
-  && chown -R pwuser:pwuser /tmp/applications
+RUN mkdir -p /app/applications/generate-runs /app/data/uploads /app/data/context /app/data/layout \
+  && chown -R pwuser:pwuser /app/applications /app/data
 
 COPY --from=builder /app/package.json /app/package-lock.json ./
 COPY --from=builder /app/node_modules ./node_modules
@@ -39,4 +39,4 @@ USER pwuser
 EXPOSE 3000
 
 # Render sets PORT; bind all interfaces for the health check.
-CMD ["sh", "-c", "mkdir -p \"${APPLICATIONS_DIR:-/tmp/applications}\" \"${DATA_DIR:-/app/data}/uploads\" \"${DATA_DIR:-/app/data}/context\" \"${DATA_DIR:-/app/data}/layout\" && exec npx next start -H 0.0.0.0 -p ${PORT:-3000}"]
+CMD ["sh", "-c", "mkdir -p \"${APPLICATIONS_DIR:-/app/applications}\" \"${APPLICATIONS_DIR:-/app/applications}/generate-runs\" \"${DATA_DIR:-/app/data}/uploads\" \"${DATA_DIR:-/app/data}/context\" \"${DATA_DIR:-/app/data}/layout\" && exec npx next start -H 0.0.0.0 -p ${PORT:-3000}"]

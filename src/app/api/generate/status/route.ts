@@ -16,7 +16,10 @@ export async function GET(req: Request) {
     const session = getGenerateSession(runId);
     if (!session) {
       return NextResponse.json(
-        { error: "Generate run not found (expired or unknown)" },
+        {
+          error:
+            "Generate run not found (expired or unknown). The server likely restarted or slept during a long run — please generate again.",
+        },
         { status: 404 },
       );
     }

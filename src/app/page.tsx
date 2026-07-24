@@ -722,7 +722,10 @@ export default function HomePage() {
             );
             const data = await res.json();
             if (!res.ok) {
-              throw new Error(data.error || "Failed to poll agent status");
+              throw new Error(
+                data.error ||
+                  "Failed to poll agent status (server may have restarted during a long run).",
+              );
             }
             const session = data.session as {
               status: string;

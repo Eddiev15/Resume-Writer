@@ -10,7 +10,7 @@ services:
       - key: DATA_DIR
         value: /app/data
       - key: APPLICATIONS_DIR
-        value: /tmp/applications
+        value: /app/applications
       - key: ANTHROPIC_MODEL
         value: claude-sonnet-4-5
       # Set in Render dashboard (required for private access + Claude):
