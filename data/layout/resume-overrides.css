@@ -1,18 +1,20 @@
-/* Auto-generated from Eduardo_Vilchez_Resume_Stelvio (1).pdf */
+/* Auto-generated from Eduardo_Vilchez_Resume_Stelvio (1).pdf — token-driven, print-faithful */
 :root {
   --ink: #1a1a1a;
   --muted: #555555;
   --accent: #2a4b7c;
-  --serif: 'Calibri', 'Segoe UI', Arial, sans-serif;
-  --sans: 'Calibri', 'Segoe UI', Arial, sans-serif;
+  --serif: "Carlito", "Calibri", "Liberation Sans", "Arial", sans-serif;
+  --sans: "Carlito", "Calibri", "Liberation Sans", "Arial", sans-serif;
 }
+* { box-sizing: border-box; }
 html, body {
   margin: 0;
   padding: 0;
   font-family: var(--sans);
   font-size: 10.5pt;
   color: var(--ink);
-  line-height: 1.4;
+  line-height: 1.34;
+  -webkit-font-smoothing: antialiased;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -20,58 +22,94 @@ html, body {
   size: Letter;
   margin: 0.5in 0.6in 0.5in 0.6in;
 }
-.doc {
-  max-width: 7.5in;
+.doc,
+.page {
+  max-width: 8.5in;
   margin: 0 auto;
 }
-.header {
+.header,
+.resume-header {
   text-align: center;
   border-bottom: 1.5px solid #2a4b7c;
   padding-bottom: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
-.header h1 {
+.header h1,
+.resume-header h1,
+.resume-header .name,
+.resume-header .full-name,
+.name,
+.full-name {
   font-family: var(--serif);
   font-size: 24pt;
   margin: 0 0 4px;
   font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+  display: block;
 }
-.contact {
+.contact,
+.contact-line {
   color: var(--muted);
   font-size: 9.5pt;
   margin: 0;
+  font-family: var(--sans);
 }
-.block {
+.block,
+.summary-section,
+.skills-section,
+.experience,
+section.summary,
+section.education,
+section.certifications {
   margin-bottom: 12px;
 }
 .block h2,
-h2.section {
+h2.section,
+.section-title {
   font-family: var(--serif);
-  font-size: 11pt;
+  font-size: 11.5pt;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   margin: 0 0 6px;
   padding-bottom: 2px;
   border-bottom: 1px solid #2a4b7c;
-  color: var(--ink);
+  color: var(--accent);
 }
 .summary {
   margin: 0;
-}
-.skills ul,
-ul.skills {
-  margin: 0;
-  padding-left: 1.1rem;
-  column-count: 2;
-  column-gap: 1.5rem;
+  text-align: justify;
+  hyphens: auto;
 }
 .skills-line {
   margin: 0 0 4px;
 }
+ul.skills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 24px;
+}
+ul.skills li {
+  position: relative;
+  padding-left: 14px;
+  font-size: 10pt;
+  margin: 0;
+  list-style: none;
+}
+ul.skills li::before {
+  content: "▪";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}
 .role,
 .job {
-  margin-bottom: 10px;
+  margin-bottom: 9px;
 }
 .role-header,
 .job-header {
@@ -86,10 +124,14 @@ ul.skills {
   margin: 0;
   font-size: 10.5pt;
   font-weight: 700;
+  font-family: var(--sans);
+  color: var(--ink);
 }
 .company {
   margin: 0;
   color: var(--muted);
+  font-size: 10.5pt;
+  font-family: var(--sans);
 }
 .dates,
 .job-meta {
@@ -97,56 +139,26 @@ ul.skills {
   color: var(--muted);
   white-space: nowrap;
   font-size: 9.5pt;
+  font-weight: 600;
+  font-family: var(--sans);
 }
-.bullets {
-  margin: 4px 0 0;
+.bullets,
+ul.bullets {
+  margin: 3px 0 0;
   padding-left: 1.15rem;
 }
-.bullets li {
-  list-style-type: disc;
+.bullets li,
+ul.bullets li {
+  list-style: none; position: relative; padding-left: 4px;
   margin-bottom: 2px;
+  font-size: 10.5pt;
 }
-/* Aliases for Claude-captured class names */
-.page { max-width: 7.5in; margin: 0 auto; }
-.resume-header {
-  text-align: center;
-  border-bottom: 1.5px solid #2a4b7c;
-  padding-bottom: 8px;
-  margin-bottom: 14px;
+.bullets li::before,
+ul.bullets li::before {
+  content: "▪"; position: absolute; left: -12px; color: var(--accent);
 }
-.resume-header .name,
-.resume-header .full-name,
-.name,
-.full-name {
-  font-family: var(--serif);
-  font-size: 24pt;
-  margin: 0 0 4px;
-  font-weight: 700;
-  display: block;
-}
-.contact-line {
-  color: var(--muted);
-  font-size: 9.5pt;
-  margin: 0;
-}
-.section-title {
-  font-family: var(--serif);
-  font-size: 11pt;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin: 0 0 6px;
-  padding-bottom: 2px;
-  border-bottom: 1px solid #2a4b7c;
-  color: var(--ink);
-}
-.summary-section,
-.skills-section,
-.experience,
-section.summary,
-section.education,
-section.certifications {
-  margin-bottom: 12px;
+.edu-item,
+.cert-item {
+  margin-bottom: 5px;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; } html, body { font-family: 'Calibri', 'Segoe UI', Arial, sans-serif; font-size: 10.5pt; color: #1a1a1a; line-height: 1.34; } .page { padding: 0.5in 0.6in; } header.resume-header { text-align: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid #2a4b7c; } header.resume-header h1 { font-size: 24pt; font-weight: 700; letter-spacing: 1px; color: #1a1a1a; text-transform: uppercase; } header.resume-header .contact-line { font-size: 9.5pt; color: #555555; margin-top: 5px; } section.block { margin-top: 12px; } section.block h2 { font-size: 11.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #2a4b7c; border-bottom: 1px solid #b8c4d6; padding-bottom: 2px; margin-bottom: 6px; } .summary { text-align: justify; } ul.skills { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 24px; margin-left: 2px; } ul.skills li { position: relative; padding-left: 14px; font-size: 10pt; } ul.skills li::before { content: '\25AA'; position: absolute; left: 0; color: #2a4b7c; } .role, .job { margin-bottom: 9px; } .job-header, .role-header { display: flex; justify-content: space-between; align-items: baseline; } .job-header .company, .role-header .company { font-weight: 700; font-size: 10.5pt; color: #1a1a1a; } .job-header .title, .role-header .title { font-style: italic; color: #333333; font-size: 10pt; } .dates, .job-meta { font-size: 9.5pt; color: #555555; white-space: nowrap; font-weight: 600; } ul.bullets { list-style: none; margin: 3px 0 0 0; padding-left: 16px; } ul.bullets li { position: relative; padding-left: 4px; margin-bottom: 2px; } ul.bullets li::before { content: '\2022'; position: absolute; left: -10px; color: #2a4b7c; } .edu-item, .cert-item { margin-bottom: 5px; display: flex; justify-content: space-between; align-items: baseline; } .edu-item .school, .cert-item .name { font-weight: 700; } .edu-item .meta, .cert-item .meta { font-size: 9.5pt; color: #555555; } @page { size: letter; margin: 0; }

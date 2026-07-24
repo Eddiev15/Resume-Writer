@@ -1,5 +1,6 @@
 import { readFile } from "fs/promises";
 import {
+  buildOverrideCss,
   loadActiveLayout,
   loadLayoutOverrideCss,
   loadResumeTemplate,
@@ -49,14 +50,13 @@ async function loadFallbackTemplate(name: string): Promise<string> {
 }
 
 async function loadStyles(layout: LayoutSpec | null): Promise<string> {
-  const overrides = await loadLayoutOverrideCss();
-  if (overrides.trim()) {
-    // Captured CSS is the source of truth for aesthetic recreation.
-    return overrides;
+  if (layout) {
+    // Always rebuild from tokens so font remaps / spacing fixes apply without re-capture.
+    return buildOverrideCss({ ...layout, overrideCss: "" });
   }
-  const base = await readFile(templatesPath("styles.css"), "utf8");
-  if (!layout) return base;
-  return base;
+  const overrides = await loadLayoutOverrideCss();
+  if (overrides.trim()) return overrides;
+  return readFile(templatesPath("styles.css"), "utf8");
 }
 
 function contactLine(profile: Profile): string {

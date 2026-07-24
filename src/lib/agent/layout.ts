@@ -37,14 +37,108 @@ export const LayoutSpecSchema = z.object({
   headerStyle: z.enum(["centered", "left", "split"]).default("left"),
   nameSizePt: z.number().default(22),
   bodySizePt: z.number().default(10.5),
-  bulletMarker: z.enum(["disc", "dash", "none"]).default("disc"),
+  sectionSizePt: z.number().default(11),
+  contactSizePt: z.number().default(9.5),
+  datesSizePt: z.number().default(9.5),
+  lineHeight: z.number().default(1.34),
+  nameLetterSpacingEm: z.number().default(0.04),
+  sectionLetterSpacingEm: z.number().default(0.06),
+  nameTextTransform: z.enum(["none", "uppercase"]).default("none"),
+  sectionGapPx: z.number().default(12),
+  roleGapPx: z.number().default(9),
+  bulletGapPx: z.number().default(2),
+  skillsStyle: z.enum(["columns", "grid"]).default("grid"),
+  bulletMarker: z.enum(["disc", "dash", "none", "square"]).default("disc"),
   divider: z.enum(["line", "none"]).default("line"),
+  /** Kept for backward compatibility; printable CSS is always rebuilt from tokens. */
   overrideCss: z.string().default(""),
   notes: z.string().default(""),
   hasTemplate: z.boolean().default(false),
 });
 
 export type LayoutSpec = z.infer<typeof LayoutSpecSchema>;
+
+/**
+ * Map Word/Windows font names to metric-compatible faces available on Linux
+ * Chromium (Render/Playwright). Calibri → Carlito, Arial → Liberation Sans, etc.
+ */
+export function resolvePrintFontStack(stack: string): string {
+  const raw = stack.trim() || "sans-serif";
+  const lower = raw.toLowerCase();
+
+  if (/calibri|carlito/.test(lower)) {
+    return `"Carlito", "Calibri", "Liberation Sans", "Arial", sans-serif`;
+  }
+  if (/segoe\s*ui|candara/.test(lower)) {
+    return `"Carlito", "Segoe UI", "Candara", "Liberation Sans", "Arial", sans-serif`;
+  }
+  if (/arial|helvetica|verdana|tahoma|sans-serif/.test(lower) && !/serif/.test(lower.replace(/sans-serif/g, ""))) {
+    return `"Liberation Sans", "Arial", "Helvetica", "Noto Sans", sans-serif`;
+  }
+  if (/times|georgia|garamond|cambria|serif/.test(lower)) {
+    return `"Liberation Serif", "Times New Roman", "Times", "Georgia", "DejaVu Serif", serif`;
+  }
+  if (/courier|consolas|mono/.test(lower)) {
+    return `"Liberation Mono", "Courier New", monospace`;
+  }
+  // Keep named stack but ensure a Linux-available fallback is present.
+  if (!/liberation|dejavu|noto|carlito/i.test(raw)) {
+    return `${raw.replace(/,\s*sans-serif\s*$/i, "")}, "Liberation Sans", sans-serif`;
+  }
+  return raw;
+}
+
+function inferNameTransform(
+  notes: string | undefined,
+  headerStyle: LayoutSpec["headerStyle"],
+  css: string | undefined,
+): "none" | "uppercase" {
+  const blob = `${notes ?? ""} ${css ?? ""}`.toLowerCase();
+  if (/uppercase name|name.*uppercase|text-transform:\s*uppercase[^}]*h1|h1[^}]*text-transform:\s*uppercase/.test(blob)) {
+    return "uppercase";
+  }
+  if (headerStyle === "centered" && /consult|finance|stelvio|navy/.test(blob)) {
+    return "uppercase";
+  }
+  return "none";
+}
+
+function extractTypographyHints(css: string): Partial<LayoutSpec> {
+  if (!css.trim()) return {};
+  const num = (re: RegExp, fallback?: number) => {
+    const m = css.match(re);
+    return m ? Number(m[1]) : fallback;
+  };
+  const lineHeight = num(/line-height:\s*([\d.]+)/);
+  const sectionSizePt = num(/h2[^;{}]*font-size:\s*([\d.]+)pt/i) ??
+    num(/section-title[^;{}]*font-size:\s*([\d.]+)pt/i);
+  const contactSizePt = num(/contact[^;{}]*font-size:\s*([\d.]+)pt/i);
+  const datesSizePt = num(/dates[^;{}]*font-size:\s*([\d.]+)pt/i);
+  const roleGapPx = num(/\.role[^;{}]*margin-bottom:\s*([\d.]+)px/i);
+  const sectionGapPx = num(/section\.block[^;{}]*margin-top:\s*([\d.]+)px/i) ??
+    num(/\.block[^;{}]*margin-bottom:\s*([\d.]+)px/i);
+  const nameLetter = num(/h1[^;{}]*letter-spacing:\s*([\d.]+)(?:px|em)/i);
+  const hints: Partial<LayoutSpec> = {};
+  if (lineHeight && lineHeight >= 1.1 && lineHeight <= 2) hints.lineHeight = lineHeight;
+  if (sectionSizePt) hints.sectionSizePt = sectionSizePt;
+  if (contactSizePt) hints.contactSizePt = contactSizePt;
+  if (datesSizePt) hints.datesSizePt = datesSizePt;
+  if (roleGapPx) hints.roleGapPx = roleGapPx;
+  if (sectionGapPx) hints.sectionGapPx = sectionGapPx;
+  if (nameLetter && nameLetter > 0 && nameLetter < 1) {
+    hints.nameLetterSpacingEm = nameLetter;
+  } else if (nameLetter && nameLetter >= 1) {
+    // px → rough em at 24pt (~32px)
+    hints.nameLetterSpacingEm = Number((nameLetter / 32).toFixed(3));
+  }
+  if (/ul\.skills[^}]*grid-template-columns|display:\s*grid[^}]*skills/i.test(css)) {
+    hints.skillsStyle = "grid";
+  }
+  if (/content:\s*['"]?\\25AA|content:\s*['"]▪|square/i.test(css)) {
+    hints.bulletMarker = "square";
+  }
+  return hints;
+}
 
 const REQUIRED_PLACEHOLDERS = [
   "{{fullName}}",
@@ -79,12 +173,25 @@ export async function loadActiveLayout(): Promise<LayoutSpec | null> {
 export async function saveActiveLayout(spec: LayoutSpec): Promise<void> {
   await ensureLayoutDir();
   const parsed = LayoutSpecSchema.parse(spec);
+  const finalized: LayoutSpec = {
+    ...parsed,
+    fonts: {
+      heading: resolvePrintFontStack(parsed.fonts.heading),
+      body: resolvePrintFontStack(parsed.fonts.body),
+    },
+    overrideCss: "",
+  };
+  finalized.overrideCss = buildOverrideCss(finalized);
   await writeFile(
     layoutDir("active-layout.json"),
-    `${JSON.stringify(parsed, null, 2)}\n`,
+    `${JSON.stringify(finalized, null, 2)}\n`,
     "utf8",
   );
-  await writeFile(layoutDir("resume-overrides.css"), parsed.overrideCss, "utf8");
+  await writeFile(
+    layoutDir("resume-overrides.css"),
+    finalized.overrideCss,
+    "utf8",
+  );
 }
 
 export async function saveResumeTemplate(html: string): Promise<void> {
@@ -104,39 +211,90 @@ export async function loadResumeTemplate(): Promise<string | null> {
   }
 }
 
+/** Build printable CSS solely from layout tokens (no conflicting Claude CSS append). */
 export function buildOverrideCss(spec: LayoutSpec): string {
-  const bullet =
-    spec.bulletMarker === "dash"
-      ? `list-style-type: "– ";`
-      : spec.bulletMarker === "none"
-        ? "list-style: none; padding-left: 0;"
-        : "list-style-type: disc;";
+  const heading = resolvePrintFontStack(spec.fonts.heading);
+  const body = resolvePrintFontStack(spec.fonts.body);
+  const bulletMarker = spec.bulletMarker;
+  const skillsGrid = spec.skillsStyle === "grid";
+
+  const bulletLi =
+    bulletMarker === "none"
+      ? "list-style: none; padding-left: 0;"
+      : bulletMarker === "disc"
+        ? "list-style-type: disc;"
+        : "list-style: none; position: relative; padding-left: 4px;";
+
+  const bulletBefore =
+    bulletMarker === "dash"
+      ? `content: "–"; position: absolute; left: -12px; color: var(--accent);`
+      : bulletMarker === "square"
+        ? `content: "▪"; position: absolute; left: -12px; color: var(--accent);`
+        : "";
+
   const headerAlign =
     spec.headerStyle === "centered"
       ? "text-align: center;"
-      : spec.headerStyle === "split"
-        ? "text-align: left;"
-        : "text-align: left;";
+      : "text-align: left;";
   const border =
     spec.divider === "line"
       ? `border-bottom: 1.5px solid ${spec.colors.accent};`
       : "border-bottom: none;";
+  const nameTransform =
+    spec.nameTextTransform === "uppercase"
+      ? "text-transform: uppercase;"
+      : "text-transform: none;";
 
-  return `/* Auto-generated from ${spec.sourceFilename} */
+  const skillsCss = skillsGrid
+    ? `ul.skills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 24px;
+}
+ul.skills li {
+  position: relative;
+  padding-left: 14px;
+  font-size: ${Math.max(9, spec.bodySizePt - 0.5)}pt;
+  margin: 0;
+  list-style: none;
+}
+ul.skills li::before {
+  content: "▪";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}`
+    : `ul.skills {
+  margin: 0;
+  padding-left: 1.1rem;
+  column-count: 2;
+  column-gap: 1.5rem;
+}
+ul.skills li {
+  ${bulletMarker === "disc" ? "list-style-type: disc;" : "list-style: none;"}
+  margin-bottom: ${spec.bulletGapPx}px;
+}`;
+
+  return `/* Auto-generated from ${spec.sourceFilename} — token-driven, print-faithful */
 :root {
   --ink: ${spec.colors.ink};
   --muted: ${spec.colors.muted};
   --accent: ${spec.colors.accent};
-  --serif: ${spec.fonts.heading};
-  --sans: ${spec.fonts.body};
+  --serif: ${heading};
+  --sans: ${body};
 }
+* { box-sizing: border-box; }
 html, body {
   margin: 0;
   padding: 0;
   font-family: var(--sans);
   font-size: ${spec.bodySizePt}pt;
   color: var(--ink);
-  line-height: 1.4;
+  line-height: ${spec.lineHeight};
+  -webkit-font-smoothing: antialiased;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -144,58 +302,74 @@ html, body {
   size: Letter;
   margin: ${spec.marginsIn.top}in ${spec.marginsIn.right}in ${spec.marginsIn.bottom}in ${spec.marginsIn.left}in;
 }
-.doc {
-  max-width: 7.5in;
+.doc,
+.page {
+  max-width: 8.5in;
   margin: 0 auto;
 }
-.header {
+.header,
+.resume-header {
   ${headerAlign}
   ${border}
   padding-bottom: 8px;
-  margin-bottom: 14px;
+  margin-bottom: ${Math.max(10, spec.sectionGapPx)}px;
 }
-.header h1 {
+.header h1,
+.resume-header h1,
+.resume-header .name,
+.resume-header .full-name,
+.name,
+.full-name {
   font-family: var(--serif);
   font-size: ${spec.nameSizePt}pt;
   margin: 0 0 4px;
   font-weight: 700;
+  letter-spacing: ${spec.nameLetterSpacingEm}em;
+  ${nameTransform}
+  color: var(--ink);
+  display: block;
 }
-.contact {
+.contact,
+.contact-line {
   color: var(--muted);
-  font-size: 9.5pt;
+  font-size: ${spec.contactSizePt}pt;
   margin: 0;
+  font-family: var(--sans);
 }
-.block {
-  margin-bottom: 12px;
+.block,
+.summary-section,
+.skills-section,
+.experience,
+section.summary,
+section.education,
+section.certifications {
+  margin-bottom: ${spec.sectionGapPx}px;
 }
 .block h2,
-h2.section {
+h2.section,
+.section-title {
   font-family: var(--serif);
-  font-size: 11pt;
+  font-size: ${spec.sectionSizePt}pt;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: ${spec.sectionLetterSpacingEm}em;
   margin: 0 0 6px;
   padding-bottom: 2px;
   border-bottom: 1px solid ${spec.colors.accent};
-  color: var(--ink);
+  color: var(--accent);
 }
 .summary {
   margin: 0;
-}
-.skills ul,
-ul.skills {
-  margin: 0;
-  padding-left: 1.1rem;
-  column-count: 2;
-  column-gap: 1.5rem;
+  text-align: justify;
+  hyphens: auto;
 }
 .skills-line {
   margin: 0 0 4px;
 }
+${skillsCss}
 .role,
 .job {
-  margin-bottom: 10px;
+  margin-bottom: ${spec.roleGapPx}px;
 }
 .role-header,
 .job-header {
@@ -208,72 +382,50 @@ ul.skills {
 .job-header h3,
 .job-title {
   margin: 0;
-  font-size: 10.5pt;
+  font-size: ${spec.bodySizePt}pt;
   font-weight: 700;
+  font-family: var(--sans);
+  color: var(--ink);
 }
 .company {
   margin: 0;
   color: var(--muted);
+  font-size: ${spec.bodySizePt}pt;
+  font-family: var(--sans);
 }
 .dates,
 .job-meta {
   margin: 0;
   color: var(--muted);
   white-space: nowrap;
-  font-size: 9.5pt;
+  font-size: ${spec.datesSizePt}pt;
+  font-weight: 600;
+  font-family: var(--sans);
 }
-.bullets {
-  margin: 4px 0 0;
-  padding-left: 1.15rem;
+.bullets,
+ul.bullets {
+  margin: 3px 0 0;
+  padding-left: ${bulletMarker === "none" ? "0" : "1.15rem"};
 }
-.bullets li {
-  ${bullet}
-  margin-bottom: 2px;
+.bullets li,
+ul.bullets li {
+  ${bulletLi}
+  margin-bottom: ${spec.bulletGapPx}px;
+  font-size: ${spec.bodySizePt}pt;
 }
-/* Aliases for Claude-captured class names */
-.page { max-width: 7.5in; margin: 0 auto; }
-.resume-header {
-  ${headerAlign}
-  ${border}
-  padding-bottom: 8px;
-  margin-bottom: 14px;
+${
+  bulletBefore
+    ? `.bullets li::before,
+ul.bullets li::before {
+  ${bulletBefore}
+}`
+    : ""
 }
-.resume-header .name,
-.resume-header .full-name,
-.name,
-.full-name {
-  font-family: var(--serif);
-  font-size: ${spec.nameSizePt}pt;
-  margin: 0 0 4px;
-  font-weight: 700;
-  display: block;
-}
-.contact-line {
-  color: var(--muted);
-  font-size: 9.5pt;
-  margin: 0;
-}
-.section-title {
-  font-family: var(--serif);
-  font-size: 11pt;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin: 0 0 6px;
-  padding-bottom: 2px;
-  border-bottom: 1px solid ${spec.colors.accent};
-  color: var(--ink);
-}
-.summary-section,
-.skills-section,
-.experience,
-section.summary,
-section.education,
-section.certifications {
-  margin-bottom: 12px;
+.edu-item,
+.cert-item {
+  margin-bottom: 5px;
 }
 ${spec.columns === 2 ? `.doc, .page { column-count: 2; column-gap: 1.2rem; }\n.header, .resume-header { column-span: all; }` : ""}
-${spec.overrideCss}
 `;
 }
 
@@ -405,23 +557,28 @@ export async function captureLayoutFromResume(input: {
     );
   }
 
-  const system = `You recreate a fillable HTML/CSS resume shell that visually matches the uploaded resume.
+  const system = `You measure and describe a fillable resume shell that visually matches the uploaded resume.
 Return ONE JSON object only (no markdown fences).
 
 Rules:
-- Infer fonts, colors, margins, columns, header alignment, section order, bullet style.
-- Prefer web-safe font stacks. Colors as hex.
+- Infer fonts, colors, margins, columns, header alignment, section order, bullet style, and typography sizes in pt.
+- Prefer naming the true source fonts (e.g. Calibri, Arial, Georgia) — the server remaps them to print-safe equivalents.
+- Colors as hex. Measure margins in inches as closely as possible from the page image.
+- Set lineHeight from vertical density (typical 1.25–1.4).
+- Set nameTextTransform to "uppercase" when the name is clearly all-caps.
+- Set skillsStyle to "grid" for two-column skill lists, else "columns".
+- Set bulletMarker to "square" for filled square markers, "disc" for rounds, "dash" for en-dashes.
 - templateHtml MUST be a full HTML document using ONLY these placeholders:
   {{styles}} {{fullName}} {{contactLine}} {{summary}} {{skillsHtml}} {{experienceHtml}} {{educationHtml}} {{certificationsHtml}}
 - Do NOT invent resume content. Use the placeholders for content slots.
-- Experience slots will be filled with HTML that uses classes: .role (or .job), .job-header (or .role-header), .company, .dates/.job-meta, ul.bullets.
-- Skills will be filled as <ul class="skills"><li>…</li></ul> (two-column friendly).
+- Experience slots use classes: .role/.job, .job-header/.role-header, .job-title, .company, .dates/.job-meta, ul.bullets.
+- Skills are filled as <ul class="skills"><li>…</li></ul>.
 - Do NOT include Google Fonts links or a "Tailored for…" meta line.
-- css should be complete printable CSS for that template (Letter size).
-- Match the uploaded look: centered/left header, uppercase section titles with rules, date alignment, density.`;
+- css is optional reference only (may be ignored); prioritize numeric fields for fidelity.
+- Match density: section gaps, role gaps, bullet gaps, name/section letter-spacing.`;
 
   const schemaHint = `{
-  "fonts": { "heading": "font stack", "body": "font stack" },
+  "fonts": { "heading": "Calibri, sans-serif", "body": "Calibri, sans-serif" },
   "colors": { "ink": "#111111", "accent": "#222222", "muted": "#555555" },
   "marginsIn": { "top": 0.5, "right": 0.6, "bottom": 0.5, "left": 0.6 },
   "columns": 1,
@@ -429,9 +586,20 @@ Rules:
   "headerStyle": "left|centered|split",
   "nameSizePt": 22,
   "bodySizePt": 10.5,
-  "bulletMarker": "disc|dash|none",
+  "sectionSizePt": 11,
+  "contactSizePt": 9.5,
+  "datesSizePt": 9.5,
+  "lineHeight": 1.34,
+  "nameLetterSpacingEm": 0.04,
+  "sectionLetterSpacingEm": 0.06,
+  "nameTextTransform": "none|uppercase",
+  "sectionGapPx": 12,
+  "roleGapPx": 9,
+  "bulletGapPx": 2,
+  "skillsStyle": "grid|columns",
+  "bulletMarker": "disc|dash|none|square",
   "divider": "line|none",
-  "css": "full CSS for the template",
+  "css": "optional reference CSS",
   "templateHtml": "<!DOCTYPE html>...with required placeholders...",
   "notes": "short description of the look"
 }`;
@@ -483,22 +651,37 @@ ${input.resumeText.slice(0, 8000)}`,
   }
 
   const capturedAt = new Date().toISOString();
+  const cssBlob = [partial.css?.trim() || "", partial.overrideCss?.trim() || ""]
+    .filter(Boolean)
+    .join("\n");
+  const hints = extractTypographyHints(cssBlob);
+  const nameTextTransform =
+    partial.nameTextTransform ??
+    inferNameTransform(partial.notes, partial.headerStyle ?? "left", cssBlob);
+
   const base = LayoutSpecSchema.parse({
     sourceFilename: input.filename,
     sourceUploadId: input.uploadId,
     capturedAt,
     ...partial,
-    fonts: partial.fonts,
-    colors: partial.colors,
-    marginsIn: partial.marginsIn,
+    ...hints,
+    fonts: {
+      heading: resolvePrintFontStack(
+        partial.fonts?.heading || "Calibri, sans-serif",
+      ),
+      body: resolvePrintFontStack(
+        partial.fonts?.body || "Calibri, sans-serif",
+      ),
+    },
+    nameTextTransform,
+    // Never persist Claude's free-form CSS — tokens drive a single coherent sheet.
+    overrideCss: "",
     hasTemplate: true,
   });
 
-  // Canonical injectable shell (stable fragment slots). Aesthetic fidelity comes
-  // from Claude CSS (and optional captured template cues in notes/css).
+  // Canonical injectable shell (stable fragment slots).
   const templateHtml = defaultResumeTemplateHtml();
   if (partial.templateHtml?.trim()) {
-    // Keep Claude's proposed shell for debugging/inspection alongside active template.
     await writeFile(
       layoutDir("resume.template.claude.html"),
       ensurePlaceholders(partial.templateHtml.trim()),
@@ -506,17 +689,10 @@ ${input.resumeText.slice(0, 8000)}`,
     );
   }
 
-  const extraCss = [partial.css?.trim() || "", partial.overrideCss?.trim() || ""]
-    .filter(Boolean)
-    .join("\n");
-
   const withCss: LayoutSpec = {
     ...base,
     hasTemplate: true,
-    overrideCss: buildOverrideCss({
-      ...base,
-      overrideCss: extraCss,
-    }),
+    overrideCss: buildOverrideCss(base),
   };
 
   await saveActiveLayout(withCss);

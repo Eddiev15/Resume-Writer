@@ -21,6 +21,15 @@ ENV HOSTNAME=0.0.0.0
 ENV DATA_DIR=/app/data
 ENV APPLICATIONS_DIR=/app/applications
 
+# Metric-compatible fonts for Word/Windows resume stacks (Calibri→Carlito, Arial→Liberation).
+USER root
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
+    fonts-crosextra-carlito \
+    fonts-liberation \
+    fonts-dejavu-core \
+  && rm -rf /var/lib/apt/lists/*
+
 # Writable dirs for Free-tier ephemeral storage + seeded library data
 RUN mkdir -p /app/applications/generate-runs /app/data/uploads /app/data/context /app/data/layout \
   && chown -R pwuser:pwuser /app/applications /app/data

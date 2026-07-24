@@ -452,8 +452,10 @@ export function LibraryPanel({
       <p className={styles.hint}>
         Select multiple PDFs at once. Each upload merges recyclable assets,
         appends experience corpus text, and sets the latest PDF as the format
-        guide for export. Compose later runs an agent that only keeps components
-        at ≥80% fit (or authors grounded ones when none qualify).
+        guide for export (fonts, sizes, spacing). After a deploy, use
+        “Re-capture layout” if spacing still looks off versus your source PDF.
+        Compose later runs an agent that only keeps components at ≥80% fit (or
+        authors grounded ones when none qualify).
       </p>
       <div className={styles.row}>
         <button
