@@ -2,6 +2,22 @@
 
 Next.js app that fetches a job posting URL, selects modular resume/cover-letter assets with fit rationales, and exports PDFs (Playwright).
 
+## Access the app whenever you need it
+
+**Do not rely on Cloudflare/localtunnel from a cloud agent.** Those URLs change and break.
+
+**Permanent setup (recommended): Render Free**
+
+1. Put this project on GitHub (new repo, push the code).
+2. [Render](https://render.com) → **New → Blueprint** → connect the repo (`render.yaml` + `Dockerfile` are already here).
+3. Set secrets: `APP_USER`, `APP_PASSWORD`, `ANTHROPIC_API_KEY`.
+4. Deploy. Bookmark `https://<service>.onrender.com`.
+5. After each session (or before sleep), **Library → Download backup**. After a cold wake/redeploy, **Restore** if data looks empty.
+
+Thereafter: open the Render URL in any browser — no tunnels, no `localhost`, no agent VM.
+
+Optional later: paid Render disk if you want cloud persistence without backups.
+
 ## Local setup
 
 ```bash

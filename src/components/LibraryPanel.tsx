@@ -62,6 +62,7 @@ export function LibraryPanel({
   const [corpus, setCorpus] = useState<CorpusInfo | null>(null);
   const [formatSource, setFormatSource] = useState<string | null>(null);
   const [durable, setDurable] = useState<DurableInfo | null>(null);
+  const [publicUrl, setPublicUrl] = useState<string | null>(null);
   const [replaceLibrary, setReplaceLibrary] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
@@ -83,6 +84,15 @@ export function LibraryPanel({
     setFormatSource(data.layout?.sourceFilename ?? null);
     setDurable(data.durable ?? null);
     setLoaded(true);
+    try {
+      const accessRes = await fetch("/api/access");
+      const access = await accessRes.json();
+      setPublicUrl(
+        accessRes.ok && typeof access.url === "string" ? access.url : null,
+      );
+    } catch {
+      setPublicUrl(null);
+    }
   }, []);
 
   useEffect(() => {
@@ -320,6 +330,28 @@ export function LibraryPanel({
             : null}
           {formatSource ? ` · format: ${formatSource}` : " · format: default"}
           {anthropicConfigured ? " · Claude ready" : " · Claude key missing"}
+        </p>
+      )}
+
+      <h3>Open anytime (permanent)</h3>
+      <p className={styles.hint}>
+        Cloud-agent tunnels change and break. For a stable bookmarkable URL,
+        deploy once to Render (free): push to GitHub → New Blueprint with{" "}
+        <code>render.yaml</code> → set <code>APP_USER</code> /{" "}
+        <code>APP_PASSWORD</code> / <code>ANTHROPIC_API_KEY</code>. Then open
+        your <code>*.onrender.com</code> link whenever you need it (cold start
+        ~30–60s on Free). Download a Library backup before Render sleeps.
+      </p>
+      {publicUrl ? (
+        <p className={styles.meta}>
+          Temporary public link (this session):{" "}
+          <a href={publicUrl} target="_blank" rel="noreferrer">
+            {publicUrl}
+          </a>
+        </p>
+      ) : (
+        <p className={styles.meta}>
+          No temporary tunnel URL right now. Permanent access = Render URL.
         </p>
       )}
 
