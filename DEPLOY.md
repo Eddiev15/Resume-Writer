@@ -18,7 +18,15 @@ git push -u origin HEAD
 
 Or create the repo in GitHub’s UI, then push.
 
-If you give the cloud agent a **GitHub repo URL** or **`GH_TOKEN`**, it can push from the agent environment.
+### Cloud agent push (recommended)
+
+Do **not** paste the token into chat. Add it as an environment secret:
+
+1. Open your [Cursor Cloud Agent environment](https://cursor.com/dashboard/cloud-agents/environments/e/fc008c0c-84b8-11f1-a7d1-d6b4613131ce).
+2. Add secret **`GH_TOKEN`** = a GitHub Personal Access Token with **`repo`** scope (classic) or Contents + Pull requests (fine-grained) on `Eddiev15/Resume-Writer`.
+3. Save, then tell the agent to push (a new agent turn may be needed so the secret is loaded).
+
+Locally you can also: `git push -u origin cursor/resume-tailor-app-1ccb`.
 
 ## B. Create the Render service
 
