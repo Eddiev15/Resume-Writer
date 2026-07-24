@@ -1018,6 +1018,56 @@ function dedupeLibraryRoles(
   return result;
 }
 
+function normalizeBulletText(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Exact or near-duplicate bullets (common when the same resume was imported twice). */
+export function bulletsAreRedundant(a: string, b: string): boolean {
+  const na = normalizeBulletText(a);
+  const nb = normalizeBulletText(b);
+  if (!na || !nb) return false;
+  if (na === nb) return true;
+  const prefixLen = 72;
+  if (
+    na.length >= prefixLen &&
+    nb.length >= prefixLen &&
+    na.slice(0, prefixLen) === nb.slice(0, prefixLen)
+  ) {
+    return true;
+  }
+  const shorter = na.length <= nb.length ? na : nb;
+  const longer = na.length <= nb.length ? nb : na;
+  if (shorter.length >= 60 && longer.includes(shorter)) return true;
+  return false;
+}
+
+function isRedundantWithSelected(
+  text: string,
+  selected: { text: string }[],
+): boolean {
+  return selected.some((s) => bulletsAreRedundant(s.text, text));
+}
+
+function dedupeExperienceBulletsInDraft(
+  draft: ApplicationDraft,
+): ApplicationDraft {
+  const next = structuredClone(draft);
+  for (const role of next.experience) {
+    const kept: typeof role.bullets = [];
+    for (const bullet of role.bullets) {
+      if (isRedundantWithSelected(bullet.text, kept)) continue;
+      kept.push(bullet);
+    }
+    role.bullets = kept;
+  }
+  return next;
+}
+
 function assembleDraft(input: {
   draftId: string;
   meta: AgentGenerateInput;
@@ -1187,6 +1237,7 @@ function assembleDraft(input: {
           (b) => b.id === cand.id && roleIdSet.has(b.roleId),
         );
         if (!bullet || used.has(bullet.id)) continue;
+        if (isRedundantWithSelected(bullet.text, selected)) continue;
         used.add(bullet.id);
         selected.push({
           bulletId: bullet.id,
@@ -1203,12 +1254,17 @@ function assembleDraft(input: {
           origin: authored.has(bullet.id) ? "authored" : "library",
           approved: false,
           alternates: ranked
-            .filter(
-              (r) =>
-                r.id !== bullet.id &&
-                meetsFitThreshold(r.fitPercent) &&
-                !used.has(r.id),
-            )
+            .filter((r) => {
+              if (r.id === bullet.id || !meetsFitThreshold(r.fitPercent)) {
+                return false;
+              }
+              if (used.has(r.id)) return false;
+              const alt = input.library.bullets.find((b) => b.id === r.id);
+              if (!alt) return false;
+              if (isRedundantWithSelected(alt.text, selected)) return false;
+              if (bulletsAreRedundant(alt.text, bullet.text)) return false;
+              return true;
+            })
             .slice(0, 4)
             .map((r) => {
               const alt = input.library.bullets.find((b) => b.id === r.id);
@@ -1238,6 +1294,7 @@ function assembleDraft(input: {
             roleIdSet.has(b.roleId) && authored.has(b.id) && !used.has(b.id),
         )) {
           if (selected.length >= 4) break;
+          if (isRedundantWithSelected(bullet.text, selected)) continue;
           used.add(bullet.id);
           selected.push({
             bulletId: bullet.id,
@@ -1361,7 +1418,7 @@ function assembleDraft(input: {
     : null;
   void layout;
 
-  return {
+  return dedupeExperienceBulletsInDraft({
     id: input.draftId,
     createdAt: new Date().toISOString(),
     sourceUrl: input.meta.sourceUrl,
@@ -1381,7 +1438,7 @@ function assembleDraft(input: {
     },
     agentTrace: input.trace,
     approved: false,
-  };
+  });
 }
 
 async function selfReview(
@@ -1405,11 +1462,18 @@ async function selfReview(
     if (role.bullets.length === 0) {
       flags.push(`Empty bullets for ${role.company} / ${role.title}.`);
     }
-    for (const b of role.bullets) {
+    for (let i = 0; i < role.bullets.length; i++) {
+      const b = role.bullets[i]!;
       if (!meetsFitThreshold(b.fitPercent)) {
         flags.push(
           `Bullet below threshold (${b.fitPercent}%): ${role.company}.`,
         );
+      }
+      for (let j = 0; j < i; j++) {
+        if (bulletsAreRedundant(b.text, role.bullets[j]!.text)) {
+          flags.push(`Repeated bullet under ${role.company}.`);
+          break;
+        }
       }
     }
   }
@@ -1488,7 +1552,7 @@ async function runQaJudge(input: {
 Enforce THREE guardrails:
 
 1) GROUNDING — Employers, titles, tools, degrees, customers, metrics must be supportable from the experience corpus. Flag invention. Prefer fail if unsure.
-2) QUALITY — Follow writing spec; specific; no fluff; components below ${FIT_PERCENT_THRESHOLD}% fit are defects. Duplicate employers/roles and empty experience are defects.
+2) QUALITY — Follow writing spec; specific; no fluff; components below ${FIT_PERCENT_THRESHOLD}% fit are defects. Duplicate employers/roles, empty experience, and repeated/near-duplicate bullets in the same role are defects.
 3) AESTHETIC — Match layoutGuide (density, bullet length, section voice, header). Flag oversized bullets or density that would break the captured format.
 
 Return ONE compact JSON object only:
@@ -1749,7 +1813,7 @@ async function applyQaRevisions(
   }
 
   next.approved = false;
-  return next;
+  return dedupeExperienceBulletsInDraft(next);
 }
 
 async function qaJudgeAndRevise(input: {
@@ -2118,7 +2182,7 @@ export async function runAgentPipeline(
     );
     draft.agentTrace = trace;
 
-    track(step("selfReview", "Self-review checklist", "running"));
+    track(step("selfReview", "Self-review checklist", "running", "Heuristic checks…"));
     const reviewed = await selfReview(draft, writingSpec);
     draft = reviewed.draft;
     track(step(
@@ -2126,8 +2190,8 @@ export async function runAgentPipeline(
         "Self-review checklist",
         "done",
         reviewed.flags.length
-          ? `${reviewed.flags.length} flag(s).`
-          : "Checklist passed.",
+          ? `${reviewed.flags.length} flag(s) (heuristic).`
+          : "Heuristic checklist passed.",
       ),
     );
     if (draft.agentTrace) draft.agentTrace.steps = trace.steps;
