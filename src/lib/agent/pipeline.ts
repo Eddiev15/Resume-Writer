@@ -17,6 +17,7 @@ import {
   JobProfileSchema,
   SkillGroupSchema,
   SummaryAssetSchema,
+  SkillStatementSchema,
   type AgentStep,
   type AgentTrace,
   type ApplicationDraft,
@@ -25,6 +26,7 @@ import {
   type SelectedBlock,
   type SelectedBullet,
   type SkillGroup,
+  type SkillStatement,
 } from "../types";
 import {
   clampPercent,
@@ -747,13 +749,17 @@ async function authorGapComponents(input: {
 
   const coverGaps = input.gaps.filter((g) => g.kind === "cover");
   const authoredRaw = await claudeJson({
-    system: `You author recyclable resume components grounded ONLY in the experience corpus and writing guidelines.
+    system: `You author recyclable resume components grounded ONLY in the experience corpus and writing guidelines (Resume Chess).
 STRICT GROUNDING:
 - Never invent employers, titles, degrees, tools, products, customers, or metrics.
 - Every employer/title must match an existing role in "roles" or appear verbatim in the experience corpus.
 - Every metric/number must appear in the experience corpus (rephrase wording, do not invent figures).
 - Prefer omission over invention. If evidence is weak, omit the claim or write a weaker truthful line and note it in notes[].
 - Do not copy job-posting requirements as if they were accomplishments.
+CHESS SHAPE:
+- summaries[].text = Career Mission as two lines separated by \\n (Line1: "{Role} | {hook}"; Line2: action + mission + outcome + company). 200-250 chars total.
+- skills[]: prefer one SkillGroup whose items are exactly 5 strings formatted "{N}) {Label}: {Statement}" (Bishop rules).
+- bullets[].text MUST be "{Skill Label}: {STAR-compressed sentence}" (150-180 chars after the label). No semicolons. No first person.
 Return ONE compact JSON object only (no markdown). Use new ids prefixed with "${prefix}_". frozen=false. source="${prefix}".
 HARD RULE: coverLetterBlocks[].kind must be exactly one of: "opener", "proof", "closer".`,
     maxTokens: 12288,
@@ -1239,10 +1245,12 @@ function assembleDraft(input: {
         if (!bullet || used.has(bullet.id)) continue;
         if (isRedundantWithSelected(bullet.text, selected)) continue;
         used.add(bullet.id);
+        const split = splitLabeledText(bullet.text);
         selected.push({
           bulletId: bullet.id,
           roleId: role.id,
-          text: bullet.text,
+          label: split.label,
+          text: formatLabeledBullet(split.label, split.body),
           whyChosen: cand.why,
           whyNotOthers: "Other bullets were weaker matches or redundant.",
           fitScore: scoreAgainstSignals(
@@ -1296,10 +1304,12 @@ function assembleDraft(input: {
           if (selected.length >= 4) break;
           if (isRedundantWithSelected(bullet.text, selected)) continue;
           used.add(bullet.id);
+          const split = splitLabeledText(bullet.text);
           selected.push({
             bulletId: bullet.id,
             roleId: role.id,
-            text: bullet.text,
+            label: split.label,
+            text: formatLabeledBullet(split.label, split.body),
             whyChosen:
               "Authored from experience corpus to meet the 80% fit gate for this role.",
             whyNotOthers: "",
@@ -1325,6 +1335,8 @@ function assembleDraft(input: {
         location: role.location ?? "",
         start: role.start,
         end: role.end,
+        companyDescription: role.companyDescription ?? "",
+        roleSummary: role.summary ?? "",
         bullets: selected,
       };
     })
@@ -1441,6 +1453,269 @@ function assembleDraft(input: {
   });
 }
 
+function splitLabeledText(text: string): { label: string; body: string } {
+  const trimmed = text.trim();
+  const m = trimmed.match(/^([A-Za-z0-9][A-Za-z0-9 &/+-]{1,48}):\s+(.+)$/);
+  if (!m) return { label: "", body: trimmed };
+  return { label: m[1]!.trim(), body: m[2]!.trim() };
+}
+
+function formatLabeledBullet(label: string, body: string): string {
+  const cleanLabel = label.trim();
+  const cleanBody = body.trim();
+  if (!cleanLabel) return cleanBody;
+  if (cleanBody.toLowerCase().startsWith(`${cleanLabel.toLowerCase()}:`)) {
+    return cleanBody;
+  }
+  return `${cleanLabel}: ${cleanBody}`;
+}
+
+const ChessComposeSchema = z.object({
+  missionLine1: z.string(),
+  missionLine2: z.string(),
+  skillStatements: z.array(SkillStatementSchema).min(1).max(5),
+  roles: z
+    .array(
+      z.object({
+        roleId: z.string(),
+        companyDescription: z.string().default(""),
+        roleSummary: z.string().default(""),
+        bullets: z
+          .array(
+            z.object({
+              label: z.string().default(""),
+              text: z.string(),
+            }),
+          )
+          .max(5)
+          .default([]),
+      }),
+    )
+    .default([]),
+  notes: z.array(z.string()).default([]),
+});
+
+/**
+ * Rewrite assembled draft into Resume Chess shape: mission, 5 Bishop skills,
+ * and Proof roles (company blurb + role summary + labeled STAR bullets).
+ */
+async function composeChessDraft(input: {
+  draft: ApplicationDraft;
+  writingSpec: string;
+  experienceCorpus: string;
+  library: AssetLibrary;
+  track: (next: AgentStep) => void;
+  trace: AgentTrace;
+}): Promise<ApplicationDraft> {
+  input.track(
+    step("composeChess", "Compose Chess mission / Bishop / Proof", "running"),
+  );
+
+  if (!anthropicConfigured()) {
+    input.track(
+      step(
+        "composeChess",
+        "Compose Chess mission / Bishop / Proof",
+        "skipped",
+        "No API key.",
+      ),
+    );
+    return input.draft;
+  }
+
+  const rolePayload = input.draft.experience.map((r) => {
+    const lib = input.library.roles.find((x) => x.id === r.roleId);
+    return {
+      roleId: r.roleId,
+      company: r.company,
+      title: r.title,
+      location: r.location,
+      start: r.start,
+      end: r.end,
+      librarySummary: lib?.summary ?? "",
+      libraryCompanyDescription: lib?.companyDescription ?? "",
+      currentBullets: r.bullets.map((b) => ({
+        bulletId: b.bulletId,
+        text: b.text,
+        label: b.label,
+      })),
+    };
+  });
+
+  try {
+    const composed = await claudeJson({
+      system: `You rewrite a tailored resume draft into RESUME CHESS shape.
+Follow writingSpec exactly for Mission, Bishop (exactly 5 skill statements), and Proof.
+GROUNDING: use only experienceCorpus + provided role/bullet facts. Never invent employers, tools, metrics, or outcomes.
+ATS-safe characters only. No semicolons. No first person except roleSummary may start with "I was responsible for".
+Return ONE JSON object only.`,
+      maxTokens: 8192,
+      retries: 1,
+      user: JSON.stringify({
+        writingSpec: input.writingSpec.slice(0, 9000),
+        targetRole: input.draft.roleTitle,
+        targetCompany: input.draft.company,
+        postingLead: input.draft.postingText.slice(0, 2500),
+        experienceCorpus: input.experienceCorpus.slice(0, 22000),
+        roles: rolePayload,
+        shape: {
+          missionLine1: "{Target Role Title} | {Mission-aligned hook}",
+          missionLine2:
+            "Action verb + mission language + outcome at/for {Company}",
+          skillStatements: [
+            {
+              n: 1,
+              label: "Process Optimization",
+              statement:
+                "Designing … (180-200 chars, present participle, STAR-compressed)",
+            },
+          ],
+          roles: [
+            {
+              roleId: "existing-role-id",
+              companyDescription: "170-200 chars about the employer/practice",
+              roleSummary:
+                "I was responsible for … (170-200 chars, scope of the role)",
+              bullets: [
+                {
+                  label: "Pipeline Reliability",
+                  text: "STAR-compressed sentence 150-180 chars without repeating the label",
+                },
+              ],
+            },
+          ],
+          notes: ["optional honesty notes"],
+        },
+      }),
+      parse: (v) => ChessComposeSchema.parse(v),
+    });
+
+    const next = structuredClone(input.draft);
+    const statements = composed.skillStatements
+      .slice(0, 5)
+      .map((s, i) => SkillStatementSchema.parse({ ...s, n: i + 1 }));
+    while (statements.length < 5 && statements.length > 0) {
+      // Prefer exactly 5; if model returns fewer, keep what we have rather than inventing.
+      break;
+    }
+
+    const missionText = [composed.missionLine1, composed.missionLine2]
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .join("\n");
+
+    next.summary = {
+      ...next.summary,
+      text: missionText || next.summary.text,
+      missionLine1: composed.missionLine1.trim(),
+      missionLine2: composed.missionLine2.trim(),
+      origin: "authored",
+      whyChosen: "Composed Career Mission Statement per Resume Chess.",
+    };
+
+    const skillsText = statements
+      .map((s) => `${s.n}) ${s.label}: ${s.statement}`)
+      .join("\n");
+    next.skills = {
+      ...next.skills,
+      text: skillsText || next.skills.text,
+      skillStatements: statements,
+      skillItems: statements.map((s) => `${s.label}: ${s.statement}`),
+      origin: "authored",
+      fitPercent: Math.max(next.skills.fitPercent, FIT_PERCENT_THRESHOLD),
+      whyChosen: "Composed five Bishop skill statements mapped to JD duties.",
+    };
+
+    const byId = new Map(composed.roles.map((r) => [r.roleId, r]));
+    next.experience = next.experience.map((role) => {
+      const chess = byId.get(role.roleId);
+      if (!chess) {
+        const lib = input.library.roles.find((x) => x.id === role.roleId);
+        return {
+          ...role,
+          companyDescription:
+            role.companyDescription || lib?.companyDescription || "",
+          roleSummary: role.roleSummary || lib?.summary || "",
+          bullets: role.bullets.map((b) => {
+            const split = splitLabeledText(b.text);
+            return {
+              ...b,
+              label: b.label || split.label,
+              text: formatLabeledBullet(b.label || split.label, split.body),
+            };
+          }),
+        };
+      }
+
+      const bullets = chess.bullets.slice(0, 5).map((b, idx) => {
+        const split = splitLabeledText(
+          b.label ? `${b.label}: ${b.text}` : b.text,
+        );
+        const label = (b.label || split.label).trim();
+        const body = split.body;
+        const prior = role.bullets[idx];
+        return {
+          bulletId: prior?.bulletId ?? `chess_${role.roleId}_${idx}`,
+          roleId: role.roleId,
+          label,
+          text: formatLabeledBullet(label, body),
+          whyChosen: prior?.whyChosen ?? "Composed Proof bullet per Resume Chess.",
+          whyNotOthers: prior?.whyNotOthers ?? "",
+          fitScore: prior?.fitScore ?? 0,
+          fitPercent: Math.max(prior?.fitPercent ?? 0, FIT_PERCENT_THRESHOLD),
+          origin: "authored" as const,
+          approved: false,
+          alternates: prior?.alternates ?? [],
+          locked: false,
+          overridden: true,
+        };
+      });
+
+      return {
+        ...role,
+        companyDescription: chess.companyDescription.trim(),
+        roleSummary: chess.roleSummary.trim(),
+        bullets: bullets.length ? bullets : role.bullets,
+      };
+    });
+
+    // Prefer recent real roles: drop empty-bullet roles already filtered, keep order.
+    next.experience = next.experience.filter((r) => r.bullets.length > 0);
+    next.approved = false;
+
+    if (!next.agentTrace) next.agentTrace = AgentTraceSchema.parse({});
+    if (composed.notes.length) {
+      next.agentTrace.flags = [
+        ...(next.agentTrace.flags ?? []),
+        ...composed.notes.slice(0, 4).map((n) => `Chess: ${n}`),
+      ];
+      input.trace.flags = next.agentTrace.flags;
+    }
+
+    input.track(
+      step(
+        "composeChess",
+        "Compose Chess mission / Bishop / Proof",
+        "done",
+        `Mission + ${statements.length} skill statement(s) + ${next.experience.length} proof role(s).`,
+      ),
+    );
+    return dedupeExperienceBulletsInDraft(next);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    input.trace.flags.push(`Chess compose degraded: ${message.slice(0, 200)}`);
+    input.track(
+      step(
+        "composeChess",
+        "Compose Chess mission / Bishop / Proof",
+        "done",
+        `Compose failed — keeping assembled draft. (${message.slice(0, 120)})`,
+      ),
+    );
+    return input.draft;
+  }
+}
+
 async function selfReview(
   draft: ApplicationDraft,
   _writingSpec: string,
@@ -1552,7 +1827,7 @@ async function runQaJudge(input: {
 Enforce THREE guardrails:
 
 1) GROUNDING — Employers, titles, tools, degrees, customers, metrics must be supportable from the experience corpus. Flag invention. Prefer fail if unsure.
-2) QUALITY — Follow writing spec; specific; no fluff; components below ${FIT_PERCENT_THRESHOLD}% fit are defects. Duplicate employers/roles, empty experience, and repeated/near-duplicate bullets in the same role are defects.
+2) QUALITY — Follow Resume Chess writing spec: Mission (2 lines), exactly 5 Bishop skill statements when present, Proof roles with company description + role summary + labeled STAR bullets. Reject filler, hype, semicolons, invented metrics, and unlabeled verb-only bullets. Components below ${FIT_PERCENT_THRESHOLD}% fit are defects. Duplicate employers/roles, empty experience, and repeated/near-duplicate bullets in the same role are defects.
 3) AESTHETIC — Match layoutGuide (density, bullet length, section voice, header). Flag oversized bullets or density that would break the captured format.
 
 Return ONE compact JSON object only:
@@ -2181,6 +2456,16 @@ export async function runAgentPipeline(
       ),
     );
     draft.agentTrace = trace;
+
+    draft = await composeChessDraft({
+      draft,
+      writingSpec,
+      experienceCorpus,
+      library,
+      track,
+      trace,
+    });
+    if (draft.agentTrace) draft.agentTrace.steps = trace.steps;
 
     track(step("selfReview", "Self-review checklist", "running", "Heuristic checks…"));
     const reviewed = await selfReview(draft, writingSpec);

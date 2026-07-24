@@ -9,6 +9,7 @@ export const AGENT_STEP_IDS = [
   "scourInventory",
   "fillGaps",
   "draftWithLayout",
+  "composeChess",
   "selfReview",
   "qaJudge",
   "present",

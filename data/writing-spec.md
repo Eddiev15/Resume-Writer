@@ -1,10 +1,6 @@
 # Resume Writing Guidelines (Resume Chess Methodology)
 
-> **Source:** verbatim snapshot of the `RESUME_CHESS_METHODOLOGY` constant in `draft-iterator.html` (line 2908).
->
-> **How the app uses it:** this block gets prepended to all three resume-related prompts — `PROMPT_WRITE_RESUME` ("Write for me"), `PROMPT_RECOMMENDATIONS` (Coach), and `PROMPT_CHESS` (Chess review) — before each adds its own task-specific instructions.
->
-> **Important:** this file is a *snapshot for reference*, not a source-of-truth binding. Editing this .md does **NOT** change the app's behavior — the app still reads from the JS constant. To keep them in sync, either edit both, or ask me to wire the app to load this file at runtime.
+> **Runtime source of truth.** Loaded by the Compose agent via `loadWritingSpec()` and applied when drafting mission, skill statements (Bishop), and experience bullets (Proof).
 
 ---
 

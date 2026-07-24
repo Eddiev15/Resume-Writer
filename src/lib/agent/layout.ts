@@ -238,7 +238,7 @@ export function buildOverrideCss(spec: LayoutSpec): string {
       : "text-align: left;";
   const border =
     spec.divider === "line"
-      ? `border-bottom: 1.5px solid ${spec.colors.accent};`
+      ? `border-bottom: 1px solid ${spec.colors.ink};`
       : "border-bottom: none;";
   const nameTransform =
     spec.nameTextTransform === "uppercase"
@@ -336,6 +336,25 @@ html, body {
   margin: 0;
   font-family: var(--sans);
 }
+.mission {
+  margin-top: 10px;
+}
+.mission-line {
+  margin: 0;
+  text-align: center;
+  font-family: var(--sans);
+}
+.mission-line-1 {
+  font-weight: 700;
+  font-size: ${spec.bodySizePt}pt;
+  color: var(--ink);
+}
+.mission-line-2 {
+  font-style: italic;
+  font-size: ${Math.max(9, spec.bodySizePt - 0.5)}pt;
+  color: var(--ink);
+  margin-top: 2px;
+}
 .block,
 .summary-section,
 .skills-section,
@@ -355,8 +374,8 @@ h2.section,
   letter-spacing: ${spec.sectionLetterSpacingEm}em;
   margin: 0 0 6px;
   padding-bottom: 2px;
-  border-bottom: 1px solid ${spec.colors.accent};
-  color: var(--accent);
+  border-bottom: 1px solid ${spec.colors.ink};
+  color: var(--ink);
 }
 .summary {
   margin: 0;
@@ -365,6 +384,25 @@ h2.section,
 }
 .skills-line {
   margin: 0 0 4px;
+}
+ol.skill-statements {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: skill;
+}
+ol.skill-statements li {
+  counter-increment: skill;
+  margin: 0 0 ${spec.bulletGapPx + 2}px;
+  font-size: ${spec.bodySizePt}pt;
+  padding-left: 0;
+}
+ol.skill-statements li::before {
+  content: counter(skill) ") ";
+  font-weight: 700;
+}
+ol.skill-statements .skill-label {
+  font-weight: 700;
 }
 ${skillsCss}
 .role,
@@ -386,6 +424,7 @@ ${skillsCss}
   font-weight: 700;
   font-family: var(--sans);
   color: var(--ink);
+  flex: 1;
 }
 .company {
   margin: 0;
@@ -393,13 +432,24 @@ ${skillsCss}
   font-size: ${spec.bodySizePt}pt;
   font-family: var(--sans);
 }
+.company-description {
+  margin: 2px 0 0;
+  font-style: italic;
+  font-size: ${Math.max(9, spec.bodySizePt - 0.5)}pt;
+  color: var(--ink);
+}
+.role-summary {
+  margin: 3px 0 0;
+  font-size: ${spec.bodySizePt}pt;
+  color: var(--ink);
+}
 .dates,
 .job-meta {
   margin: 0;
-  color: var(--muted);
+  color: var(--ink);
   white-space: nowrap;
   font-size: ${spec.datesSizePt}pt;
-  font-weight: 600;
+  font-weight: 700;
   font-family: var(--sans);
 }
 .bullets,
@@ -412,6 +462,10 @@ ul.bullets li {
   ${bulletLi}
   margin-bottom: ${spec.bulletGapPx}px;
   font-size: ${spec.bodySizePt}pt;
+}
+.bullets .bullet-label,
+ul.bullets .bullet-label {
+  font-weight: 700;
 }
 ${
   bulletBefore
@@ -429,7 +483,7 @@ ${spec.columns === 2 ? `.doc, .page { column-count: 2; column-gap: 1.2rem; }\n.h
 `;
 }
 
-/** Consulting/finance default shell matching Stelvio-style captures. */
+/** Consulting/finance default shell matching Stelvio-style captures + Chess content. */
 export function defaultResumeTemplateHtml(): string {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -445,20 +499,18 @@ export function defaultResumeTemplateHtml(): string {
       <header class="header">
         <h1>{{fullName}}</h1>
         <p class="contact">{{contactLine}}</p>
+        <div class="mission">
+{{summary}}
+        </div>
       </header>
 
       <section class="block">
-        <h2>Summary</h2>
-        <p class="summary">{{summary}}</p>
-      </section>
-
-      <section class="block">
-        <h2>Skills</h2>
+        <h2>Core Competencies &amp; Technical Skills</h2>
         {{skillsHtml}}
       </section>
 
       <section class="block">
-        <h2>Experience</h2>
+        <h2>Professional Experience</h2>
         {{experienceHtml}}
       </section>
 

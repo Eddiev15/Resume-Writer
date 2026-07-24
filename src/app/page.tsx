@@ -1302,9 +1302,9 @@ export default function HomePage() {
             </p>
           ) : null}
 
-          <h3 className={styles.sectionTitle}>Summary</h3>
+          <h3 className={styles.sectionTitle}>Career Mission</h3>
           <BlockCard
-            title="Professional summary"
+            title="Mission statement (2 lines)"
             block={draft.summary}
             onSwap={(nextBlockId) =>
               mutateDraft({
@@ -1346,9 +1346,9 @@ export default function HomePage() {
             }
           />
 
-          <h3 className={styles.sectionTitle}>Skills</h3>
+          <h3 className={styles.sectionTitle}>Skill Statements (Bishop)</h3>
           <BlockCard
-            title="Skills"
+            title="Five numbered skill statements"
             block={draft.skills}
             onSwap={(nextBlockId) =>
               mutateDraft({
@@ -1390,18 +1390,26 @@ export default function HomePage() {
             }
           />
 
-          <h3 className={styles.sectionTitle}>Experience</h3>
+          <h3 className={styles.sectionTitle}>Experience (Proof)</h3>
           {draft.experience
             .filter((role) => role.bullets.length > 0)
             .map((role) => (
             <div key={role.roleId} className={styles.roleBlock}>
               <h4>
-                {role.title} · {role.company}
+                {role.title} @ {role.company}
+                {role.location ? `, ${role.location}` : ""}
               </h4>
               <p className={styles.meta}>
                 {[role.start, role.end].filter(Boolean).join(" – ")}
-                {role.location ? ` · ${role.location}` : ""}
               </p>
+              {role.companyDescription ? (
+                <p className={styles.meta}>
+                  <em>{role.companyDescription}</em>
+                </p>
+              ) : null}
+              {role.roleSummary ? (
+                <p className={styles.meta}>{role.roleSummary}</p>
+              ) : null}
               {role.bullets.map((bullet) => (
                 <BulletCard
                   key={bullet.bulletId}

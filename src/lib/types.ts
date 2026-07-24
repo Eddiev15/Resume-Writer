@@ -46,6 +46,7 @@ export const RoleSchema = z.object({
   start: z.string(),
   end: z.string(),
   summary: z.string().optional().default(""),
+  companyDescription: z.string().optional().default(""),
 });
 
 export type Role = z.infer<typeof RoleSchema>;
@@ -129,6 +130,8 @@ export const SelectedBulletSchema = z.object({
   bulletId: z.string(),
   roleId: z.string(),
   text: z.string(),
+  /** Chess skill label shown before the bullet sentence (e.g. "Pipeline Reliability"). */
+  label: z.string().default(""),
   whyChosen: z.string(),
   whyNotOthers: z.string().default(""),
   fitScore: z.number(),
@@ -149,10 +152,22 @@ export const AlternateBlockSchema = z.object({
   fitPercent: z.number().min(0).max(100).default(0),
 });
 
+export const SkillStatementSchema = z.object({
+  n: z.number().int().min(1).max(5),
+  label: z.string(),
+  statement: z.string(),
+});
+
+export type SkillStatement = z.infer<typeof SkillStatementSchema>;
+
 export const SelectedBlockSchema = z.object({
   blockId: z.string(),
   kind: z.enum(["opener", "proof", "closer", "summary", "skills"]),
   text: z.string(),
+  /** Chess mission line 1: "{Target Role} | {hook}" */
+  missionLine1: z.string().optional(),
+  /** Chess mission line 2: action + mission + outcome + company */
+  missionLine2: z.string().optional(),
   whyChosen: z.string(),
   whyNotOthers: z.string().default(""),
   fitScore: z.number(),
@@ -163,6 +178,8 @@ export const SelectedBlockSchema = z.object({
   locked: z.boolean().default(false),
   overridden: z.boolean().default(false),
   skillItems: z.array(z.string()).optional(),
+  /** Chess Bishop: exactly 5 numbered skill statements when composed. */
+  skillStatements: z.array(SkillStatementSchema).optional(),
 });
 
 export type SelectedBlock = z.infer<typeof SelectedBlockSchema>;
@@ -174,6 +191,10 @@ export const DraftRoleSchema = z.object({
   location: z.string().default(""),
   start: z.string(),
   end: z.string(),
+  /** 170-200 char company/practice description (italic under header). */
+  companyDescription: z.string().default(""),
+  /** 170-200 char role summary; may begin "I was responsible for…". */
+  roleSummary: z.string().default(""),
   bullets: z.array(SelectedBulletSchema),
 });
 

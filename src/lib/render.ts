@@ -8,7 +8,7 @@ import {
 } from "./agent/layout";
 import { loadProfile } from "./profile";
 import { templatesPath } from "./paths";
-import type { ApplicationDraft, Profile } from "./types";
+import type { ApplicationDraft, Profile, SkillStatement } from "./types";
 
 function escapeHtml(value: string): string {
   return value
@@ -59,17 +59,76 @@ async function loadStyles(layout: LayoutSpec | null): Promise<string> {
   return readFile(templatesPath("styles.css"), "utf8");
 }
 
+/** Stelvio-style contact separators. */
 function contactLine(profile: Profile): string {
   const parts = [
     profile.email,
     profile.phone,
+    ...profile.links.map((l) =>
+      l.label.toLowerCase().includes("linkedin")
+        ? l.url.replace(/^https?:\/\//, "")
+        : `${l.label}: ${l.url}`,
+    ),
     profile.location,
-    ...profile.links.map((l) => `${l.label}: ${l.url}`),
   ].filter(Boolean);
-  return parts.map(escapeHtml).join(" · ");
+  return parts.map(escapeHtml).join(" | ");
+}
+
+function parseSkillStatements(draft: ApplicationDraft): SkillStatement[] {
+  if (draft.skills.skillStatements?.length) {
+    return draft.skills.skillStatements;
+  }
+  const lines = draft.skills.text
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const parsed: SkillStatement[] = [];
+  for (const line of lines) {
+    const m = line.match(/^(\d+)\)\s*([^:]+):\s*(.+)$/);
+    if (m) {
+      parsed.push({
+        n: Number(m[1]),
+        label: m[2]!.trim(),
+        statement: m[3]!.trim(),
+      });
+    }
+  }
+  return parsed;
+}
+
+function renderMissionHtml(draft: ApplicationDraft): string {
+  const line1 =
+    draft.summary.missionLine1?.trim() ||
+    draft.summary.text.split("\n")[0]?.trim() ||
+    "";
+  const line2 =
+    draft.summary.missionLine2?.trim() ||
+    draft.summary.text.split("\n").slice(1).join(" ").trim() ||
+    "";
+  if (!line1 && !line2) {
+    return `<p class="mission-line">${escapeHtml(draft.summary.text)}</p>`;
+  }
+  return [
+    line1 ? `<p class="mission-line mission-line-1">${escapeHtml(line1)}</p>` : "",
+    line2 ? `<p class="mission-line mission-line-2">${escapeHtml(line2)}</p>` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 function renderSkillsHtml(draft: ApplicationDraft): string {
+  const statements = parseSkillStatements(draft);
+  if (statements.length > 0) {
+    return `<ol class="skill-statements">
+${statements
+  .map(
+    (s) =>
+      `  <li><span class="skill-label">${escapeHtml(s.label)}</span>: ${escapeHtml(s.statement)}</li>`,
+  )
+  .join("\n")}
+</ol>`;
+  }
+
   const items =
     draft.skills.skillItems && draft.skills.skillItems.length > 0
       ? draft.skills.skillItems
@@ -91,18 +150,36 @@ function renderExperienceHtml(draft: ApplicationDraft): string {
   return draft.experience
     .filter((role) => role.bullets.length > 0)
     .map((role) => {
+      const loc = role.location ? `, ${escapeHtml(role.location)}` : "";
+      const headerLeft = `${escapeHtml(role.title)} @ ${escapeHtml(role.company)}${loc}`;
       const bullets = role.bullets
-        .map((b) => `<li>${escapeHtml(b.text)}</li>`)
+        .map((b) => {
+          const label = b.label?.trim();
+          const body = b.text.replace(
+            label ? new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}:\\s*`, "i") : /^$/,
+            "",
+          );
+          if (label) {
+            return `<li><span class="bullet-label">${escapeHtml(label)}</span>: ${escapeHtml(body.trim() || b.text)}</li>`;
+          }
+          return `<li>${escapeHtml(b.text)}</li>`;
+        })
         .join("\n");
-      const loc = role.location ? ` · ${escapeHtml(role.location)}` : "";
+
+      const companyDesc = role.companyDescription?.trim()
+        ? `<p class="company-description">${escapeHtml(role.companyDescription.trim())}</p>`
+        : "";
+      const roleSummary = role.roleSummary?.trim()
+        ? `<p class="role-summary">${escapeHtml(role.roleSummary.trim())}</p>`
+        : "";
+
       return `<section class="role job">
   <div class="role-header job-header">
-    <div>
-      <h3 class="job-title">${escapeHtml(role.title)}</h3>
-      <p class="company">${escapeHtml(role.company)}${loc}</p>
-    </div>
+    <h3 class="job-title">${headerLeft}</h3>
     <p class="dates job-meta">${escapeHtml(formatMonth(role.start))} – ${escapeHtml(formatMonth(role.end))}</p>
   </div>
+  ${companyDesc}
+  ${roleSummary}
   <ul class="bullets">
     ${bullets}
   </ul>
@@ -182,7 +259,6 @@ function orderSections(
   order: string[] | undefined,
 ): string {
   if (!order?.length) return template;
-  // Template already encodes order from Claude; no rewrite needed when placeholders are inline.
   return template;
 }
 
@@ -211,17 +287,15 @@ export async function renderResumeHtml(
     "Certifications",
     "{{certificationsHtml}}",
   );
-  const summaryAlreadyWrapped = /<p[^>]*>\s*\{\{summary\}\}\s*<\/p>/i.test(
-    template,
-  );
+
+  // Mission is injected as HTML (two lines). Avoid double-wrapping if template has <p>.
+  const missionHtml = renderMissionHtml(draft);
 
   return fill(template, {
     styles,
     fullName: escapeHtml(loadedProfile.fullName),
     contactLine: contactLine(loadedProfile),
-    summary: summaryAlreadyWrapped
-      ? escapeHtml(draft.summary.text)
-      : `<p class="summary">${escapeHtml(draft.summary.text)}</p>`,
+    summary: missionHtml,
     skillsHtml: renderSkillsHtml(draft),
     experienceHtml: renderExperienceHtml(draft),
     educationHtml: renderEducationHtml(loadedProfile, educationBare),
